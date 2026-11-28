@@ -19,7 +19,7 @@ export const settlementSchema = z.object({
   kind: z.enum(KINDS, { error: "نوع التسوية غير صالح" }),
   partyType: z.enum(["COURIER", "CARRIER", "MERCHANT"], { error: "الطرف غير صالح" }),
   partyRef: z.string().trim().min(1, "الطرف مطلوب").max(100),
-  amount: z.coerce.number({ invalid_type_error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
+  amount: z.coerce.number({ error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
   settledAt: z.coerce.date({ error: "تاريخ التسوية غير صالح" }),
   method: z.string().trim().max(40).nullable().optional(),
   reference: z.string().trim().max(120).nullable().optional(),

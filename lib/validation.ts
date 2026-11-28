@@ -389,6 +389,6 @@ export const productVariantsSchema = z
 export const upsertMarketingConnectionSchema = z.object({
   provider: z.string().trim().min(2, "اسم المنصة مطلوب").max(30),
   credentials: z
-    .record(z.string().max(500))
+    .record(z.string(), z.string().max(500))
     .refine((v) => Object.keys(v).length > 0, "أدخلي بيانات اعتماد المنصة"),
 });

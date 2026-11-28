@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { fromMinor, toMinor } from "./money";
 import { auditTx, FinanceError, serializable } from "./tx";
 
-const money = (max = 10_000_000) => z.coerce.number({ invalid_type_error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(max);
+const money = (max = 10_000_000) => z.coerce.number({ error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(max);
 
 // ⚠️ الاختلاف الشهير: .refine() يُرجع ZodEffects فلا .partial() عليه — نستعمل الكائن الأساسي للتعديل.
 export const expenseBase = z.object({
