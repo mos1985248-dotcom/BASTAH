@@ -316,6 +316,8 @@ model Store {
   aiSessions      ChatSession[]     @relation("StoreSessions")
   publicInfo      StorePublicInfo?
   daftariEntries  DaftariEntry[]
+  daftariBudgets DaftariBudget[]
+  daftariCashEntries DaftariCashEntry[]
   // ⚠️ لوحة التسويق (القسم ٣) — بنية فقط، بدون أي Provider حقيقي بعد
   marketingContent MarketingContent[]
   adCampaigns      AdCampaign[]
@@ -869,6 +871,7 @@ model OrderItem {
   price       Float
   quantity    Int
   total       Float
+  daftariCostSnapshot DaftariOrderItemCost?
   @@index([orderId])
   @@index([productId])
 
@@ -2294,4 +2297,66 @@ model MuniraImage {
   @@index([scope, window, state])
   @@index([day, provider])
   @@map("munira_images")
+}
+
+// Public, administrator-approved knowledge only. Never store merchant or customer records here.
+model MuniraKnowledgeArticle {
+  id          String   @id @default(cuid())
+  question    String
+  questionKey String   @unique
+  answer      String
+  aliases     String[] @default([])
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([published])
+  @@map("munira_knowledge_articles")
+}
+
+model MuniraKnowledgeGap {
+  id          String   @id @default(cuid())
+  questionKey String   @unique
+  question    String
+  occurrences Int      @default(1)
+  resolved    Boolean  @default(false)
+  lastSeenAt  DateTime @default(now())
+  @@index([resolved, lastSeenAt])
+  @@map("munira_knowledge_gaps")
+}
+
+// Private historical estimate; never included by default in public order item responses.
+model DaftariOrderItemCost {
+  orderItemId String @id
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  productCostMinor Int
+  capturedAt DateTime @default(now())
+  @@map("daftari_order_item_costs")
+}
+
+model DaftariBudget {
+  storeId String
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  year Int
+  month Int
+  revenueMinor BigInt
+  expensesMinor BigInt
+  updatedAt DateTime @updatedAt
+  @@id([storeId, year, month])
+  @@map("daftari_budgets")
+}
+
+model DaftariCashEntry {
+  id String @id @default(cuid())
+  storeId String
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  requestId String
+  direction String
+  category String
+  amountMinor BigInt
+  occurredAt DateTime
+  description String?
+  createdAt DateTime @default(now())
+  @@unique([storeId, requestId])
+  @@index([storeId, occurredAt])
+  @@map("daftari_cash_entries")
 }
