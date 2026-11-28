@@ -14,7 +14,7 @@ import { z } from "zod";
 
 const bodySchema = z.object({
   carrier: z.enum(listSupportedCarriers() as [string, ...string[]]),
-  credentials: z.record(z.string().trim().min(1)),
+  credentials: z.record(z.string(), z.string().trim().min(1)),
 });
 
 // ── POST — حفظ/تحديث بيانات اعتماد شركة (يختبر الاتصال فعلياً قبل الحفظ) ──
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = bodySchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.errors[0]?.message ?? "بيانات غير صالحة" }, { status: 400 });
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "بيانات غير صالحة" }, { status: 400 });
     }
     const { carrier, credentials } = parsed.data;
 

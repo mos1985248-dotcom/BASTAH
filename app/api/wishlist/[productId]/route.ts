@@ -4,10 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
 
 interface Params {
-  params: { productId: string };
+  params: Promise<{ productId: string }>;
 }
 
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     await prisma.wishlistItem.deleteMany({

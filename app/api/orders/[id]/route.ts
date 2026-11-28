@@ -12,7 +12,7 @@ import { applyMoyasarPaymentStatus } from "@/lib/order-payment";
 import { recordEvent } from "@/lib/analytics";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /** يُرمى عند خسارة سباق تزامن على إلغاء الطلب — راجع حارس التزامن أدناه */
@@ -39,7 +39,8 @@ async function getOrderWithAccessCheck(orderId: string, userId: string, userRole
 }
 
 // ── GET /api/orders/[id] — تفاصيل الطلب (المشتري أو البائع أو الإدارة) ──
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const { order, isOwnerBuyer, isOwnerSeller } = await getOrderWithAccessCheck(params.id, user.id, user.role);
@@ -79,7 +80,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 // ── PATCH /api/orders/[id] — تحديث الحالة (البائع/الإدارة فقط) ──
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const { order, isOwnerSeller } = await getOrderWithAccessCheck(params.id, user.id, user.role);

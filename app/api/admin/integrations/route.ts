@@ -6,7 +6,7 @@ import { logAudit, getClientIp } from "@/lib/audit-log";
 import { applySettings, getAdminOverview } from "@/lib/integrations/admin-service";
 
 const patchSchema = z.object({
-  routing: z.record(z.object({ enabled: z.boolean(), providers: z.array(z.string().max(40)).max(10) })).optional(),
+  routing: z.record(z.string(), z.object({ enabled: z.boolean(), providers: z.array(z.string().max(40)).max(10) })).optional(),
   disabledAccountTypes: z.array(z.string().max(40)).max(50).optional(),
 }).refine((v) => v.routing !== undefined || v.disabledAccountTypes !== undefined, { message: "لا تغيير مطلوب" });
 

@@ -7,10 +7,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 interface Params {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function GET(req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const store = await prisma.store.findUnique({
       where: { slug: params.slug },

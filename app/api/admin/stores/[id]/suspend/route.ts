@@ -6,7 +6,8 @@ import { requireRole, AuthError } from "@/lib/auth";
 import { logAudit, getClientIp } from "@/lib/audit-log";
 import { createNotification } from "@/lib/notifications";
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const admin = await requireRole("ADMIN", "SUPER_ADMIN");
     const body = await req.json().catch(() => ({}));

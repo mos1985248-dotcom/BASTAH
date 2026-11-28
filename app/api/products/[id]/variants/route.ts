@@ -10,12 +10,13 @@ import { requireActiveStore, AuthError } from "@/lib/auth";
 import { productVariantsSchema, formatZodError } from "@/lib/validation";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const VARIANT_SELECT = { id: true, options: true, price: true, quantity: true, sku: true } as const;
 
-export async function POST(req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const parsed = productVariantsSchema.safeParse(await req.json());

@@ -8,11 +8,11 @@ const money = (max = 10_000_000) => z.coerce.number({ invalid_type_error: "ال�
 
 // ⚠️ الاختلاف الشهير: .refine() يُرجع ZodEffects فلا .partial() عليه — نستعمل الكائن الأساسي للتعديل.
 export const expenseBase = z.object({
-  category: z.enum(["ESTABLISHMENT", "OPERATIONS", "AI", "SALARIES"], { errorMap: () => ({ message: "تصنيف غير صالح" }) }),
+  category: z.enum(["ESTABLISHMENT", "OPERATIONS", "AI", "SALARIES"], { error: "تصنيف غير صالح" }),
   description: z.string().trim().min(2, "الوصف قصير").max(300),
   amount: money(),
   vatAmount: z.coerce.number().min(0).max(10_000_000).nullable().optional(),
-  expenseDate: z.coerce.date({ errorMap: () => ({ message: "تاريخ المصروف غير صالح" }) }),
+  expenseDate: z.coerce.date({ error: "تاريخ المصروف غير صالح" }),
   paidAt: z.coerce.date().nullable().optional(),
   status: z.enum(["PAID", "UNPAID"]).default("UNPAID"),
   kind: z.enum(["FIXED", "VARIABLE"]).default("FIXED"),

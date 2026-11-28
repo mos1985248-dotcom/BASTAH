@@ -9,10 +9,10 @@ export type AdminCtx<P> = { user: AuthedUser; req: NextRequest; params: P };
 
 /** كل مسار مالي محمي بـADMIN/SUPER_ADMIN على الخادم؛ الأخطاء المتوقعة تُرجع رسالة عربية، وغيرها 500 بلا تفاصيل داخلية. */
 export function adminRoute<P = Record<string, never>>(handler: (ctx: AdminCtx<P>) => Promise<Response>) {
-  return async (req: NextRequest, route: { params: P }): Promise<Response> => {
+  return async (req: NextRequest, route: { params: Promise<P> }): Promise<Response> => {
     try {
       const user = await requireRole("ADMIN", "SUPER_ADMIN");
-      return await handler({ user, req, params: route?.params ?? ({} as P) });
+      return await handler({ user, req, params: (await route?.params) ?? ({} as P) });
     } catch (err) {
       if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
       if (err instanceof FinanceError) return NextResponse.json({ error: err.message }, { status: err.status });

@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { AuthError } from "@/lib/auth";
 import { emitIntegrationEvent } from "@/lib/integrations/engine";
 
-export async function POST(_req: Request, { params }: { params: { id: string } }) {
+export async function POST(_req: Request, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireStoreFeature("marketing_content");
 

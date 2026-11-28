@@ -7,7 +7,8 @@ import { readPricingInputs } from "@/lib/pricing/storage";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireStoreFeature("pricing");
     const product = await prisma.product.findFirst({

@@ -3,16 +3,18 @@ import { prisma } from "@/lib/prisma";
 import { ownedStudioImage, studioFile, studioStorage } from "@/lib/munira/image-studio";
 
 export const dynamic = "force-dynamic";
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
-export async function GET(req: Request, { params }: Params) {
+export async function GET(req: Request, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     return await studioFile(`store:${storeId}`, params.id, new URL(req.url).searchParams.get("download") === "1");
   } catch (error) { return authErrorResponse(error); }
 }
 
-export async function PATCH(_req: Request, { params }: Params) {
+export async function PATCH(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const image = await ownedStudioImage(`store:${storeId}`, params.id);
@@ -21,7 +23,8 @@ export async function PATCH(_req: Request, { params }: Params) {
   } catch (error) { return authErrorResponse(error); }
 }
 
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const image = await ownedStudioImage(`store:${storeId}`, params.id);

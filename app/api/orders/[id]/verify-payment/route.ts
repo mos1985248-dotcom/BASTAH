@@ -13,10 +13,11 @@ import { decryptSecret } from "@/lib/crypto";
 import { applyMoyasarPaymentStatus } from "@/lib/order-payment";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export async function POST(_req: NextRequest, { params }: Params) {
+export async function POST(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
 

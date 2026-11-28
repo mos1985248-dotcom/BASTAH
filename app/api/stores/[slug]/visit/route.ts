@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { readUtmFromUrl, persistAttributionCookie, recordEvent } from "@/lib/analytics";
 
 interface Params {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 function todayDateOnly(): Date {
@@ -17,7 +17,8 @@ function todayDateOnly(): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
-export async function POST(req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const store = await prisma.store.findUnique({ where: { slug: params.slug }, select: { id: true } });
     if (!store) return NextResponse.json({ error: "المتجر غير موجود" }, { status: 404 });

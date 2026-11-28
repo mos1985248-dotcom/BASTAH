@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { AuthError } from "@/lib/auth";
 
-export async function DELETE(_req: Request, { params }: { params: { platform: string } }) {
+export async function DELETE(_req: Request, { params: routeParams }: { params: Promise<{ platform: string }> }) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireStoreFeature("social");
     await prisma.storeMarketingLink.deleteMany({ where: { storeId, platform: params.platform } });

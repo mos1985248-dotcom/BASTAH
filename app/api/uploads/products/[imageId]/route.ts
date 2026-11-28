@@ -11,11 +11,12 @@ import {
 import { updateImageMetaSchema, formatZodError } from "@/lib/validation";
 
 interface Params {
-  params: { imageId: string };
+  params: Promise<{ imageId: string }>;
 }
 
 // ── PATCH — تحديث الترتيب أو تعيين كغلاف (JSON) ─────────
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const body = await req.json();
@@ -46,7 +47,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 // ── PUT — استبدال محتوى الصورة (multipart: file) ────────
-export async function PUT(req: NextRequest, { params }: Params) {
+export async function PUT(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const formData = await req.formData();
@@ -78,7 +80,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
 }
 
 // ── DELETE — حذف الصورة وتنظيف التخزين ──────────────────
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     await deleteProductImage({ imageId: params.imageId, userId: user.id, userRole: user.role });

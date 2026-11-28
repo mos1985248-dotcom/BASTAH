@@ -9,10 +9,11 @@ import { requireUser, AuthError } from "@/lib/auth";
 import { updatePublicInfoSchema, formatZodError } from "@/lib/validation";
 
 interface Params {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
 

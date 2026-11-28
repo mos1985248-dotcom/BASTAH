@@ -11,7 +11,8 @@ import { setStoreDomainGateSchema, formatZodError } from "@/lib/validation";
 import { logAudit, getClientIp } from "@/lib/audit-log";
 import { isVercelDomainsConfigured, addDomainToProject, removeDomainFromProject } from "@/lib/vercel-domains";
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const admin = await requireRole("ADMIN", "SUPER_ADMIN");
     const parsed = setStoreDomainGateSchema.safeParse(await req.json());

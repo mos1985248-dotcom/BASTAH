@@ -7,11 +7,12 @@ import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
 import { updateStoreSchema, formatZodError } from "@/lib/validation";
 
 interface Params {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 // ── GET /api/stores/[slug] — صفحة المتجر العامة ─────────
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const store = await prisma.store.findUnique({
       where: { slug: params.slug },
@@ -85,7 +86,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 // ── PATCH /api/stores/[slug] — تعديل (المالك فقط) ───────
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
 
