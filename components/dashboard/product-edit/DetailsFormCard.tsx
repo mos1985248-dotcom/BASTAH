@@ -1,10 +1,11 @@
 // components/dashboard/product-edit/DetailsFormCard.tsx
 import { Loader2, Sparkles } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
+import MuniraDescriptionField from "../MuniraDescriptionField";
 import s from "../forms.module.css";
 
 interface FormState {
-  nameAr: string; nameEn: string; price: string; quantity: string; shortDescAr: string; shortDescEn: string;
+  nameAr: string; nameEn: string; price: string; quantity: string; shortDescAr: string; shortDescEn: string; categoryId?: string;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -50,9 +51,7 @@ export default function DetailsFormCard({
             />
           </Field>
         </div>
-        <Field label="وصف مختصر (عربي)">
-          <textarea className={`${s.field} ${s.area}`} value={form.shortDescAr} onChange={(e) => onChange("shortDescAr", e.target.value)} rows={3} />
-        </Field>
+        <MuniraDescriptionField label="وصف مختصر (عربي)" productName={form.nameAr} categoryId={form.categoryId} value={form.shortDescAr} onChange={v => onChange("shortDescAr", v)} disabled={saving || translating} />
 
         <button type="button" className={`${s.cta} ${s.ghost}`} onClick={onTranslate} disabled={translating || !form.nameAr} style={{ alignSelf: "flex-start" }}>
           {translating ? <Loader2 size={15} strokeWidth={1.9} aria-hidden="true" /> : <Sparkles size={15} strokeWidth={1.8} aria-hidden="true" />}

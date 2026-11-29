@@ -11,7 +11,8 @@ import { api, ApiError } from "@/lib/api-client";
 import ProductPricingCalculator from "@/components/dashboard/pricing/ProductPricingCalculator";
 import { calculatePricing, type PricingInput } from "@/lib/pricing/product-pricing";
 import { uiVars } from "@/components/ui/vars";
-import { DashboardField, DashboardTextarea } from "@/components/dashboard/DashboardField";
+import { DashboardField } from "@/components/dashboard/DashboardField";
+import MuniraDescriptionField from "@/components/dashboard/MuniraDescriptionField";
 import { MuniraImageButton } from "@/components/dashboard/MuniraImageStudio";
 import NewImagesPicker from "@/components/dashboard/product-new/NewImagesPicker";
 import {
@@ -156,7 +157,7 @@ export default function AddProductPage() {
               </div>
               <MarketCategorySelect value={form.categoryId} onChange={(value) => set("categoryId", value)} disabled={loading} />
               <StoreSectionSelect value={form.storeSectionId} onChange={(value) => set("storeSectionId", value)} disabled={loading} />
-              <DashboardTextarea label="وصف مختصر" value={form.shortDescAr} onChange={(v) => set("shortDescAr", v)} />
+              <MuniraDescriptionField label="وصف مختصر" productName={form.nameAr} categoryId={form.categoryId} value={form.shortDescAr} onChange={v => set("shortDescAr", v)} disabled={loading || !!createdId} />
             </fieldset>
           </section>
           <ProductPricingCalculator productName={form.nameAr} categoryId={form.categoryId || null} vatRate={vatRate} value={pricing} onChange={setPricing} price={form.price} onPrice={v => set("price", v)} disabled={!!createdId || loading} dirty={pricing !== null} />

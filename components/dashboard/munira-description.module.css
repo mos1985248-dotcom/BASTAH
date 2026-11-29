@@ -1,0 +1,15 @@
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-family: var(--font-readex), "Readex Pro", sans-serif; }
+.head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.head label { margin: 0; }
+.head button { gap: 6px; font-weight: 500; }
+.avatar { border-radius: 50%; object-fit: cover; flex: none; }
+.count { font-size: 11px; color: var(--ui-ink-muted); text-align: end; }
+.assistant { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 13px; background: var(--ui-sand); }
+.intro { display: flex; align-items: center; gap: 8px; }
+.intro strong { font-size: 14px; font-weight: 500; color: var(--ui-green-deep); }
+.intro p { margin: 2px 0 0; color: var(--ui-ink-muted); font-size: 12px; line-height: 1.7; }
+.preview { padding: 12px; border-radius: 10px; border: 1px solid var(--ui-border); background: var(--ui-card); }
+.preview p { margin: 0; font-size: 14px; line-height: 1.8; color: var(--ui-ink); }
+.preview small { color: var(--ui-ink-muted); font-size: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions button { font-weight: 500; }
