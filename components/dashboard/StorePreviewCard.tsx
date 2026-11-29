@@ -17,12 +17,12 @@ export default function StorePreviewCard({ store }: { store: StorePreview }) {
     <section className={s.card} style={uiVars} aria-labelledby="store-preview-title">
       <div className={s.cardHead}>
         <div>
-          <h2 id="store-preview-title" className={s.cardTitle}>معاينة واجهة المتجر</h2>
-          <p className={s.cardSub}>نظرة سريعة على شكل متجرك</p>
+          <h2 id="store-preview-title" className={s.cardTitle}>معاينة واجهة بسطتك</h2>
+          <p className={s.cardSub}>نظرة سريعة على شكل بسطتك</p>
         </div>
         <a href={`/store/${store.slug}`} target="_blank" rel="noopener noreferrer" className={s.more}>
           <Eye size={15} strokeWidth={1.9} aria-hidden="true" />
-          فتح المتجر
+          انظر كيف تبدو بسطتك
         </a>
       </div>
       <div className={s.pvCover} style={store.coverImage ? { backgroundImage: `url(${store.coverImage})` } : undefined} aria-hidden="true" />
@@ -30,7 +30,7 @@ export default function StorePreviewCard({ store }: { store: StorePreview }) {
         <span className={s.pvLogo} style={store.logo ? { backgroundImage: `url(${store.logo})` } : undefined} aria-hidden="true">
           {!store.logo && store.nameAr.trim().charAt(0)}
         </span>
-        <p className={s.pvName}>{store.nameAr || "متجرك"}</p>
+        <p className={s.pvName}>{store.nameAr || "بسطتك"}</p>
         <p className={s.pvDesc}>{store.shortDesc ?? "لا يوجد وصف مختصر بعد"}</p>
       </div>
     </section>

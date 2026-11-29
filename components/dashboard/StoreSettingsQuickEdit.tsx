@@ -36,7 +36,7 @@ export default function StoreSettingsQuickEdit({
 
         <a href={`/store/${store.slug}`} target="_blank" rel="noopener noreferrer" className={s.preview}>
           <ExternalLink size={15} strokeWidth={1.9} aria-hidden="true" />
-          معاينة البسطة
+          انظر كيف تبدو بسطتك
         </a>
       </div>
 
