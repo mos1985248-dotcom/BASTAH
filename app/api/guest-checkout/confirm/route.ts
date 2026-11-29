@@ -16,7 +16,7 @@ const schema = guestQuoteSchema.extend({
   acceptedTerms: z.literal(true),
   expected: z.object({ subtotal: amount, shippingCost: amount, codFee: amount, taxAmount: amount, total: amount }),
 });
-const orderSelect = { id: true, orderNumber: true, total: true } as const;
+const orderSelect = { id: true, orderNumber: true, total: true, paymentMethod: true } as const;
 const noStore = { "Cache-Control": "no-store" };
 
 export async function POST(req: NextRequest) {
@@ -38,8 +38,8 @@ export async function POST(req: NextRequest) {
     const buyerId = guestBuyerId(token);
     const id = guestOrderId(data.requestId, token);
     const findOrder = () => prisma.order.findFirst({ where: { id, buyerId }, select: orderSelect });
-    const respond = (order: { id: string; orderNumber: string; total: number }, status: number) =>
-      NextResponse.json({ orderId: order.id, orderNumber: order.orderNumber, total: order.total }, { status, headers: noStore });
+    const respond = (order: { id: string; orderNumber: string; total: number; paymentMethod: string }, status: number) =>
+      NextResponse.json({ orderId: order.id, orderNumber: order.orderNumber, total: order.total, paymentMethod: order.paymentMethod }, { status, headers: noStore });
 
     const existing = await findOrder();
     if (existing) return respond(existing, 200);
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
               productId: item.productId, variantId: item.variantId, nameAr: item.nameAr,
               price: item.unitPrice, quantity: item.quantity, total: item.unitPrice * item.quantity,
             })) },
-            statusHistory: { create: { status: "PENDING", note: "طلب زائر — الدفع عند الاستلام" } },
+            statusHistory: { create: { status: "PENDING", note: data.paymentMethod === "BANK_TRANSFER" ? "طلب زائر — بانتظار التحويل البنكي" : "طلب زائر — الدفع عند الاستلام" } },
           },
           select: orderSelect,
         });

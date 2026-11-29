@@ -67,7 +67,7 @@ test("Saudi mobile and variant quantity are normalized and validated", () => {
   assert.equal(guestQuoteSchema.safeParse({ ...payload, items: [{ ...payload.items[0], quantity: 0 }] }).success, false);
 });
 
-test("guest checkout rejects payment methods it cannot confirm", () => {
+test("guest checkout accepts bank transfer but rejects electronic payment", () => {
   assert.equal(guestQuoteSchema.safeParse({ ...payload, paymentMethod: "CREDIT_CARD" }).success, false);
-  assert.equal(guestQuoteSchema.safeParse({ ...payload, paymentMethod: "BANK_TRANSFER" }).success, false);
+  assert.equal(guestQuoteSchema.safeParse({ ...payload, paymentMethod: "BANK_TRANSFER" }).success, true);
 });

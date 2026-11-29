@@ -13,16 +13,21 @@ export const guestQuoteSchema = checkoutBaseSchema.pick({storeId:true,items:true
   city:z.string().trim().min(2).max(100),
   region:z.string().trim().min(2).max(100),
   address:z.string().trim().min(5).max(300),
-  paymentMethod: z.literal("CASH_ON_DELIVERY"),
+  paymentMethod: z.enum(["CASH_ON_DELIVERY", "BANK_TRANSFER"]),
 });
 
 export async function guestQuote(data: z.infer<typeof guestQuoteSchema>) {
   const sub = await prisma.storeSubscription.findUnique({
     where: { storeId: data.storeId },
-    select: { status: true, hasTaxNumber: true, store: { select: { status: true } } },
+    select: { status: true, hasTaxNumber: true, bankTransferEnabled: true, bankTransferIban: true, bankTransferAccountHolder: true, bankTransferBankName: true, store: { select: { status: true } } },
   });
   if (!sub || sub.store.status !== "ACTIVE" || !isSubscriptionInGoodStanding(sub.status)) {
     throw new CheckoutItemError("المتجر غير متاح حالياً", 422);
+  }
+  if (data.paymentMethod === "BANK_TRANSFER" &&
+    (process.env.GUEST_BANK_TRANSFER_ENABLED !== "true" || !sub.bankTransferEnabled ||
+      !sub.bankTransferIban || !sub.bankTransferAccountHolder || !sub.bankTransferBankName)) {
+    throw new CheckoutItemError("التحويل البنكي غير متاح لهذه البسطة حالياً", 422);
   }
   const { resolved, productNames } = await resolveCheckoutItems(data.storeId, data.items);
   const subtotal = resolved.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);

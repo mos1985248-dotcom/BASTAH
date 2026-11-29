@@ -5,7 +5,7 @@ import { api, ApiError } from "@/lib/api-client";
 import s from "./guest-checkout.module.css";
 
 type Quote = { subtotal: number; shippingCost: number; codFee: number; taxAmount: number; total: number };
-type Order = { orderId: string; orderNumber: string; total: number };
+type Order = { orderId: string; orderNumber: string; total: number; paymentMethod?: string };
 
 const fields = [
   { key: "name", label: "الاسم الكامل", autoComplete: "name", maxLength: 100 },
@@ -26,6 +26,14 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
   const [order, setOrder] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"CASH_ON_DELIVERY" | "BANK_TRANSFER">("CASH_ON_DELIVERY");
+  const [bankAvailable, setBankAvailable] = useState(false);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_GUEST_BANK_TRANSFER_ENABLED !== "true") return;
+    let active = true;
+    api.get<{ bankTransfer: boolean }>("/api/guest-checkout/methods?storeId=" + encodeURIComponent(storeId)).then(data => { if (active) setBankAvailable(data.bankTransfer); }).catch(() => {});
+    return () => { active = false; };
+  }, [storeId]);
   const [uncertain, setUncertain] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
@@ -42,7 +50,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
         const attempt = sessionStorage.getItem(attemptKey);
         if (!attempt) return;
         requestId.current = attempt;
-        const previous = await api.get<{ id: string; orderNumber: string; total: number }>(
+        const previous = await api.get<{ id: string; orderNumber: string; total: number; paymentMethod?: string }>(
           "/api/guest-checkout/status?attempt=" + encodeURIComponent(attempt),
         );
         if (!active) return;
@@ -66,7 +74,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
     inFlight.current = true;
     setBusy(true);
     setError("");
-    const payload = { ...form, storeId, items, paymentMethod: "CASH_ON_DELIVERY" };
+    const payload = { ...form, storeId, items, paymentMethod };
     try {
       if (!quote) {
         setQuote(await api.post<Quote>("/api/guest-checkout/quote", payload));
@@ -97,7 +105,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
       <h2>تم استلام طلبك</h2>
       <p>رقم الطلب <bdi>{order.orderNumber}</bdi></p>
       <p>الإجمالي {order.total.toFixed(2)} ر.س</p>
-      <a href={`/guest-order?id=${encodeURIComponent(order.orderId)}`}>تابع طلبك</a>
+      <a href={`/guest-order?id=${encodeURIComponent(order.orderId)}`}>{order.paymentMethod === "BANK_TRANSFER" ? "عرض الحساب البنكي ورفع الإيصال" : "تابع طلبك"}</a>
     </div>
   );
 
@@ -119,7 +127,12 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
           </label>
         ))}
       </fieldset>
-      <p>طريقة الدفع: الدفع عند الاستلام</p>
+      {bankAvailable ? <label>طريقة الدفع
+        <select value={paymentMethod} disabled={busy || uncertain || recovering} onChange={e => { setPaymentMethod(e.target.value === "BANK_TRANSFER" ? "BANK_TRANSFER" : "CASH_ON_DELIVERY"); setQuote(null); setAcceptedTerms(false); }}>
+          <option value="CASH_ON_DELIVERY">الدفع عند الاستلام</option>
+          <option value="BANK_TRANSFER">التحويل البنكي</option>
+        </select>
+      </label> : <p>طريقة الدفع: الدفع عند الاستلام</p>}
       <p className={s.hint}>لا تحتاج إلى إنشاء حساب. احتفظ برابط متابعة طلبك وافتحه من المتصفح نفسه.</p>
       {quote && (
         <dl className={s.totals}>
@@ -133,7 +146,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
       )}
       {quote && <label className={s.consent}><input type="checkbox" checked={acceptedTerms} disabled={busy || uncertain} onChange={e => setAcceptedTerms(e.target.checked)} /><span>أوافق على <a href="/terms" target="_blank" rel="noopener noreferrer">الشروط والأحكام</a> و<a href="/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>، واستخدام بياناتي لتجهيز وتوصيل الطلب.</span></label>}
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy || recovering || (!!quote && !acceptedTerms)}>{busy || recovering ? "لحظة من فضلك…" : quote ? "تأكيد الطلب" : "احسب تكلفة الطلب"}</button>
+      <button disabled={busy || recovering || (!!quote && !acceptedTerms)}>{busy || recovering ? "لحظة من فضلك…" : quote ? (paymentMethod === "BANK_TRANSFER" ? "إنشاء الطلب وعرض الحساب البنكي" : "تأكيد الطلب") : "احسب تكلفة الطلب"}</button>
     </form>
   );
 }

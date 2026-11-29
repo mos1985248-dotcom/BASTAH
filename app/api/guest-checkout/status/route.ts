@@ -13,7 +13,12 @@ export async function GET(req: NextRequest) {
   if (!guestOrderIdPattern.test(id) || !token || !/^[a-f0-9]{64}$/.test(token)) return denied();
   const order = await prisma.order.findFirst({
     where: { id, buyerId: guestBuyerId(token) },
-    select: { id: true, orderNumber: true, status: true, paymentStatus: true, total: true, createdAt: true },
+    select: { id: true, orderNumber: true, status: true, paymentStatus: true, paymentMethod: true, total: true, createdAt: true, bankTransferSubmittedAt: true, store: { select: { subscription: { select: { bankTransferIban: true, bankTransferAccountHolder: true, bankTransferBankName: true } } } } },
   });
-  return order ? NextResponse.json(order, { headers }) : denied();
+  if (!order) return denied();
+  const { store, ...safe } = order;
+  const sub = store.subscription;
+  const bankAccount = order.paymentMethod === "BANK_TRANSFER" && order.paymentStatus === "PENDING" && order.status === "PENDING" && !order.bankTransferSubmittedAt && sub?.bankTransferIban && sub.bankTransferAccountHolder && sub.bankTransferBankName
+    ? { iban: sub.bankTransferIban, accountHolder: sub.bankTransferAccountHolder, bankName: sub.bankTransferBankName } : null;
+  return NextResponse.json({ ...safe, bankAccount }, { headers });
 }

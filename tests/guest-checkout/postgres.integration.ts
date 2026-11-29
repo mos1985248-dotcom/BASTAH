@@ -97,6 +97,29 @@ test("guest checkout against isolated PostgreSQL (limiter transport simulated)",
       assert.equal(await prisma.order.count({ where: { storeId: store.id } }), 1);
     });
 
+    await t.test("bank transfer requires activation, reserves once and stays pending", async () => {
+      const bank = { ...payload, paymentMethod: "BANK_TRANSFER", items: [{ ...payload.items[0], quantity: 1 }] };
+      assert.equal((await quote(request("quote", bank, cookie))).status, 422);
+      await prisma.storeSubscription.update({ where: { storeId: store.id }, data: { bankTransferEnabled: true, bankTransferIban: "SA0000000000000000000000", bankTransferAccountHolder: "Fixture", bankTransferBankName: "Fixture bank" } });
+      const preview = await quote(request("quote", bank, cookie));
+      assert.equal(preview.status, 200, await preview.clone().text());
+      const expected = await preview.json();
+      assert.equal(expected.codFee, 0);
+      const attempt = { ...bank, expected, acceptedTerms: true, requestId: randomUUID() };
+      const response = await confirm(request("confirm", attempt, cookie));
+      assert.equal(response.status, 201, await response.clone().text());
+      const result = await response.json();
+      const row = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } });
+      assert.equal(row.paymentStatus, "PENDING");
+      assert.equal(row.paymentMethod, "BANK_TRANSFER");
+      const own = await (await status(row.id, cookie)).json();
+      assert.equal(own.bankAccount.bankName, "Fixture bank");
+      assert.equal((await status(row.id, "bastah_guest_checkout=" + "b".repeat(64))).status, 404);
+      const retry = await confirm(request("confirm", attempt, cookie));
+      assert.equal(retry.status, 200);
+      assert.equal((await retry.json()).orderId, row.id);
+    });
+
     await t.test("expired subscriptions cannot accept guest orders", async () => {
       await prisma.storeSubscription.update({ where: { storeId: store.id }, data: { status: "EXPIRED" } });
       const response = await quote(request("quote", payload, cookie));
@@ -108,7 +131,7 @@ test("guest checkout against isolated PostgreSQL (limiter transport simulated)",
       await prisma.productVariant.update({ where: { id: variant.id }, data: { quantity: 0 } });
       const response = await confirm(request("confirm", { ...attempt, requestId: randomUUID() }, cookie));
       assert.equal(response.status, 409);
-      assert.equal(await prisma.order.count({ where: { storeId: store.id } }), 1);
+      assert.equal(await prisma.order.count({ where: { storeId: store.id } }), 2);
     });
   } finally {
     await prisma.$disconnect();

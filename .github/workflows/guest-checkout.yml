@@ -36,6 +36,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:local_test_only@127.0.0.1:5432/guest_test?schema=guest_fixture
       DIRECT_URL: postgresql://postgres:local_test_only@127.0.0.1:5432/guest_test?schema=guest_fixture
       GUEST_CHECKOUT_ENABLED: 'true'
+      GUEST_BANK_TRANSFER_ENABLED: 'true'
       NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED: 'true'
       UPSTASH_REDIS_REST_URL: https://fixture.example.invalid
       UPSTASH_REDIS_REST_TOKEN: fixture-only
