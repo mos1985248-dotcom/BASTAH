@@ -1,4 +1,4 @@
-name: Bastah performance baseline
+name: Bastah performance and stress test
 on:
   push:
     branches: [main]
@@ -19,8 +19,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   performance:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target) || '["local","basta-test"]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres:17
@@ -35,7 +40,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      PERF_TARGET: ${{ inputs.target || 'local' }}
+      PERF_TARGET: ${{ matrix.target }}
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       NEXT_PUBLIC_APP_HOST: localhost:3000
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
@@ -86,10 +91,10 @@ jobs:
       - uses: grafana/setup-k6-action@v1
         with:
           k6-version: '0.57.0'
-      - name: 10 then 100 then 1000 virtual users (stop on failed gate)
+      - name: 10, 100, 1000, then 5000 virtual users (stop on failed gate)
         run: |
           set -euo pipefail
-          for vus in 10 100 1000; do
+          for vus in 10 100 1000 5000; do
             echo "=== Stage: $vus VUs ==="
             PERF_VUS=$vus k6 run --summary-export="perf-results/k6-$vus.json" tests/performance/browse.js
           done

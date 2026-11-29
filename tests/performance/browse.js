@@ -5,14 +5,20 @@ import { Rate } from "k6/metrics";
 const fixture = new SharedArray("fixture",()=>[JSON.parse(open("./fixture.json"))])[0];
 const base = "http://127.0.0.1:3000";
 const count = Number(__ENV.PERF_VUS || "10");
-if (![10,100,1000].includes(count)) throw new Error("Invalid stage");
+if (![10,100,1000,5000].includes(count)) throw new Error("Invalid stage");
 const errors = new Rate("journey_errors");
 export const options = {
-  stages:[{duration:count===1000?"60s":"20s",target:count},{duration:count===1000?"120s":"60s",target:count},{duration:"20s",target:0}],
+  stages:count===5000 ? [
+    {duration:"60s",target:1000},
+    {duration:"60s",target:2500},
+    {duration:"90s",target:5000},
+    {duration:"180s",target:5000},
+    {duration:"45s",target:0}
+  ] : [{duration:count===1000?"60s":"20s",target:count},{duration:count===1000?"120s":"60s",target:count},{duration:"20s",target:0}],
   thresholds:{
     http_req_failed:[{threshold:"rate<0.01",abortOnFail:true,delayAbortEval:"20s"}],
     journey_errors:[{threshold:"rate<0.01",abortOnFail:true,delayAbortEval:"20s"}],
-    http_req_duration:["p(95)<5000"],
+    http_req_duration:[{threshold:"p(95)<5000",abortOnFail:true,delayAbortEval:"45s"}],
     "http_req_duration{route:catalog}":["p(95)<3000"],
     "http_req_duration{route:product}":["p(95)<3000"]
   },
