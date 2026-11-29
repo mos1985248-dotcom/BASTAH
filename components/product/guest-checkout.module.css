@@ -32,3 +32,7 @@
   position: absolute; inset-inline-end: 8px; top: 8px; width: 44px; height: 44px;
   border: 0; background: transparent; color: var(--ui-ink); font-size: 24px; cursor: pointer;
 }
+
+.form .consent { display: flex; align-items: flex-start; gap: 8px; line-height: 1.8; font-size: 12px; }
+.form .consent input { width: 19px; height: 19px; min-height: 0; flex: none; accent-color: var(--ui-green); margin-top: 3px; }
+.hint { color: var(--ui-ink-muted); font-size: 12px; line-height: 1.8; }

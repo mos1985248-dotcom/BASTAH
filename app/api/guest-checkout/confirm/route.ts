@@ -13,6 +13,7 @@ import { guestBuyerId, guestOrderId, guestSession } from "@/lib/guest-order-sess
 const amount = z.number().finite().nonnegative();
 const schema = guestQuoteSchema.extend({
   requestId: z.string().uuid(),
+  acceptedTerms: z.literal(true),
   expected: z.object({ subtotal: amount, shippingCost: amount, codFee: amount, taxAmount: amount, total: amount }),
 });
 const orderSelect = { id: true, orderNumber: true, total: true } as const;

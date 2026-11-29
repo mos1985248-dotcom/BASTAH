@@ -50,13 +50,20 @@ test("guest checkout against isolated PostgreSQL (limiter transport simulated)",
     assert.equal(preview.status, 200, await preview.clone().text());
     const expected = await preview.json();
     const cookie = preview.headers.get("set-cookie")?.split(";")[0] ?? "";
-    const attempt = { ...payload, expected, requestId: randomUUID() };
+    const attempt = { ...payload, expected, acceptedTerms: true, requestId: randomUUID() };
     let orderId = "";
 
     await t.test("server prices the variant, shipping and tax", () => {
       assert.equal(expected.subtotal, 100);
       assert.equal(expected.shippingCost, 15);
       assert.equal(expected.taxAmount, 15);
+    });
+
+    await t.test("confirmation rejects missing consent and foreign origin", async () => {
+      assert.equal((await confirm(request("confirm", { ...attempt, acceptedTerms: false }, cookie))).status, 400);
+      const foreign = new NextRequest(origin + "/api/guest-checkout/confirm", { method: "POST", headers: { ...headers, origin: "https://foreign.test", cookie }, body: JSON.stringify(attempt) });
+      assert.equal((await confirm(foreign)).status, 403);
+      assert.equal(await prisma.order.count({ where: { storeId: store.id } }), 0);
     });
 
     await t.test("concurrent confirmations create one order and reserve stock once", async () => {
@@ -88,6 +95,13 @@ test("guest checkout against isolated PostgreSQL (limiter transport simulated)",
       const response = await confirm(request("confirm", { ...attempt, requestId: randomUUID() }, cookie));
       assert.equal(response.status, 409);
       assert.equal(await prisma.order.count({ where: { storeId: store.id } }), 1);
+    });
+
+    await t.test("expired subscriptions cannot accept guest orders", async () => {
+      await prisma.storeSubscription.update({ where: { storeId: store.id }, data: { status: "EXPIRED" } });
+      const response = await quote(request("quote", payload, cookie));
+      assert.equal(response.status, 422);
+      await prisma.storeSubscription.update({ where: { storeId: store.id }, data: { status: "ACTIVE" } });
     });
 
     await t.test("stock depletion prevents later checkout", async () => {

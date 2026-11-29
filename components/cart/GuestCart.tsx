@@ -49,7 +49,7 @@ export default function GuestCart() {
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setCheckout(items)}>أكمل طلب هذا المتجر</button>
+          <button type="button" onClick={() => setCheckout(items)}>أكمل طلب هذه البسطة</button>
         </section>
       ))}
     </section>

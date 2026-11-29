@@ -5,6 +5,7 @@ import { prisma } from "./prisma";
 import { resolveCheckoutItems, computeShippingCost, CheckoutItemError } from "./checkout-pricing";
 import { checkoutTotals } from "./checkout-coupon";
 import { getCodFee } from "./platform-settings";
+import { isSubscriptionInGoodStanding } from "./subscription-limits";
 
 export const guestQuoteSchema = checkoutBaseSchema.pick({storeId:true,items:true}).extend({
   name:z.string().trim().min(2).max(100),
@@ -20,7 +21,7 @@ export async function guestQuote(data: z.infer<typeof guestQuoteSchema>) {
     where: { storeId: data.storeId },
     select: { status: true, hasTaxNumber: true, store: { select: { status: true } } },
   });
-  if (!sub || sub.store.status !== "ACTIVE" || sub.status === "SUSPENDED") {
+  if (!sub || sub.store.status !== "ACTIVE" || !isSubscriptionInGoodStanding(sub.status)) {
     throw new CheckoutItemError("المتجر غير متاح حالياً", 422);
   }
   const { resolved, productNames } = await resolveCheckoutItems(data.storeId, data.items);

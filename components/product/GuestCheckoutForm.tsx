@@ -25,6 +25,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
   const [quote, setQuote] = useState<Quote | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
@@ -71,10 +72,11 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
         setQuote(await api.post<Quote>("/api/guest-checkout/quote", payload));
         return;
       }
+      if (!acceptedTerms) { setError("وافق على الشروط وسياسة الخصوصية قبل تأكيد الطلب."); return; }
       requestId.current ??= crypto.randomUUID();
       try { sessionStorage.setItem(attemptKey, requestId.current); } catch { /* Retry remains available in this view. */ }
       setOrder(await api.post<Order>("/api/guest-checkout/confirm", {
-        ...payload, requestId: requestId.current, expected: quote,
+        ...payload, requestId: requestId.current, expected: quote, acceptedTerms: true,
       }));
       setUncertain(false);
       try { sessionStorage.removeItem(attemptKey); } catch { /* Storage may be unavailable. */ }
@@ -118,6 +120,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
         ))}
       </fieldset>
       <p>طريقة الدفع: الدفع عند الاستلام</p>
+      <p className={s.hint}>لا تحتاج إلى إنشاء حساب. احتفظ برابط متابعة طلبك وافتحه من المتصفح نفسه.</p>
       {quote && (
         <dl className={s.totals}>
           {([
@@ -128,8 +131,9 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
           ))}
         </dl>
       )}
+      {quote && <label className={s.consent}><input type="checkbox" checked={acceptedTerms} disabled={busy || uncertain} onChange={e => setAcceptedTerms(e.target.checked)} /><span>أوافق على <a href="/terms" target="_blank" rel="noopener noreferrer">الشروط والأحكام</a> و<a href="/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>، واستخدام بياناتي لتجهيز وتوصيل الطلب.</span></label>}
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy || recovering}>{busy || recovering ? "لحظة من فضلك…" : quote ? "تأكيد الطلب" : "احسب تكلفة الطلب"}</button>
+      <button disabled={busy || recovering || (!!quote && !acceptedTerms)}>{busy || recovering ? "لحظة من فضلك…" : quote ? "تأكيد الطلب" : "احسب تكلفة الطلب"}</button>
     </form>
   );
 }
