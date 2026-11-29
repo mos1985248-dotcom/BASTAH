@@ -39,7 +39,7 @@
 .title {
   margin: 0 0 12px;
   color: var(--ui-green-deep);
-  font-family: var(--font-amiri), "Amiri", serif;
+  font-family: var(--font-readex), "Readex Pro", sans-serif;
   font-size: clamp(28px, 3.5vw, 40px);
   line-height: 1.35;
   font-weight: 500;

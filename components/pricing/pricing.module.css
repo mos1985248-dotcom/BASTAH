@@ -4,7 +4,7 @@
 
 /* ───── جدول المقارنة ───── */
 .compare { margin-top: clamp(12px, 2vw, 24px); font-family: var(--font-readex), "Readex Pro", sans-serif; scroll-margin-top: 80px; }
-.h2 { margin: 0 0 6px; font-family: var(--font-amiri), "Amiri", serif; font-size: clamp(25px, 3vw, 34px); font-weight: 500; color: var(--ui-green-deep); }
+.h2 { margin: 0 0 6px; font-family: var(--font-readex), "Readex Pro", sans-serif; font-size: clamp(25px, 3vw, 34px); font-weight: 500; color: var(--ui-green-deep); }
 .lead { margin: 0 0 18px; font-size: 15px; line-height: 1.9; color: var(--ui-ink-muted); }
 .tableBox { overflow-x: auto; border-radius: 16px; border: 1px solid var(--ui-border); background: var(--ui-card); }
 .table { width: 100%; min-width: 680px; border-collapse: separate; border-spacing: 0; text-align: center; font-size: 13px; }
@@ -13,7 +13,7 @@
 .corner, .rowLabel { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 150px; text-align: start; background: var(--ui-card); font-weight: 500; }
 .corner { background: var(--ui-sand); }
 .colHead { background: var(--ui-sand); vertical-align: bottom; }
-.colName { display: block; font-family: var(--font-amiri), "Amiri", serif; font-size: 20px; font-weight: 500; color: var(--ui-green-deep); }
+.colName { display: block; font-family: var(--font-readex), "Readex Pro", sans-serif; font-size: 20px; font-weight: 500; color: var(--ui-green-deep); }
 .colPrice { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ui-ink-muted); }
 .hotCol { background: var(--ui-sand); }
 .groupRow th { padding-block: 10px; background: var(--ui-sand); color: var(--ui-kicker); font-size: 13px; font-weight: 500; text-align: start; }

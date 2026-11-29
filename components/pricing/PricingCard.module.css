@@ -32,7 +32,7 @@
 .header h3 {
   margin: 0 0 4px;
   color: var(--ui-green-deep);
-  font-family: var(--font-amiri), "Amiri", serif;
+  font-family: var(--font-readex), "Readex Pro", sans-serif;
   font-size: clamp(23px, 2vw, 27px);
   font-weight: 500;
   line-height: 1.3;
