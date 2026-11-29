@@ -76,8 +76,8 @@ export default function SellerDashboard() {
   if (!user.store) {
     return wrap(
       <div className={s.empty}>
-        <p className={s.emptyTitle}>لا يوجد متجر مرتبط بحسابك بعد</p>
-        <a href="/dashboard/create-store" className={s.cta}>إنشاء متجر</a>
+        <p className={s.emptyTitle}>لا توجد بسطة مرتبطة بحسابك بعد</p>
+        <a href="/dashboard/create-store" className={s.cta}>إنشاء بسطة</a>
       </div>,
     );
   }

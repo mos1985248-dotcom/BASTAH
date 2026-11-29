@@ -1,5 +1,5 @@
 // components/dashboard/store-settings/IdentitySection.tsx
-// هوية المتجر: الغلاف والشعار (الرفع المباشر عبر StoreImageUpload دون تغيير).
+// هوية البسطة: الغلاف والشعار (الرفع المباشر عبر StoreImageUpload دون تغيير).
 import { Image as ImageIcon, Tag } from "lucide-react";
 import StoreImageUpload from "../StoreImageUpload";
 import Panel from "./Panel";
@@ -13,10 +13,10 @@ export default function IdentitySection({ slug, ctx }: { slug: string; ctx: Stor
   return (
     <Panel
       icon={ImageIcon}
-      title="هوية المتجر"
-      description="ارفع الشعار والغلاف ليظهر متجرك بشكل احترافي."
+      title="هوية البسطة"
+      description="أضف شعار بسطتك وغلافها لتظهر بشكل احترافي."
     >
-      <div className={s.grid2}>
+      <div className={s.identityGrid}>
         <StoreImageUpload
           slug={slug}
           field="cover"
@@ -30,7 +30,7 @@ export default function IdentitySection({ slug, ctx }: { slug: string; ctx: Stor
         <StoreImageUpload
           slug={slug}
           field="logo"
-          label={<IconLabel icon={Tag} text="شعار المتجر" />}
+          label={<IconLabel icon={Tag} text="شعار البسطة" />}
           currentUrl={form.logo}
           recommendedSize="500×500 بكسل"
           aspectRatio="1 / 1"

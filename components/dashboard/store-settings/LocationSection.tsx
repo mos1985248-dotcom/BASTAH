@@ -1,5 +1,5 @@
 // components/dashboard/store-settings/LocationSection.tsx
-// موقع المتجر: تحديد بالخريطة أو بالموقع الحالي أو بالإحداثيات، وتفعيل «الاستلام من موقعي».
+// موقع البسطة: تحديد بالخريطة أو بالموقع الحالي أو بالإحداثيات، وتفعيل «الاستلام من موقعي».
 import { AlertTriangle, Navigation } from "lucide-react";
 import f from "../forms.module.css";
 import LocationPicker from "../LocationPicker";
@@ -14,8 +14,8 @@ export default function LocationSection({ ctx }: { ctx: StoreSettingsCtx }) {
   return (
     <Panel
       icon={Navigation}
-      title="موقع المتجر"
-      description="حدد موقع متجرك ليسهل على العملاء الوصول إليه."
+      title="موقع البسطة"
+      description="حدّد موقع بسطتك لتسهيل وصول العملاء إليها."
       tone="sand"
     >
       <button type="button" onClick={locateMe} disabled={locating} className={s.locate}>
@@ -65,7 +65,7 @@ export default function LocationSection({ ctx }: { ctx: StoreSettingsCtx }) {
         <span>تفعيل «الاستلام من موقعي» — يظهر للمشتري عند اختيار التحويل البنكي.</span>
       </label>
 
-      {!hasCoords && <p className={f.help}>حدّد موقع المتجر أولًا لتفعيل هذا الخيار.</p>}
+      {!hasCoords && <p className={f.help}>حدّد موقع البسطة أولًا لتفعيل هذا الخيار.</p>}
     </Panel>
   );
 }

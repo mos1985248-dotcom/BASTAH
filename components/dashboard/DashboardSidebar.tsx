@@ -30,7 +30,7 @@ export default function DashboardSidebar({ isAdmin }: { isAdmin: boolean }) {
           </span>
           <span>
             <p className={s.brandName}>بسطة مارت</p>
-            <p className={s.brandSub}>لوحة إدارة المتجر</p>
+            <p className={s.brandSub}>لوحة إدارة بسطتك</p>
           </span>
         </a>
 

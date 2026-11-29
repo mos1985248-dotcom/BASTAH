@@ -1,6 +1,6 @@
 // components/dashboard/store-settings/useStoreSettings.ts
 // الحالة والمعالجات كما كانت حرفياً داخل StoreSettingsQuickEdit (نُقلت دون تغيير سلوكي).
-// بيانات المتجر تُحفظ عبر PATCH /api/stores/[slug]، والمعلومات العامة عبر PATCH /api/stores/[slug]/public-info.
+// بيانات البسطة تُحفظ عبر PATCH /api/stores/[slug]، والمعلومات العامة عبر PATCH /api/stores/[slug]/public-info.
 "use client";
 
 import { useState } from "react";
@@ -107,14 +107,14 @@ export function useStoreSettings(
     setSavedMsg("");
 
     if (form.pickupEnabled && !hasCoords) {
-      setError("حدّد موقع المتجر أولًا قبل تفعيل الاستلام من الموقع.");
+      setError("حدّد موقع البسطة أولًا قبل تفعيل الاستلام من الموقع.");
       setSaving(false);
       return;
     }
 
-    // تغيير سلوكي: اسم المتجر مطلوب (حرفان على الأقل، كما في createStoreSchema)
+    // تغيير سلوكي: اسم البسطة مطلوب (حرفان على الأقل، كما في createStoreSchema)
     if (form.nameAr.trim().length < 2) {
-      setError("اسم المتجر مطلوب (حرفان على الأقل).");
+      setError("اسم البسطة مطلوب (حرفان على الأقل).");
       setSaving(false);
       return;
     }
@@ -141,7 +141,7 @@ export function useStoreSettings(
             form.returnPolicyDays !== "" ? Number(form.returnPolicyDays) : undefined,
         }),
       ]);
-      setSavedMsg("تم حفظ التغييرات بنجاح، وستظهر على صفحة متجرك مباشرة.");
+      setSavedMsg("تم حفظ التغييرات بنجاح، وستظهر على صفحة بسطتك مباشرة.");
       onSaved?.({ nameAr: form.nameAr.trim() });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "تعذّر حفظ التغييرات.");

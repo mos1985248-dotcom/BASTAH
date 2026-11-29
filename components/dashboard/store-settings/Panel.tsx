@@ -15,19 +15,19 @@ export default function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className={f.panel}>
-      <header className={f.panelHead}>
+    <section className={`${f.panel} ${s.panel}`}>
+      <header className={`${f.panelHead} ${s.panelHeader}`}>
         <div className={s.headLead}>
           <span className={s.headIcon}>
             <Icon size={19} strokeWidth={1.8} />
           </span>
           <div>
-            <h3 className={f.panelTitle}>{title}</h3>
+            <h3 className={s.panelTitle}>{title}</h3>
             {description && <p className={f.panelSub}>{description}</p>}
           </div>
         </div>
       </header>
-      <div className={`${f.panelBody} ${tone === "sand" ? s.sand : ""}`}>{children}</div>
+      <div className={`${f.panelBody} ${s.panelContent} ${tone === "sand" ? s.sand : ""}`}>{children}</div>
     </section>
   );
 }

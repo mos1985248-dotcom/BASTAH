@@ -16,7 +16,7 @@ export function OperationsSection({ ctx }: { ctx: StoreSettingsCtx }) {
       title="التشغيل والخدمات"
       description="معلومات تساعد العملاء على معرفة أوقات العمل والشحن."
     >
-      <div className={s.grid}>
+      <div className={s.grid2}>
         <Field
           label={<IconLabel icon={Clock} text="ساعات العمل" />}
           value={form.workingHours}

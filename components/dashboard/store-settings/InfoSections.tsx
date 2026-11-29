@@ -1,5 +1,5 @@
 // components/dashboard/store-settings/InfoSections.tsx
-// معلومات المتجر (واتساب، مدينة، فيديو) وقصة المتجر (نص وشارات الثقة).
+// معلومات البسطة (واتساب، مدينة، فيديو) وقصة البسطة (نص وشارات الثقة).
 import { BookOpen, Film, MapPin, MessageCircle, Sparkles, Store } from "lucide-react";
 import f from "../forms.module.css";
 import Panel from "./Panel";
@@ -13,23 +13,23 @@ export function ContactSection({ ctx }: { ctx: StoreSettingsCtx }) {
   return (
     <Panel
       icon={Store}
-      title="معلومات المتجر"
+      title="معلومات البسطة"
       description="المعلومات الأساسية التي تظهر للزوار والعملاء."
     >
       <div className={s.grid2}>
         <div className={s.full}>
           <Field
-            label={<IconLabel icon={Store} text="اسم المتجر" />}
+            label={<IconLabel icon={Store} text="اسم البسطة" />}
             value={form.nameAr}
             onChange={(value) => set("nameAr", value)}
             dir="rtl"
-            placeholder="اسم متجرك كما يظهر للعملاء"
+            placeholder="اسم بسطتك كما يظهر للعملاء"
           />
-          <span className={s.note}>رابط متجرك لا يتغير عند تعديل الاسم، فتبقى الروابط المشاركة تعمل.</span>
+          <span className={s.note}>رابط بسطتك لا يتغير عند تعديل الاسم، فتبقى الروابط المشاركة تعمل.</span>
         </div>
 
         <Field
-          label={<IconLabel icon={MessageCircle} text="واتساب المتجر" />}
+          label={<IconLabel icon={MessageCircle} text="واتساب البسطة" />}
           value={form.whatsapp}
           onChange={(value) => set("whatsapp", value)}
           dir="rtl"
@@ -46,7 +46,7 @@ export function ContactSection({ ctx }: { ctx: StoreSettingsCtx }) {
 
         <div className={s.full}>
           <Field
-            label={<IconLabel icon={Film} text="فيديو المتجر — رابط" />}
+            label={<IconLabel icon={Film} text="فيديو البسطة — رابط" />}
             value={form.videoUrl}
             onChange={(value) => set("videoUrl", value)}
             dir="ltr"
@@ -64,7 +64,7 @@ export function StorySection({ ctx }: { ctx: StoreSettingsCtx }) {
   return (
     <Panel
       icon={BookOpen}
-      title="قصة المتجر"
+      title="قصة البسطة"
       description="عرّف العملاء بقصتك وشغفك والمنتجات التي تقدمها."
     >
       <label className={f.fieldWrap}>
@@ -75,7 +75,7 @@ export function StorySection({ ctx }: { ctx: StoreSettingsCtx }) {
           value={form.storyAr}
           onChange={(event) => set("storyAr", event.target.value)}
           rows={5}
-          placeholder="اكتب قصة متجرك وشغف أسرتك..."
+          placeholder="اكتب قصة بسطتك وشغف أسرتك..."
           className={`${f.field} ${f.area}`}
         />
       </label>

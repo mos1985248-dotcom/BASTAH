@@ -1,6 +1,6 @@
 // components/dashboard/DashboardNav.tsx
 // بيانات التنقل ومنطق «العنصر النشط» مشتركان بين القائمة الجانبية وشريط الجوال.
-// كل الروابط السابقة محفوظة؛ التغيير في التجميع فقط (مبيعات / تنمية المتجر / إعدادات المتجر).
+// كل الروابط السابقة محفوظة؛ التغيير في التجميع فقط (مبيعات / تنمية البسطة / إعدادات البسطة).
 import {
   Home, List, Plus, Receipt, Wallet, Settings, CreditCard, FileText, Truck, MessageCircle,
   Headset, User, ShoppingBag, Landmark, Megaphone, Plug, type LucideIcon,
@@ -22,7 +22,7 @@ export const GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "تنمية المتجر",
+    label: "تنمية البسطة",
     items: [
       { href: "/dashboard/marketing", label: "التسويق", Icon: Megaphone },
       { href: "/dashboard/integrations", label: "التكاملات", Icon: Plug },
@@ -30,9 +30,9 @@ export const GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "إعدادات المتجر",
+    label: "إعدادات البسطة",
     items: [
-      { href: "/dashboard#settings", label: "إعدادات المتجر", Icon: Settings },
+      { href: "/dashboard#settings", label: "إعدادات البسطة", Icon: Settings },
       { href: "/dashboard/shipping", label: "الشحن", Icon: Truck },
       { href: "/dashboard/payment-gateway", label: "بوابة الدفع", Icon: CreditCard },
       { href: "/dashboard/bank-transfer", label: "التحويل البنكي", Icon: Landmark },
