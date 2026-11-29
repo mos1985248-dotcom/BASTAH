@@ -1,25 +1,27 @@
 /* components/pricing/pricing.module.css — جدول مقارنة الباقات فقط. الألوان عبر --ui-* (يُلفّ بعنصر style={uiVars}) */
-.band { margin-top: 40px; padding: clamp(8px, 2vw, 16px) 0 clamp(32px, 5vw, 64px); background: var(--ui-white); direction: rtl; }
+.band { margin-top: 20px; padding: clamp(8px, 2vw, 16px) 0 clamp(32px, 5vw, 64px); background: var(--ui-white); direction: rtl; }
 .section { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: 16px; box-sizing: border-box; }
 
 /* ───── جدول المقارنة ───── */
-.compare { margin-top: clamp(24px, 4vw, 48px); scroll-margin-top: 80px; }
-.h2 { margin: 0 0 6px; font-family: var(--font-amiri), "Amiri", serif; font-size: clamp(28px, 3.4vw, 38px); font-weight: 700; color: var(--ui-green-deep); }
+.compare { margin-top: clamp(12px, 2vw, 24px); font-family: var(--font-readex), "Readex Pro", sans-serif; scroll-margin-top: 80px; }
+.h2 { margin: 0 0 6px; font-family: var(--font-amiri), "Amiri", serif; font-size: clamp(25px, 3vw, 34px); font-weight: 500; color: var(--ui-green-deep); }
 .lead { margin: 0 0 18px; font-size: 15px; line-height: 1.9; color: var(--ui-ink-muted); }
-.tableBox { overflow-x: auto; border-radius: 24px; border: 1px solid var(--ui-border); background: var(--ui-card); }
-.table { width: 100%; min-width: 680px; border-collapse: separate; border-spacing: 0; text-align: center; font-size: 14.5px; }
-.table th, .table td { padding: 13px 14px; border-bottom: 1px solid var(--ui-border); color: var(--ui-ink); }
+.tableBox { overflow-x: auto; border-radius: 16px; border: 1px solid var(--ui-border); background: var(--ui-card); }
+.table { width: 100%; min-width: 680px; border-collapse: separate; border-spacing: 0; text-align: center; font-size: 13px; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--ui-border); color: var(--ui-ink); }
 .table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
-.corner, .rowLabel { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 150px; text-align: start; background: var(--ui-card); font-weight: 700; }
+.corner, .rowLabel { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 150px; text-align: start; background: var(--ui-card); font-weight: 500; }
 .corner { background: var(--ui-sand); }
 .colHead { background: var(--ui-sand); vertical-align: bottom; }
-.colName { display: block; font-family: var(--font-amiri), "Amiri", serif; font-size: 21px; font-weight: 700; color: var(--ui-green-deep); }
+.colName { display: block; font-family: var(--font-amiri), "Amiri", serif; font-size: 20px; font-weight: 500; color: var(--ui-green-deep); }
 .colPrice { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ui-ink-muted); }
 .hotCol { background: var(--ui-sand); }
-.groupRow th { padding-block: 10px; background: var(--ui-sand); color: var(--ui-kicker); font-size: 13px; font-weight: 700; text-align: start; }
-.yes { color: var(--ui-green); }
-.no { color: var(--ui-ink-muted); opacity: 0.55; }
-.val { font-weight: 600; }
+.groupRow th { padding-block: 10px; background: var(--ui-sand); color: var(--ui-kicker); font-size: 13px; font-weight: 500; text-align: start; }
+.yes, .no { display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; vertical-align: middle; border-radius: 50%; }
+.yes { color: var(--ui-green-deep); background: color-mix(in srgb, var(--ui-green) 10%, var(--ui-card)); }
+.no { color: var(--ui-ink-muted); }
+.val { font-weight: 400; }
+.table tbody tr:not(.groupRow):hover td:not(.hotCol) { background: color-mix(in srgb, var(--ui-sand) 28%, var(--ui-card)); }
 .scrollHint { display: none; }
 .tableBox:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 3px; }
 @media (max-width: 767px) {
@@ -27,15 +29,15 @@
   .section { padding-inline: 12px; min-width: 0; }
   .compare { margin-top: 20px; }
   .h2, .lead { text-align: center; }
-  .h2 { font-size: 30px; line-height: 1.5; }
+  .h2 { font-size: 26px; line-height: 1.5; }
   .lead { font-size: 14px; margin-bottom: 10px; }
   .scrollHint { display: block; margin: 0 0 10px; text-align: center; font-size: 12px; line-height: 1.7; color: var(--ui-ink-muted); }
   .tableBox { max-width: 100%; border-radius: 18px; overscroll-behavior-inline: contain; }
   .table { width: calc(116px + var(--plan-count) * 112px); min-width: 100%; table-layout: fixed; font-size: 13px; }
   .featureCol { width: 116px; }
-  .table th, .table td { padding: 12px 9px; line-height: 1.7; overflow-wrap: anywhere; }
+  .table th, .table td { padding: 9px 7px; line-height: 1.7; overflow-wrap: anywhere; }
   .corner, .rowLabel { width: 116px; min-width: 0; font-size: 12px; box-shadow: -2px 0 0 var(--ui-border); }
-  .colName { font-size: 22px; }
+  .colName { font-size: 19px; }
   .colPrice { font-size: 12px; line-height: 1.7; }
   .groupRow th { position: sticky; inset-inline-start: 0; }
 }

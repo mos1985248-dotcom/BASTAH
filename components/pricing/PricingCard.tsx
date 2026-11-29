@@ -3,6 +3,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check, MessageCircle, Image as ImageIcon } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingCard.module.css";
 import { formatPlatformCopy } from "@/lib/brand";
@@ -81,8 +82,8 @@ export default function PricingCard({
       </header>
 
       <div className={styles.price}>
-        <div><strong>{displayPrice}</strong><span>ريال / شهريًا</span></div>
-        {billing === "yearly" && <p>عند الدفع السنوي</p>}
+        <div><strong>{displayPrice === 0 ? "مجانًا" : displayPrice}</strong>{displayPrice > 0 && <span>ر.س / شهريًا</span>}</div>
+        {billing === "yearly" && displayPrice > 0 && <p>عند الدفع السنوي</p>}
       </div>
 
       {hasOwnStore ? (
@@ -91,16 +92,16 @@ export default function PricingCard({
         </button>
       ) : (
         <a href={user ? "/dashboard/create-store" : "/register"} className={actionClass}>
-          {user ? "أنشئي متجرك الآن" : plan.priceMonthly === 0 ? "ابدأي مجاناً" : "اشتركي الآن"}
+          {user ? "افتح بسطتك الآن" : plan.priceMonthly === 0 ? "ابدأ مجانًا" : "اختر الباقة"}
         </a>
       )}
 
       {error && <p className={styles.error} role="alert">{error}</p>}
 
       <ul className={styles.features}>
-        <li>منيرة: {muniraMessageLabel(plan)}</li>
-        <li>توليد الصور: {muniraImageLabel(plan)}</li>
-        {plan.featuresAr.filter(feature => !feature.includes("منيرة")).map(feature => <li key={feature}>{cardText(feature)}</li>)}
+        <li className={styles.muniraFeature}><MessageCircle size={16} strokeWidth={1.7} aria-hidden="true" /><span>منيرة: {muniraMessageLabel(plan)}</span></li>
+        <li className={styles.muniraFeature}><ImageIcon size={16} strokeWidth={1.7} aria-hidden="true" /><span>{muniraImageLabel(plan)}</span></li>
+        {plan.featuresAr.filter(feature => !feature.includes("منيرة")).map(feature => <li key={feature}><Check size={15} strokeWidth={1.8} aria-hidden="true" /><span>{cardText(feature)}</span></li>)}
       </ul>
     </article>
   );

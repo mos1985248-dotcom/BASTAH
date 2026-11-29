@@ -1,5 +1,5 @@
 
-import { t } from "@/theme";
+import { Store, ChevronDown } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingHeader.module.css";
 
@@ -21,15 +21,15 @@ export default function PricingHeader({
           aria-hidden="true"
           className={styles.mark}
         >
-          <span className={styles.markDot} />
+          <Store size={22} strokeWidth={1.6} />
         </div>
 
         <h1 className={styles.title}>
-          باقات تناسب كل أسرة منتجة
+          اختر الباقة التي تناسب بسطتك
         </h1>
 
         <p className={styles.description}>
-          بدون عمولة على مبيعاتك مهما كانت باقتك — رسوم اشتراك ثابتة فقط
+          ابدأ مجانًا وطوّر بسطتك مع نمو أعمالك، دون عمولة على المبيعات.
         </p>
 
         <div
@@ -58,7 +58,7 @@ export default function PricingHeader({
           })}
         </div>
         <a href="#compare" className={styles.compareLink}>
-          مقارنة المزايا بالتفصيل <span aria-hidden="true">↓</span>
+          قارن الباقات <ChevronDown size={15} strokeWidth={1.7} aria-hidden="true" />
         </a>
       </div>
     </section>

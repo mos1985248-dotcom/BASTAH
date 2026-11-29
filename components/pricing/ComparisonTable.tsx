@@ -53,8 +53,8 @@ export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[
 
   return (
     <section id="compare" className={`${p.section} ${p.compare}`} aria-labelledby="compare-title">
-      <h2 id="compare-title" className={p.h2}>قارن الباقات بالتفصيل</h2>
-      <p className={p.lead}>كل ما تشمله كل باقة في مكان واحد، لتختار ما يناسب متجرك.</p>
+      <h2 id="compare-title" className={p.h2}>مقارنة الباقات</h2>
+      <p className={p.lead}>تعرّف على حدود كل باقة والمزايا المتاحة لك.</p>
 
       <p id="compare-scroll-hint" className={p.scrollHint}>اسحب الجدول أفقيًا لرؤية بقية الباقات</p>
       <div className={p.tableBox} tabIndex={0} role="region" aria-label="جدول مقارنة الباقات" aria-describedby="compare-scroll-hint">
@@ -89,11 +89,11 @@ export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[
                         <span className={p.val}>{row.get(pl)}</span>
                       ) : row.get(pl) ? (
                         <span className={p.yes}>
-                          <Check size={18} strokeWidth={2.4} aria-label="متوفر" />
+                          <Check size={15} strokeWidth={1.9} role="img" aria-label="متوفر" />
                         </span>
                       ) : (
                         <span className={p.no}>
-                          <Minus size={18} strokeWidth={2} aria-label="غير متوفر" />
+                          <Minus size={15} strokeWidth={1.6} role="img" aria-label="غير متوفر" />
                         </span>
                       )}
                     </td>
