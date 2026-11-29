@@ -23,4 +23,36 @@ test("joined product response matches existing Prisma contract and tracks views"
   assert.equal(fresh.quantity,existing.quantity);
   assert.equal(await prisma.analyticsEvent.count({where:{productId:id,type:"PRODUCT_VIEW"}}),before+1);
 });
+test("joined product response preserves nested images, variants, category and store profile", async () => {
+  const fixture=JSON.parse(readFileSync("tests/performance/fixture.json","utf8"));
+  const id=fixture.products[1];
+  const original=await prisma.product.findUniqueOrThrow({where:{id}});
+  // All records are created only inside the dedicated synthetic fixture schema.
+  const category=await prisma.category.create({data:{nameAr:"فئة اختبار",slug:"perf-contract-"+Date.now()}});
+  let imageId:string|undefined,variantId:string|undefined,profileId:string|undefined;
+  try {
+    await prisma.product.update({where:{id},data:{categoryId:category.id}});
+    const image=await prisma.productImage.create({data:{
+      productId:id,storagePath:"fixture/image.webp",thumbnailPath:"fixture/thumb.webp",
+      url:"https://example.invalid/image.webp",thumbnailUrl:"https://example.invalid/thumb.webp",
+      width:800,height:800,position:1,isCover:true
+    }});
+    imageId=image.id;
+    const variant=await prisma.productVariant.create({data:{
+      productId:id,nameAr:"حجم اختبار",options:[{name:"الحجم",value:"كبير"}],price:60,quantity:5
+    }});
+    variantId=variant.id;
+    const profile=await prisma.storePublicInfo.findUnique({where:{storeId:original.storeId}});
+    if(!profile)profileId=(await prisma.storePublicInfo.create({data:{storeId:original.storeId,storyAr:"قصة تجريبية"}})).id;
+    const existing=await prisma.product.findUniqueOrThrow({where:{id},include:productDetailInclude});
+    const {costPrice:ignored,...expected}=existing;
+    assert.deepEqual(JSON.parse(JSON.stringify(await getProductDetail(id))),JSON.parse(JSON.stringify(expected)));
+  } finally {
+    if(imageId)await prisma.productImage.delete({where:{id:imageId}});
+    if(variantId)await prisma.productVariant.delete({where:{id:variantId}});
+    if(profileId)await prisma.storePublicInfo.delete({where:{id:profileId}});
+    await prisma.product.update({where:{id},data:{categoryId:original.categoryId}});
+    await prisma.category.delete({where:{id:category.id}});
+  }
+});
 after(async()=>prisma.$disconnect());
