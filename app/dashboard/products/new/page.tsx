@@ -18,11 +18,12 @@ import {
   MAX_PRODUCT_IMAGES, validateImageFile, uploadImagesSequentially, type PendingImage,
 } from "@/lib/upload-product-images";
 import StoreSectionSelect from "@/components/dashboard/StoreSectionSelect";
+import MarketCategorySelect from "@/components/dashboard/MarketCategorySelect";
 import s from "@/components/dashboard/forms.module.css";
 
 export default function AddProductPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ nameAr: "", price: "", quantity: "", shortDescAr: "", storeSectionId: "" });
+  const [form, setForm] = useState({ nameAr: "", price: "", quantity: "", shortDescAr: "", storeSectionId: "", categoryId: "" });
   const [vatRate, setVatRate] = useState<string | null>(null);
   const [vatError, setVatError] = useState("");
   const [pricing, setPricing] = useState<PricingInput | null>(null);
@@ -80,6 +81,10 @@ export default function AddProductPage() {
       setError("اسم المنتج والسعر مطلوبان");
       return;
     }
+    if (!createdId && publish && !form.categoryId) {
+      setError("اختر فئة المنتج في السوق قبل النشر.");
+      return;
+    }
     if (!createdId && pricing && "error" in calculatePricing(pricing, form.price)) {
       setError("صحّح مدخلات حاسبة التسعير أو تجاهل تغييراتها قبل الحفظ.");
       return;
@@ -91,6 +96,7 @@ export default function AddProductPage() {
       let productId = createdId;
       if (!productId) {
         const { product } = await api.post<{ product: { id: string } }>("/api/products", {
+          categoryId: form.categoryId || undefined,
           storeSectionId: form.storeSectionId || undefined,
           pricing: pricing ?? undefined,
           nameAr: form.nameAr,
@@ -148,11 +154,12 @@ export default function AddProductPage() {
                 <DashboardField label="السعر (ر.س)" type="number" value={form.price} onChange={(v) => set("price", v)} />
                 <DashboardField label="الكمية" type="number" value={form.quantity} onChange={(v) => set("quantity", v)} />
               </div>
+              <MarketCategorySelect value={form.categoryId} onChange={(value) => set("categoryId", value)} disabled={loading} />
               <StoreSectionSelect value={form.storeSectionId} onChange={(value) => set("storeSectionId", value)} disabled={loading} />
               <DashboardTextarea label="وصف مختصر" value={form.shortDescAr} onChange={(v) => set("shortDescAr", v)} />
             </fieldset>
           </section>
-          <ProductPricingCalculator productName={form.nameAr} vatRate={vatRate} value={pricing} onChange={setPricing} price={form.price} onPrice={v => set("price", v)} disabled={!!createdId || loading} dirty={pricing !== null} />
+          <ProductPricingCalculator productName={form.nameAr} categoryId={form.categoryId || null} vatRate={vatRate} value={pricing} onChange={setPricing} price={form.price} onPrice={v => set("price", v)} disabled={!!createdId || loading} dirty={pricing !== null} />
           {vatError && <div>
             <p className={s.err} role="alert">{vatError}</p>
             <button type="button" className={`${s.cta} ${s.ghost}`} onClick={loadVat}>إعادة تحميل التسعير</button>

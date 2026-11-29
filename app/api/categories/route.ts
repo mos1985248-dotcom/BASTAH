@@ -1,0 +1,18 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  try {
+    const categories = await prisma.category.findMany({
+      where: { isActive: true, parentId: null },
+      select: { id: true, nameAr: true, slug: true, image: true },
+      orderBy: [{ sortOrder: "asc" }, { nameAr: "asc" }],
+    });
+    return NextResponse.json({ categories }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("[GET /api/categories]", error);
+    return NextResponse.json({ error: "تعذّر تحميل فئات السوق" }, { status: 500 });
+  }
+}

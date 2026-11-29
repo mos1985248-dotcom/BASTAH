@@ -23,6 +23,7 @@ import IntegrationsSection from "@/components/admin/sections/IntegrationsSection
 import MuniraProviders from "@/components/admin/munira/MuniraProviders";
 import EntitlementsAdmin from "@/components/admin/entitlements/EntitlementsAdmin";
 import FinanceSection from "@/components/admin/finance/FinanceSection";
+import CategoriesSection from "@/components/admin/sections/CategoriesSection";
 
 // ⚠️ ملاحظة انتقالية: الهيكل (الشريط الجانبي والعلوي وتنقل الجوال) ومكتبة ui/ بالهوية الجديدة؛
 // أقسام المحتوى تُعاد تصميماً قسماً بعد قسم (تعمل كما هي ومربوطة بنفس الـAPIs).
@@ -60,6 +61,7 @@ export default function AdminPage() {
           {section === "munira" && <MuniraProviders />}
           {section === "entitlements" && <EntitlementsAdmin />}
           {section === "stores" && <StoresTab />}
+          {section === "categories" && <CategoriesSection />}
           {section === "support" && <TicketsTab />}
           {section === "users" && <UsersTab />}
           {section === "blog" && <BlogTab />}

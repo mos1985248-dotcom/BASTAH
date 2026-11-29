@@ -104,7 +104,7 @@ export async function GET(req: NextRequest) {
   }
   if (storeId) where.storeId = storeId;
   if (storeSectionId) where.storeSectionId = storeSectionId;
-  if (category) where.category = { slug: category };
+  if (category) where.category = { slug: category, isActive: true };
   if (search) {
     where.OR = [
       { nameAr: { contains: search, mode: "insensitive" } },
@@ -159,6 +159,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
     }
     const data = parsed.data;
+    if (data.categoryId && !(await prisma.category.findFirst({ where: { id: data.categoryId, isActive: true, parentId: null }, select: { id: true } }))) {
+      return NextResponse.json({ error: "فئة المنتج غير متاحة" }, { status: 400 });
+    }
     if (data.storeSectionId && !(await prisma.storeSection.findUnique({
       where: { storeId_id: { storeId, id: data.storeSectionId } }, select: { id: true },
     }))) {

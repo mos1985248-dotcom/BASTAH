@@ -11,25 +11,22 @@ import {
   Palmtree,
   Shirt,
   type LucideIcon,
+  Tags,
 } from "lucide-react";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
-import { CATEGORY_LABELS } from "./categories-data";
+import { useMarketCategories } from "@/components/categories/useMarketCategories";
 import { homeImages } from "./homeImages";
 import s from "./categories.module.css";
 
-const CATEGORIES: { slug: string; label: string; Icon: LucideIcon; href?: string }[] = [
-  { slug: "dates", label: CATEGORY_LABELS["dates"], Icon: Palmtree },
-  { slug: "honey", label: CATEGORY_LABELS["honey"], Icon: Droplet },
-  { slug: "oud-perfumes", label: CATEGORY_LABELS["oud-perfumes"], Icon: FlaskConical },
-  { slug: "abayas-accessories", label: CATEGORY_LABELS["abayas-accessories"], Icon: Shirt },
-  { slug: "home-decor", label: CATEGORY_LABELS["home-decor"], Icon: Home },
-  { slug: "natural-products", label: CATEGORY_LABELS["natural-products"], Icon: Leaf },
-  { slug: "kitchen", label: CATEGORY_LABELS["kitchen"], Icon: ChefHat },
-  { slug: "", label: "المزيد", Icon: MoreHorizontal, href: "/marketplace" },
-];
+const ICONS: Record<string, LucideIcon> = { dates: Palmtree, honey: Droplet, "oud-perfumes": FlaskConical, "abayas-accessories": Shirt, "home-decor": Home, "natural-products": Leaf, kitchen: ChefHat };
 
 export default function CategoryNav() {
+  const { categories, loading, error, reload } = useMarketCategories();
+  const tiles = [
+    ...categories.map(category => ({ slug: category.slug, label: category.nameAr, Icon: ICONS[category.slug] ?? Tags, photo: category.image?.startsWith("/images/categories/") ? category.image : homeImages.categories[category.slug], href: `/marketplace?category=${encodeURIComponent(category.slug)}` })),
+    { slug: "", label: "المزيد", Icon: MoreHorizontal, photo: undefined, href: "/marketplace" },
+  ];
   return (
     <section
       aria-labelledby="categories-heading"
@@ -40,11 +37,12 @@ export default function CategoryNav() {
         تسوّق حسب الفئة
       </h2>
 
+      {loading && <p role="status">جاري تحميل الفئات…</p>}
+      {error && <button type="button" onClick={reload}>تعذّر تحميل الفئات — إعادة المحاولة</button>}
       <div className={s.grid} data-home-reveal-group>
-        {CATEGORIES.map(({ slug, label, Icon, href }) => {
-          const photo = homeImages.categories[slug];
+        {tiles.map(({ slug, label, Icon, href, photo }) => {
           return (
-            <a key={label} href={href ?? `/marketplace?category=${slug}`} className={s.tile} data-home-reveal>
+            <a key={slug || "more"} href={href} className={s.tile} data-home-reveal>
               <span className={s.media}>
                 {photo ? (
                   <Image

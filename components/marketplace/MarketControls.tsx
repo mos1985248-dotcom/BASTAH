@@ -1,6 +1,6 @@
 // components/marketplace/MarketControls.tsx
 // تبويب «المنتجات | البسطات» + فلتر الأقسام (الوجهة الفعلية لرابط /marketplace#categories).
-import { CATEGORY_LABELS } from "@/components/home/categories-data";
+import { useMarketCategories } from "@/components/categories/useMarketCategories";
 import s from "./market.module.css";
 
 export type MarketView = "products" | "stores";
@@ -21,6 +21,7 @@ export default function MarketControls({
   citiesError: boolean;
   onCityChange: (city: string) => void;
 }) {
+  const { categories, loading, error, reload } = useMarketCategories();
   const tabs: { id: MarketView; label: string }[] = [
     { id: "products", label: "المنتجات" },
     { id: "stores", label: "البسطات" },
@@ -51,8 +52,10 @@ export default function MarketControls({
         {citiesError && <span role="status">تعذّر تحميل المدن</span>}
         {(city || category) && <button type="button" className={s.resetFilters} onClick={() => { onCityChange(""); onCategoryChange(""); }}>مسح التصفيات</button>}
       </div>
-      <div className={s.chips} role="group" aria-label="الأقسام">
-        {[["", "الكل"], ...Object.entries(CATEGORY_LABELS)].map(([slug, label]) => (
+      {loading && <span role="status">جاري تحميل الفئات…</span>}
+      {error && <button type="button" onClick={reload}>إعادة تحميل الفئات</button>}
+      <div className={s.chips} role="group" aria-label="الفئات">
+        {[["", "الكل"], ...categories.map(item => [item.slug, item.nameAr])].map(([slug, label]) => (
           <button
             key={slug || "all"}
             type="button"

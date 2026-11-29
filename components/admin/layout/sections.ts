@@ -10,6 +10,7 @@ import {
   Settings,
   Bot,
   Store,
+  Tags,
   Truck,
   Users,
   type LucideIcon,
@@ -21,6 +22,7 @@ export type AdminSection =
   | "munira"
   | "entitlements"
   | "stores"
+  | "categories"
   | "users"
   | "support"
   | "blog"
@@ -49,6 +51,7 @@ export const ADMIN_SECTIONS: {
     label: "المتاجر",
     Icon: Store,
   },
+  { id: "categories", label: "فئات السوق", Icon: Tags },
   {
     id: "users",
     label: "المستخدمون",

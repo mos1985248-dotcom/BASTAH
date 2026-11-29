@@ -14,6 +14,7 @@ import VariantsCard, { EditVariant } from "@/components/dashboard/product-edit/V
 import { useProductTranslate } from "@/hooks/useProductTranslate";
 import { EditProductImage } from "@/components/dashboard/product-edit/ProductImageTile";
 import StoreSectionSelect from "@/components/dashboard/StoreSectionSelect";
+import MarketCategorySelect from "@/components/dashboard/MarketCategorySelect";
 import s from "@/components/dashboard/forms.module.css";
 
 interface ProductDetail {
@@ -41,7 +42,7 @@ function ProductEditor({ id }: { id: string }) {
   const [vatRate, setVatRate] = useState<string | null>(null);
   const [pricingError, setPricingError] = useState("");
   const [product, setProduct] = useState<ProductDetail | null>(null);
-  const [form, setForm] = useState({ nameAr: "", nameEn: "", price: "", quantity: "", shortDescAr: "", shortDescEn: "", storeSectionId: "" });
+  const [form, setForm] = useState({ nameAr: "", nameEn: "", price: "", quantity: "", shortDescAr: "", shortDescEn: "", storeSectionId: "", categoryId: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [savingDetails, setSavingDetails] = useState(false);
@@ -67,6 +68,7 @@ function ProductEditor({ id }: { id: string }) {
         if (updateForm) setForm({
           nameAr: product.nameAr,
           storeSectionId: product.storeSectionId ?? "",
+          categoryId: product.categoryId ?? "",
           nameEn: (product as any).nameEn ?? "",
           price: String(product.price),
           quantity: String(product.quantity),
@@ -107,6 +109,7 @@ function ProductEditor({ id }: { id: string }) {
       await api.patch(`/api/products/${id}`, {
         pricing: pricing ?? undefined,
         nameAr: form.nameAr,
+        categoryId: form.categoryId && form.categoryId !== product?.categoryId ? form.categoryId : undefined,
         storeSectionId: form.storeSectionId === (product?.storeSectionId ?? "") ? undefined : form.storeSectionId || null,
         nameEn: form.nameEn || undefined,
         price: Number(form.price),
@@ -225,10 +228,11 @@ function ProductEditor({ id }: { id: string }) {
             saving={savingDetails}
             quantityLocked={hasVariants}
           >
+            <MarketCategorySelect value={form.categoryId} onChange={(value) => setForm(previous => ({ ...previous, categoryId: value }))} disabled={savingDetails} />
             <StoreSectionSelect value={form.storeSectionId} onChange={(value) => setForm((previous) => ({ ...previous, storeSectionId: value }))} disabled={savingDetails} />
             <ProductPricingCalculator
               productName={form.nameAr}
-              categoryId={product.categoryId}
+              categoryId={form.categoryId || null}
               vatRate={vatRate}
               value={pricing ?? savedPricing?.input ?? null}
               savedAt={savedPricing?.updatedAt}

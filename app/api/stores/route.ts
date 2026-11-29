@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     ];
   }
   if (category) {
-    where.products = { some: { status: "ACTIVE", category: { slug: category } } };
+    where.products = { some: { status: "ACTIVE", category: { slug: category, isActive: true } } };
   }
 
   // ⚠️ Geolocation (اختياري تماماً) — يُفعَّل فقط لو أُرسلت الثلاثة معاً

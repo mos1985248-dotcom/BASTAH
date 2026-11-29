@@ -135,6 +135,9 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
 
     // ⚠️ منتج له متغيرات: كميته = مجموع كميات متغيراته ويُديرها /variants فقط — نتجاهل quantity هنا
     const data = { ...parsed.data };
+    if (data.categoryId && !(await prisma.category.findFirst({ where: { id: data.categoryId, isActive: true, parentId: null }, select: { id: true } }))) {
+      return NextResponse.json({ error: "فئة المنتج غير متاحة" }, { status: 400 });
+    }
     if (data.storeSectionId && !(await prisma.storeSection.findUnique({
       where: { storeId_id: { storeId: product.storeId, id: data.storeSectionId } }, select: { id: true },
     }))) {

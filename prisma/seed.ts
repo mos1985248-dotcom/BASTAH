@@ -10,6 +10,14 @@ import { PrismaClient, SubscriptionPlan } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
+  const categories = [
+    ["dates", "تمور"], ["honey", "عسل"], ["oud-perfumes", "عطور وبخور"],
+    ["abayas-accessories", "أزياء وإكسسوارات"], ["home-decor", "أزياء وديكور منزلي"],
+    ["natural-products", "منتجات طبيعية"], ["kitchen", "مطبخ وأدوات منزلية"],
+  ];
+  for (const [index, [slug, nameAr]] of categories.entries()) {
+    await prisma.category.upsert({ where: { slug }, update: {}, create: { slug, nameAr, image: `/images/categories/${slug}.webp`, sortOrder: index + 1 } });
+  }
   console.log("🌱 Seeding Basita subscription plans...\n");
 
   const plans = [
