@@ -1,7 +1,5 @@
-// components/dashboard/integrations/ServicesSection.tsx — الخدمات الجاهزة فعلاً (قراءة فقط).
-// لا تظهر خدمة إلا إن فعّلتها الإدارة ووُجد لها مزوّد مضبوط؛ لا نعلن ما لم يُفعَّل.
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import f from "../forms.module.css";
+// الخدمات المهيأة من الإدارة؛ لا تعني تفويض الحساب أو نجاح النشر.
+import { CheckCircle2, Plug } from "lucide-react";
 import s from "./integrations.module.css";
 import type { ServiceView } from "./types";
 
@@ -9,22 +7,21 @@ export default function ServicesSection({ services }: { services: ServiceView[] 
   return (
     <section className={s.section}>
       <h2 className={s.h2}>الخدمات المتاحة</h2>
+      <p className={s.lead}>حالة إعداد الخدمات المركزية لدى بسطة مارت.</p>
       {services.length === 0 ? (
-        <p className={s.notice}>
-          <AlertTriangle size={14} strokeWidth={1.8} />
-          لم تُفعِّل إدارة بسطة مارت أي خدمة تكامل بعد. يمكنك حفظ حساباتك الآن وستعمل الخدمات فور تفعيلها.
-        </p>
+        <div className={s.notice}>
+          <Plug size={19} strokeWidth={1.8} aria-hidden="true" />
+          <div><p className={s.sName}>بانتظار إعداد الإدارة</p><p className={s.sDesc}>يمكنك حفظ روابط حساباتك الآن. إرسال الأحداث والنشر غير متاحين من خلال التكاملات حتى إعداد الخدمة والتفويض اللازم.</p></div>
+        </div>
       ) : (
-        <div className={f.stackCol}>
-          {services.map((sv) => (
+        <div className={s.serviceList}>
+          {services.map(sv => (
             <div key={sv.key} className={s.service}>
-              <CheckCircle2 size={16} strokeWidth={1.8} />
-              <div>
-                <p className={s.sName}>{sv.label}</p>
-                <p className={s.sDesc}>{sv.description}</p>
-              </div>
+              <CheckCircle2 size={18} strokeWidth={1.8} aria-hidden="true" />
+              <div><p className={s.sName}>{sv.label}</p><p className={s.sDesc}>{sv.description}</p><span className={s.accountStatus}>مهيّأة للإرسال</span></div>
             </div>
           ))}
+          <p className={s.footnote}>جاهزية الإرسال لا تعني أن المنصة الخارجية أكدت النشر.</p>
         </div>
       )}
     </section>

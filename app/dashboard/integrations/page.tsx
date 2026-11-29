@@ -35,19 +35,35 @@ export default function IntegrationsPage() {
   if (!data) return <div className={f.page} style={uiVars}><LoadingState /></div>;
 
   return (
-    <div className={f.page} style={uiVars} dir="rtl">
+    <div className={`${f.page} ${s.page}`} style={uiVars} dir="rtl">
       <div className={f.head}>
         <div>
-          <h1 className={`${f.title} ${s.titleRow}`}>
+          <h1 className={`${s.title} ${s.titleRow}`}>
             <Plug size={24} strokeWidth={1.8} aria-hidden="true" />
             التكاملات
           </h1>
-          <p className={f.sub}>اربط حساباتك الخارجية وتابع الخدمات التي فعّلتها الإدارة لمتجرك</p>
+          <p className={f.sub}>أدر روابط حسابات بسطتك وتابع جاهزية خدمات التكامل.</p>
         </div>
       </div>
-      <div className={f.layoutEq}>
-        <ServicesSection services={data.services} />
+      <div className={s.summary} aria-label="ملخص التكاملات">
+        <div className={s.summaryItem}><span>المنصات المتاحة</span><strong>{data.platforms.length}</strong></div>
+        <div className={s.summaryItem}><span>روابط الحسابات المحفوظة</span><strong>{data.links.length}</strong></div>
+        <div className={s.summaryItem}><span>الخدمات المهيّأة</span><strong>{data.services.length}</strong></div>
+      </div>
+      <div className={s.layout}>
         <AccountsSection data={data} onChanged={load} />
+        <div className={s.side}>
+          <ServicesSection services={data.services} />
+          <section className={s.section}>
+            <h2 className={s.h2}>كيف تعمل التكاملات؟</h2>
+            <ol className={s.steps}>
+              <li>أضف رابط حسابك واحفظه.</li>
+              <li>تُهيّئ الإدارة مزوّد التكامل المركزي.</li>
+              <li>يتطلب النشر الفعلي تفويض حسابك لدى المنصة الخارجية.</li>
+            </ol>
+            <a href="/dashboard/marketing" className={f.link}>الانتقال إلى التسويق والتحليلات</a>
+          </section>
+        </div>
       </div>
     </div>
   );
