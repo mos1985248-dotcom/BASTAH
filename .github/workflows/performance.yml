@@ -1,0 +1,103 @@
+name: Bastah performance baseline
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/performance.yml'
+      - 'tests/performance/**'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Database target (basta-test requires dedicated repository secrets)
+        type: choice
+        options: [local, basta-test]
+        default: local
+permissions:
+  contents: read
+concurrency:
+  group: bastah-perf
+  cancel-in-progress: false
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: perf_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PERF_TARGET: ${{ inputs.target || 'local' }}
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_HOST: localhost:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture-only
+      NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED: 'false'
+      GUEST_CHECKOUT_ENABLED: 'false'
+      GUEST_BANK_TRANSFER_ENABLED: 'false'
+      GUEST_MOYASAR_ENABLED: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Select and verify isolated database
+        env:
+          TEST_DATABASE_URL: ${{ secrets.BASTA_TEST_DATABASE_URL }}
+          TEST_DIRECT_URL: ${{ secrets.BASTA_TEST_DIRECT_URL }}
+        run: |
+          set -euo pipefail
+          if [ "$PERF_TARGET" = basta-test ]; then
+            DATABASE_URL="$TEST_DATABASE_URL"
+            DIRECT_URL="$TEST_DIRECT_URL"
+          else
+            DATABASE_URL='postgresql://postgres:fixture_only@127.0.0.1:5432/perf_test?schema=bastah_perf_fixture&connection_limit=5'
+            DIRECT_URL="$DATABASE_URL"
+          fi
+          export DATABASE_URL DIRECT_URL
+          node tests/performance/guard.mjs
+          printf 'DATABASE_URL=%s\nDIRECT_URL=%s\n' "$DATABASE_URL" "$DIRECT_URL" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Prepare synthetic isolated schema
+        run: |
+          node tests/performance/guard.mjs
+          npx prisma db push --skip-generate
+          node tests/performance/seed.mjs
+      - run: npm run build
+      - name: Start local app only
+        run: |
+          mkdir -p perf-results
+          npm run start -- --hostname 127.0.0.1 > perf-results/server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS 'http://127.0.0.1:3000/api/products?limit=2' >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '0.57.0'
+      - name: 10 then 100 then 1000 virtual users (stop on failed gate)
+        run: |
+          set -euo pipefail
+          for vus in 10 100 1000; do
+            echo "=== Stage: $vus VUs ==="
+            PERF_VUS=$vus k6 run --summary-export="perf-results/k6-$vus.json" tests/performance/browse.js
+          done
+      - name: Upload metrics and server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bastah-perf-${{ env.PERF_TARGET }}
+          path: perf-results/
+          if-no-files-found: ignore
+          retention-days: 7
