@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChartNoAxesCombined, ShoppingCart, TicketPercent, Film, Megaphone } from "lucide-react";
+import { TrendingUp, ShoppingCart, TicketPercent, Film, Megaphone } from "lucide-react";
 import { FeatureGate, useStoreFeatures } from "@/components/dashboard/marketing/FeatureGate";
 import { api, ApiError } from "@/lib/api-client";
 import LoadingState from "@/components/dashboard/ui/LoadingState";
@@ -21,7 +21,7 @@ import f from "@/components/dashboard/forms.module.css";
 import s from "@/components/dashboard/marketing/marketing.module.css";
 
 const SECTIONS = [
-  { key: "overview", label: "نظرة عامة", Icon: ChartNoAxesCombined },
+  { key: "overview", label: "نظرة عامة", Icon: TrendingUp },
   { key: "carts", label: "السلات المتروكة", Icon: ShoppingCart },
   { key: "coupons", label: "كوبونات الخصم", Icon: TicketPercent },
   { key: "content", label: "المحتوى التسويقي", Icon: Film },
