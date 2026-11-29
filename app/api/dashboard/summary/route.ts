@@ -28,17 +28,36 @@ export async function GET() {
     const sevenDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
     sevenDaysAgo.setHours(0, 0, 0, 0);
 
-    // Keep the dashboard compatible with a small serverless connection pool.
-    // Await each query before scheduling the next instead of queuing 11 at once.
-    const salesThisMonth = await prisma.order.aggregate({ where: { storeId, paymentStatus: "PAID", createdAt: { gte: monthStart } }, _sum: { total: true } });
-    const salesLastMonth = await prisma.order.aggregate({ where: { storeId, paymentStatus: "PAID", createdAt: { gte: lastMonthStart, lt: monthStart } }, _sum: { total: true } });
-    const ordersThisMonth = await prisma.order.count({ where: { storeId, createdAt: { gte: monthStart } } });
-    const ordersLastMonth = await prisma.order.count({ where: { storeId, createdAt: { gte: lastMonthStart, lt: monthStart } } });
-    const totalProductsNow = await prisma.product.count({ where: { storeId, status: "ACTIVE" } });
-    const productsBefore30d = await prisma.product.count({ where: { storeId, status: "ACTIVE", createdAt: { lt: days30Ago } } });
-    const visitsLast30d = await prisma.storeAnalytics.aggregate({ where: { storeId, date: { gte: days30Ago } }, _sum: { visits: true } });
-    const visitsPrev30d = await prisma.storeAnalytics.aggregate({ where: { storeId, date: { gte: days60Ago, lt: days30Ago } }, _sum: { visits: true } });
-    const store = await prisma.store.findUnique({ where: { id: storeId }, select: { avgRating: true, totalReviews: true } });
+    // One bounded, parameterized database read for all KPI aggregates.
+    const [metrics] = await prisma.$queryRaw<Array<{
+      salesNow: number; salesPrev: number; ordersNow: number; ordersPrev: number;
+      productsNow: number; productsPrev: number; visitsNow: number; visitsPrev: number;
+      avgRating: number; totalReviews: number;
+    }>>`
+      SELECT o."salesNow", o."salesPrev", o."ordersNow", o."ordersPrev",
+             p."productsNow", p."productsPrev", v."visitsNow", v."visitsPrev",
+             s."avgRating", s."totalReviews"
+      FROM stores s
+      CROSS JOIN LATERAL (
+        SELECT COALESCE(SUM(total) FILTER (WHERE "paymentStatus" = 'PAID' AND "createdAt" >= ${monthStart}), 0)::float8 AS "salesNow",
+               COALESCE(SUM(total) FILTER (WHERE "paymentStatus" = 'PAID' AND "createdAt" < ${monthStart}), 0)::float8 AS "salesPrev",
+               COUNT(*) FILTER (WHERE "createdAt" >= ${monthStart})::int AS "ordersNow",
+               COUNT(*) FILTER (WHERE "createdAt" < ${monthStart})::int AS "ordersPrev"
+        FROM orders WHERE "storeId" = s.id AND "createdAt" >= ${lastMonthStart}
+      ) o
+      CROSS JOIN LATERAL (
+        SELECT COUNT(*)::int AS "productsNow",
+               COUNT(*) FILTER (WHERE "createdAt" < ${days30Ago})::int AS "productsPrev"
+        FROM products WHERE "storeId" = s.id AND status = 'ACTIVE'
+      ) p
+      CROSS JOIN LATERAL (
+        SELECT COALESCE(SUM(visits) FILTER (WHERE date >= ${days30Ago}), 0)::int AS "visitsNow",
+               COALESCE(SUM(visits) FILTER (WHERE date < ${days30Ago}), 0)::int AS "visitsPrev"
+        FROM store_analytics WHERE "storeId" = s.id AND date >= ${days60Ago}
+      ) v
+      WHERE s.id = ${storeId}
+    `;
+    if (!metrics) return NextResponse.json({ error: "البسطة غير موجودة" }, { status: 404 });
     const recentOrdersRaw = await prisma.order.findMany({
       where: { storeId },
       orderBy: { createdAt: "desc" },
@@ -49,10 +68,12 @@ export async function GET() {
         items: { select: { nameAr: true }, take: 1 },
       },
     });
-    const last7DaysOrders = await prisma.order.findMany({
-      where: { storeId, paymentStatus: "PAID", createdAt: { gte: sevenDaysAgo } },
-      select: { total: true, createdAt: true },
-    });
+    const last7DaysOrders = await prisma.$queryRaw<Array<{ date: string; total: number }>>`
+      SELECT to_char("createdAt", 'YYYY-MM-DD') AS date, SUM(total)::float8 AS total
+      FROM orders WHERE "storeId" = ${storeId} AND "paymentStatus" = 'PAID'
+        AND "createdAt" >= ${sevenDaysAgo}
+      GROUP BY 1
+    `;
 
     // تجميع مبيعات آخر 7 أيام يومياً — للرسم البياني
     const dailySales: Record<string, number> = {};
@@ -62,16 +83,16 @@ export async function GET() {
       dailySales[d.toISOString().slice(0, 10)] = 0;
     }
     for (const o of last7DaysOrders) {
-      const key = o.createdAt.toISOString().slice(0, 10);
+      const key = o.date;
       if (key in dailySales) dailySales[key] += o.total;
     }
 
     return NextResponse.json({
-      totalSales: { value: salesThisMonth._sum.total ?? 0, changePct: pctChange(salesThisMonth._sum.total ?? 0, salesLastMonth._sum.total ?? 0) },
-      totalOrders: { value: ordersThisMonth, changePct: pctChange(ordersThisMonth, ordersLastMonth) },
-      totalProducts: { value: totalProductsNow, changePct: pctChange(totalProductsNow, productsBefore30d) },
-      totalVisitors: { value: visitsLast30d._sum.visits ?? 0, changePct: pctChange(visitsLast30d._sum.visits ?? 0, visitsPrev30d._sum.visits ?? 0) },
-      rating: { avg: store?.avgRating ?? 0, count: store?.totalReviews ?? 0 },
+      totalSales: { value: metrics.salesNow, changePct: pctChange(metrics.salesNow, metrics.salesPrev) },
+      totalOrders: { value: metrics.ordersNow, changePct: pctChange(metrics.ordersNow, metrics.ordersPrev) },
+      totalProducts: { value: metrics.productsNow, changePct: pctChange(metrics.productsNow, metrics.productsPrev) },
+      totalVisitors: { value: metrics.visitsNow, changePct: pctChange(metrics.visitsNow, metrics.visitsPrev) },
+      rating: { avg: metrics.avgRating, count: metrics.totalReviews },
       salesTrend: Object.entries(dailySales).map(([date, total]) => ({ date, total })),
       recentOrders: recentOrdersRaw,
     });

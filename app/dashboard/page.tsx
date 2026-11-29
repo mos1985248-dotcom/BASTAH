@@ -2,9 +2,10 @@
 // المنطق (جلب الملخص والمتجر وحالات الدخول) كما كان حرفياً؛ التغيير في التخطيط والعرض فقط.
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { Wallet, Receipt, PackageCheck, Eye, Star, AlertTriangle } from "lucide-react";
-import { api, ApiError } from "@/lib/api-client";
+import { api } from "@/lib/api-client";
 import { useCurrentUser } from "../providers";
 import { uiVars } from "@/components/ui/vars";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
@@ -14,7 +15,7 @@ import SalesTrendChart, { SalesPoint } from "@/components/dashboard/SalesTrendCh
 import RecentOrdersCard from "@/components/dashboard/RecentOrdersCard";
 import QuickActionsBar from "@/components/dashboard/QuickActionsBar";
 import DaftariDashboardCard from "@/components/dashboard/DaftariDashboardCard";
-import StoreSettingsQuickEdit from "@/components/dashboard/StoreSettingsQuickEdit";
+const StoreSettingsQuickEdit = dynamic(() => import("@/components/dashboard/StoreSettingsQuickEdit"), { ssr: false, loading: () => <p role="status">جاري تحميل الإعدادات…</p> });
 import StorePreviewCard from "@/components/dashboard/StorePreviewCard";
 import { DashboardOrder } from "@/components/dashboard/RecentOrderRow";
 import s from "@/components/dashboard/home.module.css";
@@ -42,29 +43,42 @@ interface FullStore {
 }
 
 export default function SellerDashboard() {
-  const { user, loading: userLoading } = useCurrentUser();
+  const { user, loading: userLoading, error: userError, refresh } = useCurrentUser();
+  const storeId = user?.store?.id;
   const [summary, setSummary] = useState<Summary | null>(null);
   const [store, setStore] = useState<FullStore | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [summaryError, setSummaryError] = useState(false);
+  const [storeError, setStoreError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const reload = useCallback(() => setRetry(n => n + 1), []);
 
   useEffect(() => {
-    if (!user?.store) return;
-    Promise.all([
-      api.get<Summary>("/api/dashboard/summary"),
-      api.get<{ store: FullStore }>(`/api/stores/${user.store.slug}`),
-    ])
-      .then(([s, storeRes]) => {
-        setSummary(s);
-        setStore(storeRes.store);
-      })
-      .catch((err) => { if (err instanceof ApiError) setError(true); })
-      .finally(() => setLoading(false));
-  }, [user]);
+    if (!storeId) { setStore(null); setSummary(null); return; }
+    let active = true;
+    setStore(null); setSummary(null);
+    setLoading(true); setSummaryError(false); setStoreError(false);
+    // Do not fail both sections when only one request fails.
+    async function load() {
+      try {
+        const result = await api.get<{ store: FullStore }>("/api/dashboard/store");
+        if (active) setStore(result.store);
+      } catch { if (active) setStoreError(true); }
+      if (!active) return;
+      try {
+        const result = await api.get<Summary>("/api/dashboard/summary");
+        if (active) setSummary(result);
+      } catch { if (active) setSummaryError(true); }
+      finally { if (active) setLoading(false); }
+    }
+    void load();
+    return () => { active = false; };
+  }, [storeId, retry]);
 
   const wrap = (children: React.ReactNode) => <div className={s.page} style={uiVars}>{children}</div>;
 
   if (userLoading) return wrap(<p className={s.muted} role="status">جاري التحميل...</p>);
+  if (!user && userError) return wrap(<div className={s.empty}><p className={s.emptyTitle}>{userError}</p><button type="button" className={s.cta} onClick={() => void refresh()}>إعادة المحاولة</button></div>);
   if (!user) {
     return wrap(
       <div className={s.empty}>
@@ -86,11 +100,12 @@ export default function SellerDashboard() {
     <div className={s.page} style={uiVars}>
       <DashboardHeader storeName={store?.nameAr ?? "بسطتك"} storeSlug={user.store.slug} subscriptionStatus={store?.subscription?.status} />
 
-      {error && (
-        <p className={s.err} role="alert">
+      {(summaryError || storeError) && (
+        <div className={s.err} role="alert">
           <AlertTriangle size={15} strokeWidth={1.8} aria-hidden="true" />
-          تعذّر تحميل بيانات اللوحة، حاول تحديث الصفحة
-        </p>
+          {storeError && summaryError ? "تعذّر تحميل البيانات مؤقتًا." : storeError ? "تعذّر تحميل بيانات بسطتك." : "تعذّر تحميل ملخص المبيعات."}
+          <button type="button" onClick={reload} className={s.cta}>إعادة المحاولة</button>
+        </div>
       )}
 
       {loading ? (

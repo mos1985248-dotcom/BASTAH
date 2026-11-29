@@ -4,9 +4,15 @@
 
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { Prisma } from "@prisma/client";
 
 export async function GET() {
-  const user = await getCurrentUser();
+  let user;
+  try { user = await getCurrentUser(); }
+  catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2024") return NextResponse.json({ error: "تعذّر التحقق من الجلسة مؤقتًا." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    throw error;
+  }
 
   if (!user) {
     return NextResponse.json({ error: "غير مسجّل الدخول" }, { status: 401 });

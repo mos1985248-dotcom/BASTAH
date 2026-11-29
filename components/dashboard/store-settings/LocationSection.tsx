@@ -2,7 +2,9 @@
 // موقع البسطة: تحديد بالخريطة أو بالموقع الحالي أو بالإحداثيات، وتفعيل «الاستلام من موقعي».
 import { AlertTriangle, Navigation } from "lucide-react";
 import f from "../forms.module.css";
-import LocationPicker from "../LocationPicker";
+import { useState } from "react";
+import dynamic from "next/dynamic";
+const LocationPicker = dynamic(() => import("../LocationPicker"), { ssr: false, loading: () => <p role="status">جاري تحميل الخريطة…</p> });
 import Panel from "./Panel";
 import { CoordinateField } from "./fields";
 import s from "./settings.module.css";
@@ -10,6 +12,7 @@ import type { StoreSettingsCtx } from "./useStoreSettings";
 
 export default function LocationSection({ ctx }: { ctx: StoreSettingsCtx }) {
   const { form, set, hasCoords, locating, locateError, locateMe } = ctx;
+  const [showMap, setShowMap] = useState(false);
 
   return (
     <Panel
@@ -30,14 +33,15 @@ export default function LocationSection({ ctx }: { ctx: StoreSettingsCtx }) {
         </p>
       )}
 
-      <LocationPicker
+      <button type="button" className={f.btnSm} onClick={() => setShowMap(v => !v)} aria-expanded={showMap}>{showMap ? "إخفاء الخريطة" : "فتح الخريطة لتحديد الموقع"}</button>
+      {showMap && <LocationPicker
         latitude={form.latitude.trim() !== "" ? Number(form.latitude) : null}
         longitude={form.longitude.trim() !== "" ? Number(form.longitude) : null}
         onChange={(latitude, longitude) => {
           set("latitude", String(latitude));
           set("longitude", String(longitude));
         }}
-      />
+      />}
 
       <div className={s.coords}>
         <CoordinateField

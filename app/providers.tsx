@@ -20,22 +20,31 @@ interface UserContextValue {
   user: CurrentUser | null;
   loading: boolean;
   refresh: () => Promise<void>;
+  error: string | null;
 }
 
 const UserContext = createContext<UserContextValue>({
   user: null,
   loading: true,
+  error: null,
   refresh: async () => {},
 });
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const generation = useRef(0);
 
   const cartMerge = useRef<{ userId: string; task: Promise<void> } | null>(null);
-  const refresh = useCallback(async () => {
+  const refresh = useCallback((): Promise<void> => {
+    if (inFlight.current) return inFlight.current;
+    const version = generation.current;
+    const task = (async () => {
     try {
       const { user } = await api.get<{ user: CurrentUser }>("/api/auth/me");
+      if (generation.current !== version) return;
       if (user?.role === "BUYER") {
         if (cartMerge.current?.userId !== user.id) {
           const task = mergeGuestCart(user.id).catch(() => {}).finally(() => {
@@ -45,16 +54,18 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         }
         await cartMerge.current.task;
       }
-      setUser(user);
+      if (generation.current === version) { setUser(user); setError(null); }
     } catch (err) {
-      // 401 يعني زائر غير مسجّل — ليست حالة خطأ تستدعي إيقاف التطبيق
-      if (!(err instanceof ApiError && err.status === 401)) {
-        console.error("[UserProvider]", err);
-      }
-      setUser(null);
+      if (generation.current !== version) return;
+      if (err instanceof ApiError && err.status === 401) { setUser(null); setError(null); }
+      else { console.error("[UserProvider]", err); setError("تعذّر التحقق من الجلسة مؤقتًا."); }
     } finally {
-      setLoading(false);
+      if (generation.current === version) setLoading(false);
     }
+    })();
+    inFlight.current = task;
+    void task.finally(() => { if (inFlight.current === task) inFlight.current = null; });
+    return task;
   }, []);
 
   useEffect(() => {
@@ -70,13 +81,28 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   // تُصلح كل أزرار الدخول/الخروج الحالية والمستقبلية دون تعديل كل واحد منها.
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
-    const { data: subscription } = supabase.auth.onAuthStateChange(() => {
-      refresh();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let lastSessionUser: string | undefined;
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      const sessionUser = session?.user?.id;
+      if (event === "INITIAL_SESSION") { lastSessionUser = sessionUser; return; }
+      if (event === "SIGNED_OUT") {
+        generation.current++; inFlight.current = null; lastSessionUser = undefined;
+        if (timer) clearTimeout(timer);
+        setUser(null); setError(null); setLoading(false); return;
+      }
+      if (event === "TOKEN_REFRESHED" || (event === "SIGNED_IN" && sessionUser === lastSessionUser)) return;
+      if (sessionUser !== lastSessionUser) {
+        generation.current++; inFlight.current = null; setUser(null); setLoading(true);
+      }
+      lastSessionUser = sessionUser;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { void refresh(); }, 0);
     });
-    return () => subscription.subscription.unsubscribe();
+    return () => { if (timer) clearTimeout(timer); subscription.subscription.unsubscribe(); };
   }, [refresh]);
 
-  return <UserContext.Provider value={{ user, loading, refresh }}>{children}</UserContext.Provider>;
+  return <UserContext.Provider value={{ user, loading, refresh, error }}>{children}</UserContext.Provider>;
 }
 
 export function useCurrentUser() {

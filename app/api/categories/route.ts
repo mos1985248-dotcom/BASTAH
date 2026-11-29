@@ -10,7 +10,7 @@ export async function GET() {
       select: { id: true, nameAr: true, slug: true, image: true },
       orderBy: [{ sortOrder: "asc" }, { nameAr: "asc" }],
     });
-    return NextResponse.json({ categories }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ categories }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" } });
   } catch (error) {
     console.error("[GET /api/categories]", error);
     return NextResponse.json({ error: "تعذّر تحميل فئات السوق" }, { status: 500 });
