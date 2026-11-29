@@ -27,6 +27,8 @@ export default function AddProductPage() {
   const [form, setForm] = useState({ nameAr: "", price: "", quantity: "", shortDescAr: "", storeSectionId: "", categoryId: "" });
   const [vatRate, setVatRate] = useState<string | null>(null);
   const [vatError, setVatError] = useState("");
+  const [vatLoading, setVatLoading] = useState(false);
+  const vatPending = useRef(false);
   const [pricing, setPricing] = useState<PricingInput | null>(null);
   const [images, setImages] = useState<PendingImage[]>([]);
   // بعد إنشاء المنتج فعلاً: إعادة المحاولة (لو فشل رفع صورة) لا تُنشئه مرة ثانية
@@ -36,12 +38,13 @@ export default function AddProductPage() {
   const [loading, setLoading] = useState(false);
 
   const loadVat = () => {
-    setVatError("");
+    if (vatPending.current) return;
+    vatPending.current = true; setVatLoading(true); setVatError("");
     api.get<{ vatRate: string }>("/api/products/pricing-context")
       .then(result => setVatRate(result.vatRate))
-      .catch(() => setVatError("تعذّر تحميل إعداد الضريبة للحاسبة."));
+      .catch(err => setVatError(err instanceof ApiError ? err.message : "تعذّر تحميل إعداد الضريبة للحاسبة."))
+      .finally(() => { vatPending.current = false; setVatLoading(false); });
   };
-  useEffect(loadVat, []);
 
   const imagesRef = useRef(images);
   imagesRef.current = images;
@@ -160,11 +163,8 @@ export default function AddProductPage() {
               <MuniraDescriptionField label="وصف مختصر" productName={form.nameAr} categoryId={form.categoryId} value={form.shortDescAr} onChange={v => set("shortDescAr", v)} disabled={loading || !!createdId} />
             </fieldset>
           </section>
-          <ProductPricingCalculator productName={form.nameAr} categoryId={form.categoryId || null} vatRate={vatRate} value={pricing} onChange={setPricing} price={form.price} onPrice={v => set("price", v)} disabled={!!createdId || loading} dirty={pricing !== null} />
-          {vatError && <div>
-            <p className={s.err} role="alert">{vatError}</p>
-            <button type="button" className={`${s.cta} ${s.ghost}`} onClick={loadVat}>إعادة تحميل التسعير</button>
-          </div>}
+          <ProductPricingCalculator productName={form.nameAr} categoryId={form.categoryId || null} vatRate={vatRate} onLoad={loadVat} loadError={vatError} loadingData={vatLoading} value={pricing} onChange={setPricing} price={form.price} onPrice={v => set("price", v)} disabled={!!createdId || loading} dirty={pricing !== null} />
+
         </div>
 
         <div className={`${s.col} ${s.sticky}`}>

@@ -2,13 +2,14 @@ import type { Prisma, SubscriptionPlan } from "@prisma/client";
 import { prisma } from "./prisma";
 import { featureDefault, planOrder } from "./feature-catalog";
 
-export async function effectivePlan(db: Prisma.TransactionClient, storeId: string, now = new Date()) {
-  const [subscription, promotion] = await Promise.all([
-    db.storeSubscription.findUnique({
-      where: { storeId }, select: { plan: true, status: true, endDate: true, trialEndsAt: true, gracePeriodEndsAt: true, customMaxProducts: true, store: { select: { status: true } } },
-    }),
-    db.launchPromotion.findUnique({ where: { storeId } }),
-  ]);
+export async function effectivePlan(db: Prisma.TransactionClient, storeId: string, now = new Date(), serial = false) {
+  const readSubscription = () => db.storeSubscription.findUnique({
+    where: { storeId }, select: { plan: true, status: true, endDate: true, trialEndsAt: true, gracePeriodEndsAt: true, customMaxProducts: true, store: { select: { status: true } } },
+  });
+  const readPromotion = () => db.launchPromotion.findUnique({ where: { storeId } });
+  const [subscription, promotion] = serial
+    ? [await readSubscription(), await readPromotion()] as const
+    : await Promise.all([readSubscription(), readPromotion()]);
   const expired = !!subscription && (
     subscription.status === "EXPIRED" ||
     (subscription.status === "ACTIVE" && subscription.plan !== "FREE" && !!subscription.endDate && subscription.endDate <= now) ||
@@ -30,11 +31,15 @@ export async function effectivePlan(db: Prisma.TransactionClient, storeId: strin
 }
 
 export async function resolveFeature(db: Prisma.TransactionClient, storeId: string, featureKey: string, now = new Date()) {
-  const [subscription, feature, override] = await Promise.all([
-    effectivePlan(db, storeId, now),
-    db.platformFeature.findUnique({ where: { key: featureKey }, include: { plans: true } }),
-    db.storeFeatureOverride.findUnique({ where: { storeId_featureKey: { storeId, featureKey } } }),
-  ]);
+  // Pricing is loaded alongside the product editor; avoid queuing a burst
+  // against the production Prisma pool (connection_limit=1).
+  const serial = featureKey === "pricing";
+  const readPlan = () => effectivePlan(db, storeId, now, serial);
+  const readFeature = () => db.platformFeature.findUnique({ where: { key: featureKey }, include: { plans: true } });
+  const readOverride = () => db.storeFeatureOverride.findUnique({ where: { storeId_featureKey: { storeId, featureKey } } });
+  const [subscription, feature, override] = serial
+    ? [await readPlan(), await readFeature(), await readOverride()] as const
+    : await Promise.all([readPlan(), readFeature(), readOverride()]);
   const plan = subscription.plan;
   const config = await db.subscriptionPlanConfig.findUnique({ where: { plan } });
   const rule = feature?.plans.find(row => row.plan === plan);

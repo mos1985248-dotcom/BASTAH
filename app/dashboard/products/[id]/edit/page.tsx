@@ -41,6 +41,8 @@ function ProductEditor({ id }: { id: string }) {
   const [pricing, setPricing] = useState<PricingInput | null>(null);
   const [vatRate, setVatRate] = useState<string | null>(null);
   const [pricingError, setPricingError] = useState("");
+  const [pricingLoading, setPricingLoading] = useState(false);
+  const pricingPending = useRef(false);
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [form, setForm] = useState({ nameAr: "", nameEn: "", price: "", quantity: "", shortDescAr: "", shortDescEn: "", storeSectionId: "", categoryId: "" });
   const [loading, setLoading] = useState(true);
@@ -81,18 +83,19 @@ function ProductEditor({ id }: { id: string }) {
   };
 
   const loadPricing = () => {
-    setPricingError("");
+    if (pricingPending.current) return;
+    pricingPending.current = true; setPricingLoading(true); setPricingError("");
     api.get<{ pricing: SavedPricing | null; vatRate: string }>(`/api/products/${id}/pricing`)
       .then(({ pricing, vatRate }) => {
         setSavedPricing(pricing);
         setVatRate(vatRate);
       })
-      .catch((err) => setPricingError(err instanceof ApiError ? err.message : "تعذّر تحميل بيانات التسعير"));
+      .catch((err) => setPricingError(err instanceof ApiError ? err.message : "تعذّر تحميل بيانات التسعير"))
+      .finally(() => { pricingPending.current = false; setPricingLoading(false); });
   };
 
   useEffect(() => {
     load(true);
-    loadPricing();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -234,6 +237,9 @@ function ProductEditor({ id }: { id: string }) {
               productName={form.nameAr}
               categoryId={form.categoryId || null}
               vatRate={vatRate}
+              onLoad={loadPricing}
+              loadError={pricingError}
+              loadingData={pricingLoading}
               value={pricing ?? savedPricing?.input ?? null}
               savedAt={savedPricing?.updatedAt}
               onChange={setPricing}
@@ -242,10 +248,7 @@ function ProductEditor({ id }: { id: string }) {
               disabled={savingDetails}
               dirty={pricing !== null}
             />
-            {pricingError && <div>
-              <p className={s.err} role="alert">{pricingError}</p>
-              <button type="button" className={`${s.cta} ${s.ghost}`} onClick={loadPricing}>إعادة تحميل التسعير</button>
-            </div>}
+
           </DetailsFormCard>
           <StockReceiptsCard productId={id} variants={product.variants ?? emptyVariants} quantity={product.quantity}
             canReceive={product.trackInventory && product.status !== "ARCHIVED"} onSaved={load} />

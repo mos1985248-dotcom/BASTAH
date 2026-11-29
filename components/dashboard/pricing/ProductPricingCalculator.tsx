@@ -21,11 +21,14 @@ interface Props {
   disabled?: boolean;
   dirty?: boolean;
   vatRate: string | null;
+  onLoad?: () => void;
+  loadError?: string;
+  loadingData?: boolean;
   productName: string;
   categoryId?: string | null;
 }
 
-export default function ProductPricingCalculator({ value, onChange, price, onPrice, savedAt, disabled, dirty, vatRate, productName, categoryId }: Props) {
+export default function ProductPricingCalculator({ value, onChange, price, onPrice, savedAt, disabled, dirty, vatRate, productName, categoryId, onLoad, loadError, loadingData }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [comparison, setComparison] = useState<{ name: string; categoryId?: string | null; band: MarketBand | null } | null>(null);
@@ -67,12 +70,18 @@ export default function ProductPricingCalculator({ value, onChange, price, onPri
   return (
     <section className={form.panel} dir="rtl" aria-labelledby={id}>
       <div className={form.panelHead}>
-        <button type="button" className={s.toggle} aria-expanded={open} aria-controls={`${id}-details`} onClick={() => setOpen(!open)}>
+        <button type="button" className={s.toggle} aria-expanded={open} aria-controls={`${id}-details`} onClick={() => { if (!open && vatRate === null && !loadingData) onLoad?.(); setOpen(!open); }}>
           <span id={id}><span className={s.calculatorIcon}><Calculator size={23} strokeWidth={2.2} aria-hidden="true" /></span>حاسبة تسعير المنتج</span>
           <span>{open ? "إخفاء التفاصيل" : "إظهار التفاصيل"}<ChevronDown size={16} aria-hidden="true" /></span>
         </button>
       </div>
-      {open && vatRate === null && <p className={form.panelBody} role="status">إعداد الضريبة للحاسبة غير متاح حاليًا.</p>}
+      {open && vatRate === null && <div id={`${id}-details`} className={form.panelBody}>
+        {loadingData ? <p className={form.help} role="status">جاري تحميل بيانات التسعير…</p> : <>
+          <p className={loadError ? form.err : form.help} role={loadError ? "alert" : "status"}>{loadError || "إعداد الضريبة للحاسبة غير متاح حاليًا."}</p>
+          {onLoad && <button type="button" className={form.btnSm} onClick={onLoad}>إعادة تحميل التسعير</button>}
+        </>}
+        <p className={form.help}>يمكنك متابعة بيانات المنتج وتحديد سعر البيع يدويًا.</p>
+      </div>}
       {open && vatRate !== null && (
         <fieldset disabled={disabled} id={`${id}-details`} className={`${form.panelBody} ${s.body}`}>
           <p className={form.sub}>احسب تكلفة منتجك وحدد سعر بيع يحقق لك الربح المناسب.</p>
