@@ -1,7 +1,7 @@
 name: Bastah mobile browser speed
 on:
   push:
-    branches: [main]
+    branches: [main, perf/product-detail-candidate]
     paths:
       - '.github/workflows/browser-performance.yml'
       - 'tests/browser-performance/**'
@@ -55,6 +55,7 @@ jobs:
           node tests/performance/guard.mjs
           npx prisma db push --skip-generate
           node tests/performance/seed.mjs
+          npx tsx --test tests/performance/product-detail.test.ts
       - name: Build
         run: |
           set -euo pipefail

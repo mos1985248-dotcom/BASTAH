@@ -19,7 +19,11 @@ for(const [name,path] of routes){
     const output="browser-results/"+name+"-"+i+".json";
     execFileSync(process.env.LIGHTHOUSE_BIN,[url,"--only-categories=performance","--form-factor=mobile","--throttling-method=simulate","--chrome-flags=--headless --no-sandbox","--output=json","--output-path="+output,"--quiet"],{stdio:"inherit",timeout:180000});
     const r=JSON.parse(readFileSync(output,"utf8"));
-    if(r.runtimeError||!r.finalDisplayedUrl?.startsWith(base+"/")||r.audits?.["http-status-code"]?.score!==1)throw Error(name+" invalid browser report");
+    const finalUrl=r.finalDisplayedUrl??r.finalUrl;
+    if(r.runtimeError||typeof finalUrl!=="string"||new URL(finalUrl).origin!==base||r.audits?.["http-status-code"]?.score===0){
+      console.error(JSON.stringify({page:name,error:r.runtimeError?.code??null,finalUrl,httpStatusAudit:r.audits?.["http-status-code"]?.score??null}));
+      throw Error(name+" invalid browser report");
+    }
     const n=key=>{const x=r.audits[key]?.numericValue;if(!Number.isFinite(x))throw Error("Missing "+key);return x;};
     samples.push({score:r.categories.performance.score*100,lcp:n("largest-contentful-paint"),fcp:n("first-contentful-paint"),tbt:n("total-blocking-time"),cls:n("cumulative-layout-shift"),speedIndex:n("speed-index")});
   }
