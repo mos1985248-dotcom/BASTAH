@@ -1,0 +1,90 @@
+name: Bastah mobile browser speed
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/browser-performance.yml'
+      - 'tests/browser-performance/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bastah-browser-speed
+  cancel-in-progress: false
+jobs:
+  mobile-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: perf_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PERF_TARGET: local
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_APP_HOST: 127.0.0.1:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture-only
+      NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED: 'false'
+      GUEST_CHECKOUT_ENABLED: 'false'
+      GUEST_BANK_TRANSFER_ENABLED: 'false'
+      GUEST_MOYASAR_ENABLED: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set verified local database
+        run: node tests/performance/configure.mjs
+      - run: npm ci
+      - name: Verify catalog request coalescing
+        run: npx tsx --test tests/performance/single-flight.test.ts
+      - name: Seed disposable fixture
+        run: |
+          node tests/performance/guard.mjs
+          npx prisma db push --skip-generate
+          node tests/performance/seed.mjs
+      - name: Build
+        run: |
+          set -euo pipefail
+          mkdir -p browser-results
+          for attempt in 1 2 3; do
+            if npm run build 2>&1 | tee browser-results/build.log; then exit 0; fi
+            if ! grep -q 'next/font' browser-results/build.log || [ "$attempt" = 3 ]; then exit 1; fi
+            rm -rf .next
+            sleep 10
+          done
+      - name: Start isolated server
+        run: |
+          npm run start -- --hostname 127.0.0.1 > browser-results/server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS 'http://127.0.0.1:3000/api/products?limit=2' >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Install pinned Lighthouse outside app dependency tree
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bastah-lighthouse" --no-audit --no-fund --save-exact lighthouse@12.8.2
+          echo "LIGHTHOUSE_BIN=$RUNNER_TEMP/bastah-lighthouse/node_modules/.bin/lighthouse" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Mobile lab measurements
+        run: node tests/browser-performance/measure.mjs
+      - name: Save browser audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bastah-mobile-browser-results
+          path: browser-results/
+          if-no-files-found: ignore
+          retention-days: 7
