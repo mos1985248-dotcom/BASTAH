@@ -84,7 +84,7 @@ export default function SellerDashboard() {
 
   return (
     <div className={s.page} style={uiVars}>
-      <DashboardHeader storeName={store?.nameAr ?? "متجرك"} storeSlug={user.store.slug} subscriptionStatus={store?.subscription?.status} />
+      <DashboardHeader storeName={store?.nameAr ?? "بسطتك"} storeSlug={user.store.slug} subscriptionStatus={store?.subscription?.status} />
 
       {error && (
         <p className={s.err} role="alert">

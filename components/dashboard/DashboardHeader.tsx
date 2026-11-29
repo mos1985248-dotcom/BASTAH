@@ -34,7 +34,7 @@ export default function DashboardHeader({
     subscriptionStatus === "GRACE_PERIOD" || subscriptionStatus === "SUSPENDED" || subscriptionStatus === "EXPIRED";
 
   return (
-    <section className={s.header} style={uiVars} aria-label="متجرك">
+    <section className={s.header} style={uiVars} aria-label="بسطتك">
       <div>
         <h1 className={s.hName}>{storeName}</h1>
         <a href="/dashboard/subscription" className={s.hStatus} style={{ color: TONE_COLOR[status.tone] }}>

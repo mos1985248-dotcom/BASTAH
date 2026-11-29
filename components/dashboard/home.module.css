@@ -23,7 +23,7 @@
 
 /* ───── رأس المتجر ───── */
 .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 16px 20px; border-radius: 20px; background: var(--ui-green-deep); color: var(--ui-white); border: 1px solid var(--ui-gold); }
-.hName { margin: 0; font-family: var(--font-amiri), "Amiri", serif; font-size: 31px; font-weight: 700; line-height: 1.4; color: var(--ui-white); }
+.hName { margin: 0; font-family: var(--font-readex), "Readex Pro", sans-serif; font-size: 31px; font-weight: 500; line-height: 1.4; color: var(--ui-white); }
 .hStatus { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 4px; padding: 0 12px; border-radius: var(--ui-pill); background: var(--ui-card); font-size: 12.5px; font-weight: 700; text-decoration: none; }
 .hActions { display: flex; flex-wrap: wrap; gap: 8px; }
 .hbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: var(--ui-pill); border: 1px solid var(--ui-card); color: var(--ui-white); font-size: 14px; font-weight: 600; text-decoration: none; }
