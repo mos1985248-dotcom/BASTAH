@@ -42,7 +42,9 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
       return NextResponse.json({ error: "المنتج غير موجود" }, { status: 404 });
     }
 
-    const currentUser = await getCurrentUser();
+    // A credential-free public request cannot have a Supabase session.
+    const currentUser = req.headers.has("cookie") || req.headers.has("authorization")
+      ? await getCurrentUser() : null;
     const isOwnerOrAdmin =
       !!currentUser &&
       (currentUser.id === product.store.userId ||

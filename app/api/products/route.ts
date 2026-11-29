@@ -3,6 +3,7 @@ import { assertStoreFeature } from "@/lib/feature-access";
 
 import { NextRequest, NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
+import { SingleFlight } from "@/lib/single-flight";
 import { prisma } from "@/lib/prisma";
 import { pricingRecord, productPricingSchema } from "@/lib/pricing/storage";
 import { requireActiveStore, requireUser, AuthError } from "@/lib/auth";
@@ -47,6 +48,8 @@ async function listPublicProducts(where: Prisma.ProductWhereInput, sort: string,
 }
 
 const readPublicCatalog = unstable_cache(listPublicProducts, ["public-catalog-first-page-v1"], { revalidate: 15 });
+// Coalesce concurrent identical public reads, never retain completed results here.
+const publicReads = new SingleFlight<Awaited<ReturnType<typeof listPublicProducts>>>(128);
 
 // ── GET /api/products — قائمة عامة، أو "view=seller" لمتجر التاجر نفسه ──
 // view=seller يتجاوز فلتر status=ACTIVE العام لأن التاجر يحتاج رؤية
@@ -122,7 +125,8 @@ export async function GET(req: NextRequest) {
     const started = performance.now();
     const firstPublicPage = page === 1 && !storeId && !category && !city && !search &&
       minPrice === undefined && maxPrice === undefined && !view;
-    const { products, total } = await (firstPublicPage
+    const key = JSON.stringify([firstPublicPage, where, sort, page, limit]);
+    const { products, total } = await publicReads.run(key, () => firstPublicPage
       ? readPublicCatalog(where, sort, page, limit)
       : listPublicProducts(where, sort, page, limit));
     const timing = `catalog;dur=${(performance.now() - started).toFixed(1)}`;

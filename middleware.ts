@@ -108,7 +108,15 @@ export async function middleware(request: NextRequest) {
 
   let isLoggedIn = false;
 
-  if (supabaseUrl && supabaseKey) {
+  // Only skip session work for credential-free GETs on known public pages.
+  // Seller view, mutations, private routes and any supplied credentials are unchanged.
+  const publicRead = request.method === "GET" && (
+    pathname === "/" ||
+    (pathname === "/api/products" && request.nextUrl.searchParams.get("view") !== "seller") ||
+    /^\/api\/products\/[^/]+$/.test(pathname)
+  );
+  const skipAnonymousAuth = publicRead && !request.headers.has("cookie") && !request.headers.has("authorization");
+  if (supabaseUrl && supabaseKey && !skipAnonymousAuth) {
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {

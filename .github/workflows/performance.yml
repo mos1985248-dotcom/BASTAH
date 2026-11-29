@@ -41,8 +41,8 @@ jobs:
           --health-retries 10
     env:
       PERF_TARGET: ${{ matrix.target }}
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
-      NEXT_PUBLIC_APP_HOST: localhost:3000
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_APP_HOST: 127.0.0.1:3000
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture-only
       NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED: 'false'
@@ -64,6 +64,8 @@ jobs:
           set -euo pipefail
           node tests/performance/configure.mjs
       - run: npm ci
+      - name: Verify request coalescing
+        run: npx tsx --test tests/performance/single-flight.test.ts
       - name: Prepare synthetic isolated schema
         run: |
           node tests/performance/guard.mjs
@@ -95,6 +97,21 @@ jobs:
       - name: 10, 100, 1000, then 5000 virtual users (stop on failed gate)
         run: |
           set -euo pipefail
+          {
+            echo "Runner resources"
+            nproc
+            free -m
+            df -h .
+            while true; do
+              date -u
+              vmstat 1 2 | tail -1
+              free -m
+              ps -eo pid,comm,pcpu,pmem,rss --sort=-rss | head -15
+              sleep 5
+            done
+          } > perf-results/resources.log 2>&1 &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
           for vus in 10 100 1000 5000; do
             echo "=== Stage: $vus VUs ==="
             PERF_VUS=$vus k6 run --summary-export="perf-results/k6-$vus.json" tests/performance/browse.js
