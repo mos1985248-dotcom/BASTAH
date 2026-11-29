@@ -6,7 +6,8 @@ import { requireRole, AuthError } from "@/lib/auth";
 import { updateCityCourierSchema, formatZodError } from "@/lib/validation";
 import { logAudit, getClientIp } from "@/lib/audit-log";
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const admin = await requireRole("ADMIN", "SUPER_ADMIN");
     const parsed = updateCityCourierSchema.safeParse(await req.json());

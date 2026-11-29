@@ -4,10 +4,11 @@ import { imageFeedback, imageQuota, reviseStudioImage, saveImageFeedback } from 
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-type Context = { params: { id: string } };
+type Context = { params: Promise<{ id: string }> };
 const headers = { "Cache-Control": "private, no-store" };
 
-export async function PATCH(request: Request, { params }: Context) {
+export async function PATCH(request: Request, { params: routeParams }: Context) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const feedback = imageFeedback.safeParse(await request.json().catch(() => null));
@@ -22,7 +23,8 @@ const revisionInput = z.object({
   reason: z.string().trim().min(3).max(240),
 }).strict();
 
-export async function POST(request: Request, { params }: Context) {
+export async function POST(request: Request, { params: routeParams }: Context) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const input = revisionInput.safeParse(await request.json().catch(() => null));

@@ -3,7 +3,8 @@ import { listStockReceipts, receiveStock, stockReceiptInput } from "@/lib/stock-
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const cursor = new URL(req.url).searchParams.get("cursor") ?? undefined;
@@ -14,7 +15,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   } catch (error) { return authErrorResponse(error); }
 }
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const input = stockReceiptInput.safeParse(await req.json().catch(() => null));

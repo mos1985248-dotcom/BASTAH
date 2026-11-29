@@ -19,8 +19,8 @@ export class AuthError extends Error {
   }
 }
 
-function getSupabaseServerClient() {
-  const cookieStore = cookies();
+async function getSupabaseServerClient() {
+  const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -51,7 +51,7 @@ export type AuthedUser = PrismaUser & {
 
 /** يرجع المستخدم الحالي أو null — لا يرمي خطأ (للاستخدام في صفحات عامة) */
 export async function getCurrentUser(): Promise<AuthedUser | null> {
-  const supabase = getSupabaseServerClient();
+  const supabase = await getSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
 

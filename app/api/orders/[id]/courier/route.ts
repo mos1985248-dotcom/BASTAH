@@ -10,7 +10,7 @@ import { dispatchCourierSchema, formatZodError } from "@/lib/validation";
 import { buildCourierMessage, buildWhatsAppUrl, COURIER_CARRIER_LABEL } from "@/lib/couriers";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const DISPATCHABLE = ["CONFIRMED", "PROCESSING"];
@@ -29,7 +29,8 @@ async function loadOwnedOrder(orderId: string, storeId: string) {
 }
 
 // ── GET — مناديب مدينة المشتري + الإسناد الحالي (بدون كشف أرقام المناديب) ──
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const order = await loadOwnedOrder(params.id, storeId);
@@ -61,7 +62,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 // ── POST — إسناد الطلب لمندوب + رابط واتساب ──
-export async function POST(req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const parsed = dispatchCourierSchema.safeParse(await req.json());

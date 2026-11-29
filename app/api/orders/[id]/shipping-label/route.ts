@@ -11,12 +11,13 @@ import { requireUser, AuthError } from "@/lib/auth";
 import { ShippingLabelDocument, ShippingLabelItem } from "@/lib/pdf/shipping-label";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const INACTIVE_SHIPMENT = ["FAILED", "RETURNED"] as const;
 
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
 

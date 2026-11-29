@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { requireRole, AuthError } from "@/lib/auth";
 import { testProvider } from "@/lib/integrations/admin-service";
 
-export async function POST(_req: Request, { params }: { params: { provider: string } }) {
+export async function POST(_req: Request, { params: routeParams }: { params: Promise<{ provider: string }> }) {
+  const params = await routeParams;
   try {
     await requireRole("ADMIN", "SUPER_ADMIN");
     const result = await testProvider(params.provider);

@@ -11,10 +11,11 @@ import { blogCoverImage } from "@/lib/blog-covers";
 import BlogPostClient from "@/components/blog/BlogPostClient";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: routeParams }: Props): Promise<Metadata> {
+  const params = await routeParams;
   const post = await prisma.blogPost.findUnique({
     where: { slug: params.slug },
     select: { titleAr: true, excerptAr: true, coverImage: true, isPublished: true },
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function BlogPostPage({ params }: Props) {
+export default async function BlogPostPage({ params: routeParams }: Props) {
+  const params = await routeParams;
   return <BlogPostClient slug={params.slug} />;
 }

@@ -15,14 +15,15 @@ const bodySchema = z.object({
   referenceNumber: z.string().trim().min(3, "الرقم المرجعي قصير جداً").max(100),
 });
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
 
     const formData = await req.formData();
     const parsed = bodySchema.safeParse({ referenceNumber: formData.get("referenceNumber") });
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.errors[0]?.message ?? "بيانات غير صالحة" }, { status: 400 });
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "بيانات غير صالحة" }, { status: 400 });
     }
 
     const file = formData.get("file");

@@ -8,8 +8,8 @@ import { auditTx, FinanceError, isUniqueViolation, serializable } from "./tx";
 
 export const refundSchema = z.object({
   invoiceId: z.string().trim().min(1, "الفاتورة مطلوبة"),
-  amount: z.coerce.number({ invalid_type_error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
-  refundedAt: z.coerce.date({ errorMap: () => ({ message: "تاريخ الاسترداد غير صالح" }) }),
+  amount: z.coerce.number({ error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
+  refundedAt: z.coerce.date({ error: "تاريخ الاسترداد غير صالح" }),
   reference: z.string().trim().max(120).nullable().optional(),
   note: z.string().trim().max(1000).nullable().optional(),
   idempotencyKey: z.string().trim().min(8, "مفتاح منع التكرار قصير").max(100),

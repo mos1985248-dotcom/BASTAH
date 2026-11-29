@@ -8,7 +8,7 @@ import { requireUser, AuthError } from "@/lib/auth";
 import { z } from "zod";
 
 interface Params {
-  params: { productId: string };
+  params: Promise<{ productId: string }>;
 }
 
 const updateSchema = z.object({
@@ -16,7 +16,8 @@ const updateSchema = z.object({
   variantId: z.string().cuid().optional(),
 });
 
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const parsed = updateSchema.safeParse(await req.json());
@@ -36,7 +37,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const variantId = req.nextUrl.searchParams.get("variantId");

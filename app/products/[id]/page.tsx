@@ -4,10 +4,11 @@ import { prisma } from "@/lib/prisma";
 import ProductDetailClient from "@/components/product/ProductDetailClient";
 
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: routeParams }: Props): Promise<Metadata> {
+  const params = await routeParams;
   const product = await prisma.product.findUnique({
     where: { id: params.id },
     select: { nameAr: true, shortDescAr: true, price: true, mainImage: true, store: { select: { nameAr: true } } },

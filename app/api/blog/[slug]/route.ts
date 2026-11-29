@@ -7,10 +7,11 @@ import { prisma } from "@/lib/prisma";
 import { blogCoverImage } from "@/lib/blog-covers";
 
 interface Params {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const post = await prisma.blogPost.findUnique({
       where: { slug: params.slug },

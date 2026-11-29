@@ -5,7 +5,7 @@ import { requireActiveStore, AuthError } from "@/lib/auth";
 import { updateShippingZoneSchema, formatZodError } from "@/lib/validation";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 async function assertOwnership(id: string, storeId: string) {
@@ -14,7 +14,8 @@ async function assertOwnership(id: string, storeId: string) {
   return zone;
 }
 
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const zone = await assertOwnership(params.id, storeId);
@@ -32,7 +33,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const zone = await assertOwnership(params.id, storeId);

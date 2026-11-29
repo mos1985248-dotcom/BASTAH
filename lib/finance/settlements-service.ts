@@ -16,11 +16,11 @@ const PARTY_OK: Record<(typeof KINDS)[number], readonly string[]> = {
 };
 
 export const settlementSchema = z.object({
-  kind: z.enum(KINDS, { errorMap: () => ({ message: "نوع التسوية غير صالح" }) }),
-  partyType: z.enum(["COURIER", "CARRIER", "MERCHANT"], { errorMap: () => ({ message: "الطرف غير صالح" }) }),
+  kind: z.enum(KINDS, { error: "نوع التسوية غير صالح" }),
+  partyType: z.enum(["COURIER", "CARRIER", "MERCHANT"], { error: "الطرف غير صالح" }),
   partyRef: z.string().trim().min(1, "الطرف مطلوب").max(100),
-  amount: z.coerce.number({ invalid_type_error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
-  settledAt: z.coerce.date({ errorMap: () => ({ message: "تاريخ التسوية غير صالح" }) }),
+  amount: z.coerce.number({ error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
+  settledAt: z.coerce.date({ error: "تاريخ التسوية غير صالح" }),
   method: z.string().trim().max(40).nullable().optional(),
   reference: z.string().trim().max(120).nullable().optional(),
   note: z.string().trim().max(1000).nullable().optional(),

@@ -35,7 +35,7 @@ export async function PATCH(req: NextRequest) {
     const user = await requireUser();
     const parsed = updateProfileSchema.safeParse(await req.json());
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.errors[0]?.message ?? "بيانات غير صالحة" }, { status: 400 });
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "بيانات غير صالحة" }, { status: 400 });
     }
     if (Object.keys(parsed.data).length === 0) {
       return NextResponse.json({ error: "لا يوجد شيء لتحديثه" }, { status: 400 });

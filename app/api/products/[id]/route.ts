@@ -10,14 +10,15 @@ import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
 import { readUtmFromUrl, persistAttributionCookie, recordEvent } from "@/lib/analytics";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 // ── GET /api/products/[id] — تفاصيل المنتج ──────────────
 // عام للزائر، لكن لو اشتراك المتجر غير سليم (معلّق/منتهي) يُخفى المنتج
 // تماماً عن أي زائر — إلا عن مالك المتجر نفسه أو الإدارة، اللذان يحتاجان
 // رؤيته لإدارته أو معرفة سبب اختفائه (مع تنبيه subscriptionWarning).
-export async function GET(req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const product = await prisma.product.findUnique({
       where: { id: params.id },
@@ -108,7 +109,8 @@ async function assertOwnership(productId: string, userId: string, userRole: stri
 }
 
 // ── PATCH /api/products/[id] — تعديل (مالك المتجر فقط) ──
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const { product, allowed } = await assertOwnership(params.id, user.id, user.role);
@@ -162,7 +164,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 // قرار مقصود: لا نحذف صفوف المنتج من القاعدة أبداً. حتى لو لم يُطلَب
 // المنتج بعد، الأرشفة (status=ARCHIVED) أبسط، قابلة للتراجع، ولا تخاطر
 // بكسر أي مرجع مستقبلي (مراجعات، مفضلة، إحصائيات تاريخية).
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
     const { product, allowed } = await assertOwnership(params.id, user.id, user.role);

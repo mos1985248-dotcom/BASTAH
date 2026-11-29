@@ -232,7 +232,7 @@ export const connectShippingSchema = z.object({
   customProviderId: z.string().cuid().optional(),
   // فاضٍ افتراضياً — لـCUSTOM لا نحتاج بيانات اعتماد من التاجر إطلاقاً
   // (مشتركة على مستوى المنصة، راجع ShippingProviderConfig)
-  credentials: z.record(z.string().trim().min(1)).default({}),
+  credentials: z.record(z.string(), z.string().trim().min(1)).default({}),
 });
 
 export const shippingRateRequestSchema = z.object({
@@ -389,6 +389,6 @@ export const productVariantsSchema = z
 export const upsertMarketingConnectionSchema = z.object({
   provider: z.string().trim().min(2, "اسم المنصة مطلوب").max(30),
   credentials: z
-    .record(z.string().max(500))
+    .record(z.string(), z.string().max(500))
     .refine((v) => Object.keys(v).length > 0, "أدخلي بيانات اعتماد المنصة"),
 });

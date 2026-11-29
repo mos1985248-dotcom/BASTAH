@@ -33,10 +33,10 @@ export const listCodTerms = () => prisma.carrierCodTerms.findMany({ orderBy: [{ 
 
 export const aiInvoiceBase = z.object({
   provider: z.string().trim().min(2).max(60),
-  kind: z.enum(["USAGE_INVOICE", "PREPAID_TOPUP"], { errorMap: () => ({ message: "نوع الفاتورة غير صالح" }) }),
+  kind: z.enum(["USAGE_INVOICE", "PREPAID_TOPUP"], { error: "نوع الفاتورة غير صالح" }),
   periodStart: z.coerce.date().nullable().optional(),
   periodEnd: z.coerce.date().nullable().optional(),
-  amountUsd: z.coerce.number({ invalid_type_error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
+  amountUsd: z.coerce.number({ error: "المبلغ غير صالح" }).positive("المبلغ يجب أن يكون موجباً").max(10_000_000),
   fxRateSarPerUsd: z.coerce.number().positive().max(100).nullable().optional(),
   fxRateDate: z.coerce.date().nullable().optional(),
   fxSource: z.string().trim().max(120).nullable().optional(),

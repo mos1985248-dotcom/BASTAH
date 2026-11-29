@@ -5,7 +5,7 @@ import { requireRole, AuthError } from "@/lib/auth";
 import { z } from "zod";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const updateSchema = z.object({
@@ -21,7 +21,8 @@ const updateSchema = z.object({
   isFeatured: z.boolean().optional(),
 });
 
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     await requireRole("ADMIN", "SUPER_ADMIN");
     const post = await prisma.blogPost.findUnique({ where: { id: params.id } });
@@ -34,7 +35,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
   }
 }
 
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     await requireRole("ADMIN", "SUPER_ADMIN");
     const parsed = updateSchema.safeParse(await req.json());
@@ -70,7 +72,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     await requireRole("ADMIN", "SUPER_ADMIN");
     await prisma.blogPost.delete({ where: { id: params.id } });

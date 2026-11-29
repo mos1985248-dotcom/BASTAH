@@ -9,10 +9,11 @@ import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
 
 interface Params {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function POST(_req: Request, { params }: Params) {
+export async function POST(_req: Request, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const user = await requireUser();
 

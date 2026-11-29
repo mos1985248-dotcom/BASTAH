@@ -11,7 +11,8 @@ function fail(err: unknown, tag: string) {
   return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 });
 }
 
-export async function POST(req: NextRequest, { params }: { params: { provider: string } }) {
+export async function POST(req: NextRequest, { params: routeParams }: { params: Promise<{ provider: string }> }) {
+  const params = await routeParams;
   try {
     const admin = await requireRole("ADMIN", "SUPER_ADMIN");
     const result = await saveProvider(params.provider, await req.json().catch(() => null));
@@ -26,7 +27,8 @@ export async function POST(req: NextRequest, { params }: { params: { provider: s
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { provider: string } }) {
+export async function DELETE(req: NextRequest, { params: routeParams }: { params: Promise<{ provider: string }> }) {
+  const params = await routeParams;
   try {
     const admin = await requireRole("ADMIN", "SUPER_ADMIN");
     const result = await removeProvider(params.provider);

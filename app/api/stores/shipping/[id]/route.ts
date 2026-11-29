@@ -11,7 +11,7 @@ import { requireActiveStore, AuthError } from "@/lib/auth";
 import { z } from "zod";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const toggleSchema = z.object({ isActive: z.boolean() });
@@ -23,7 +23,8 @@ async function assertOwnership(id: string, storeId: string) {
 }
 
 // PATCH — تفعيل/تعطيل الربط لهذا المتجر (لا تغيير على بيانات الاعتماد)
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const link = await assertOwnership(params.id, storeId);
@@ -46,7 +47,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 // DELETE — فصل شركة الشحن عن المتجر نهائياً (يحذف بيانات الاعتماد المشفَّرة معها)
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: Params) {
+  const params = await routeParams;
   try {
     const { storeId } = await requireActiveStore();
     const link = await assertOwnership(params.id, storeId);
