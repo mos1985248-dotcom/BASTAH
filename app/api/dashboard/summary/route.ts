@@ -28,43 +28,31 @@ export async function GET() {
     const sevenDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
     sevenDaysAgo.setHours(0, 0, 0, 0);
 
-    const [
-      salesThisMonth,
-      salesLastMonth,
-      ordersThisMonth,
-      ordersLastMonth,
-      totalProductsNow,
-      productsBefore30d,
-      visitsLast30d,
-      visitsPrev30d,
-      store,
-      recentOrdersRaw,
-      last7DaysOrders,
-    ] = await Promise.all([
-      prisma.order.aggregate({ where: { storeId, paymentStatus: "PAID", createdAt: { gte: monthStart } }, _sum: { total: true } }),
-      prisma.order.aggregate({ where: { storeId, paymentStatus: "PAID", createdAt: { gte: lastMonthStart, lt: monthStart } }, _sum: { total: true } }),
-      prisma.order.count({ where: { storeId, createdAt: { gte: monthStart } } }),
-      prisma.order.count({ where: { storeId, createdAt: { gte: lastMonthStart, lt: monthStart } } }),
-      prisma.product.count({ where: { storeId, status: "ACTIVE" } }),
-      prisma.product.count({ where: { storeId, status: "ACTIVE", createdAt: { lt: days30Ago } } }),
-      prisma.storeAnalytics.aggregate({ where: { storeId, date: { gte: days30Ago } }, _sum: { visits: true } }),
-      prisma.storeAnalytics.aggregate({ where: { storeId, date: { gte: days60Ago, lt: days30Ago } }, _sum: { visits: true } }),
-      prisma.store.findUnique({ where: { id: storeId }, select: { avgRating: true, totalReviews: true } }),
-      prisma.order.findMany({
-        where: { storeId },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-        select: {
-          id: true, orderNumber: true, status: true, paymentStatus: true, total: true, createdAt: true,
-          buyer: { select: { name: true } },
-          items: { select: { nameAr: true }, take: 1 },
-        },
-      }),
-      prisma.order.findMany({
-        where: { storeId, paymentStatus: "PAID", createdAt: { gte: sevenDaysAgo } },
-        select: { total: true, createdAt: true },
-      }),
-    ]);
+    // Keep the dashboard compatible with a small serverless connection pool.
+    // Await each query before scheduling the next instead of queuing 11 at once.
+    const salesThisMonth = await prisma.order.aggregate({ where: { storeId, paymentStatus: "PAID", createdAt: { gte: monthStart } }, _sum: { total: true } });
+    const salesLastMonth = await prisma.order.aggregate({ where: { storeId, paymentStatus: "PAID", createdAt: { gte: lastMonthStart, lt: monthStart } }, _sum: { total: true } });
+    const ordersThisMonth = await prisma.order.count({ where: { storeId, createdAt: { gte: monthStart } } });
+    const ordersLastMonth = await prisma.order.count({ where: { storeId, createdAt: { gte: lastMonthStart, lt: monthStart } } });
+    const totalProductsNow = await prisma.product.count({ where: { storeId, status: "ACTIVE" } });
+    const productsBefore30d = await prisma.product.count({ where: { storeId, status: "ACTIVE", createdAt: { lt: days30Ago } } });
+    const visitsLast30d = await prisma.storeAnalytics.aggregate({ where: { storeId, date: { gte: days30Ago } }, _sum: { visits: true } });
+    const visitsPrev30d = await prisma.storeAnalytics.aggregate({ where: { storeId, date: { gte: days60Ago, lt: days30Ago } }, _sum: { visits: true } });
+    const store = await prisma.store.findUnique({ where: { id: storeId }, select: { avgRating: true, totalReviews: true } });
+    const recentOrdersRaw = await prisma.order.findMany({
+      where: { storeId },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true, orderNumber: true, status: true, paymentStatus: true, total: true, createdAt: true,
+        buyer: { select: { name: true } },
+        items: { select: { nameAr: true }, take: 1 },
+      },
+    });
+    const last7DaysOrders = await prisma.order.findMany({
+      where: { storeId, paymentStatus: "PAID", createdAt: { gte: sevenDaysAgo } },
+      select: { total: true, createdAt: true },
+    });
 
     // تجميع مبيعات آخر 7 أيام يومياً — للرسم البياني
     const dailySales: Record<string, number> = {};
