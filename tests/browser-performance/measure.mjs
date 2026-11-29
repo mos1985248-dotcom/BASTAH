@@ -11,11 +11,14 @@ const median=values=>values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)
 const rows=[];
 for(const [name,path] of routes){
   const url=base+path;
-  const check=await fetch(url,{redirect:"manual"});
-  if(!check.ok)throw Error(name+" HTTP "+check.status);
-  await check.arrayBuffer();
+  console.log("Starting browser audits:",name,url);
+  // Use a fresh connection for each preflight. A synchronous Lighthouse child
+  // can leave an idle Undici keep-alive socket stale between page audits.
+  const status=execFileSync("curl",["--silent","--show-error","--fail","--connect-timeout","5","--max-time","20","--retry","2","--retry-delay","1","--retry-connrefused","--header","Connection: close","--output","/dev/null","--write-out","%{http_code}",url],{encoding:"utf8",timeout:70000}).trim();
+  if(status!=="200")throw Error(name+" HTTP "+status);
   const samples=[];
   for(let i=1;i<=3;i++){
+    console.log("Lighthouse sample:",name,i);
     const output="browser-results/"+name+"-"+i+".json";
     execFileSync(process.env.LIGHTHOUSE_BIN,[url,"--only-categories=performance","--form-factor=mobile","--throttling-method=simulate","--chrome-flags=--headless --no-sandbox","--output=json","--output-path="+output,"--quiet"],{stdio:"inherit",timeout:180000});
     const r=JSON.parse(readFileSync(output,"utf8"));
@@ -26,9 +29,11 @@ for(const [name,path] of routes){
     }
     const n=key=>{const x=r.audits[key]?.numericValue;if(!Number.isFinite(x))throw Error("Missing "+key);return x;};
     samples.push({score:r.categories.performance.score*100,lcp:n("largest-contentful-paint"),fcp:n("first-contentful-paint"),tbt:n("total-blocking-time"),cls:n("cumulative-layout-shift"),speedIndex:n("speed-index")});
+    console.log(JSON.stringify({page:name,sample:i,...samples[samples.length-1]}));
   }
   const m=Object.fromEntries(Object.keys(samples[0]).map(k=>[k,median(samples.map(x=>x[k]))]));
   rows.push({name,...m,meetsLabTargets:m.lcp<=2500&&m.tbt<=200&&m.cls<=0.1&&m.speedIndex<=5000,samples});
+  writeFileSync("browser-results/partial-summary.json",JSON.stringify(rows,null,2));
 }
 writeFileSync("browser-results/summary.json",JSON.stringify(rows,null,2));
 const fmt=x=>Math.round(x);
