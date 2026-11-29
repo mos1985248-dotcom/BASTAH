@@ -4,6 +4,7 @@ import { decryptSecret } from "./crypto";
 import { releaseStock } from "./inventory";
 import { createNotification } from "./notifications";
 import { recordEvent } from "./analytics";
+import { applyMoyasarPaymentStatus } from "./order-payment";
 
 const creating = (id: string) => "guest-creating:" + id;
 export class GuestPaymentError extends Error { constructor(message: string, public status = 409) { super(message); } }
@@ -26,7 +27,28 @@ function safeUrl(value: string) {
 export async function syncGuestInvoice(id: string, start: boolean) {
   const order = await prisma.order.findUnique({ where: { id }, include: { items: true, store: { select: { nameAr: true, userId: true, subscription: { select: { merchantMoyasarSecretKeyEnc: true } } } } } });
   if (!order || !id.startsWith("guest_") || order.paymentMethod !== "CREDIT_CARD") throw new GuestPaymentError("الطلب غير متاح",404);
+  if (order.paymentStatus === "PAID" && !start && order.moyasarTxnId && !order.moyasarTxnId.startsWith("guest-creating:")) {
+    const enc = order.store.subscription?.merchantMoyasarSecretKeyEnc;
+    if (!enc) throw new GuestPaymentError("تعذّر الوصول إلى حساب الدفع",503);
+    const invoice = await fetchMoyasarInvoice(decryptSecret(enc),order.moyasarTxnId,AbortSignal.timeout(10000));
+    validateGuestInvoice(invoice,id,order.storeId,order.total,order.moyasarTxnId);
+    if (invoice.status === "refunded" && invoice.payments?.some(p => p.status === "refunded" && p.refunded === invoice.amount && p.amount === invoice.amount && p.currency === "SAR" && p.invoice_id === invoice.id)) {
+      const result = await applyMoyasarPaymentStatus(id,"refunded");
+      return { paymentStatus: result.paymentStatus };
+    }
+    return { paymentStatus: order.paymentStatus };
+  }
   if (order.paymentStatus !== "PENDING" || order.status !== "PENDING") return { paymentStatus: order.paymentStatus };
+  // A guest who never opened the gateway has no external invoice to pay.
+  if (!order.moyasarTxnId && Date.now() - order.createdAt.getTime() >= 30*60*1000) {
+    await prisma.$transaction(async tx => {
+      const guard = await tx.order.updateMany({where:{id,moyasarTxnId:null,status:"PENDING",paymentStatus:"PENDING"},data:{status:"CANCELLED",paymentStatus:"FAILED",cancelledAt:new Date()}});
+      if (!guard.count) return;
+      await releaseStock(tx,order.items);
+      await tx.orderStatusHistory.create({data:{orderId:id,status:"CANCELLED",note:"انتهت مهلة بدء الدفع — إعادة المخزون"}});
+    });
+    return {paymentStatus:(await prisma.order.findUniqueOrThrow({where:{id},select:{paymentStatus:true}})).paymentStatus};
+  }
   const enc = order.store.subscription?.merchantMoyasarSecretKeyEnc;
   if (!enc) throw new GuestPaymentError("تعذّر الوصول إلى حساب الدفع",503);
   const secret = decryptSecret(enc);

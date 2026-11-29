@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/abandoned-carts",
       "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron/guest-payments",
+      "schedule": "0 5 * * *"
     }
   ]
 }

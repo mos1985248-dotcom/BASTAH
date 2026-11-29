@@ -7,6 +7,8 @@ on:
       - '.github/workflows/guest-checkout.yml'
       - 'app/api/guest-checkout/**'
       - 'lib/guest-checkout.ts'
+      - 'lib/guest-moyasar.ts'
+      - 'app/api/cron/guest-payments/**'
       - 'lib/guest-order-session.ts'
       - 'components/product/GuestCheckout*'
       - 'tests/guest-checkout/**'

@@ -10,6 +10,7 @@ import { fetchMoyasarInvoice, refundMoyasarPayment, toHalalas, MoyasarError } fr
 import { decryptSecret } from "@/lib/crypto";
 import { applyMoyasarPaymentStatus } from "@/lib/order-payment";
 import { recordEvent } from "@/lib/analytics";
+import { syncGuestInvoice } from "@/lib/guest-moyasar";
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -152,6 +153,11 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       }
       // نجاح الاسترداد عند Moyasar → طبّقي نفس منطق applyMoyasarPaymentStatus
       // (يُعيد المخزون ويُحدّث الحالة بنفس القواعد المستخدمة بالـwebhook)
+      if (order.id.startsWith("guest_") && order.paymentMethod === "CREDIT_CARD") {
+        const checked = await syncGuestInvoice(order.id, false);
+        if (checked.paymentStatus !== "REFUNDED") return NextResponse.json({ error: "الاسترداد قيد التحقق من ميسر" }, { status: 409 });
+        return NextResponse.json({ order: { id: order.id, status: "REFUNDED", paymentStatus: "REFUNDED" } });
+      }
       const result = await applyMoyasarPaymentStatus(order.id, "refunded");
       return NextResponse.json({ order: { id: order.id, status: result.orderStatus, paymentStatus: result.paymentStatus } });
     }
