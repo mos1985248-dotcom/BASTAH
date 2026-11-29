@@ -20,6 +20,7 @@ import { prisma } from "@/lib/prisma";
 import { verifyMoyasarSecretToken, registerWebhookEvent, markWebhookProcessed, markWebhookFailed } from "@/lib/webhook-security";
 import { applyMoyasarPaymentStatus } from "@/lib/order-payment";
 import { decryptIfEncrypted } from "@/lib/crypto";
+import { syncGuestInvoice } from "@/lib/guest-moyasar";
 
 interface MoyasarWebhookPayload {
   id: string; // معرّف الحدث الفريد
@@ -55,9 +56,10 @@ export async function POST(req: NextRequest) {
   const invoiceId = payload.data.invoice_id ?? null;
   const metadataOrderId = payload.data.metadata?.orderId ?? null;
 
+  if (!invoiceId && !metadataOrderId) return NextResponse.json({ error: "لا يوجد معرّف فاتورة" }, { status: 400 });
   const order = await prisma.order.findFirst({
     where: invoiceId ? { moyasarTxnId: invoiceId } : metadataOrderId ? { id: metadataOrderId } : undefined,
-    select: { id: true, storeId: true },
+    select: { id: true, storeId: true, paymentMethod: true, moyasarTxnId: true },
   });
 
   if (!order) {
@@ -99,6 +101,15 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    if (order.id.startsWith("guest_")) {
+      if (order.paymentMethod !== "CREDIT_CARD" || !invoiceId || invoiceId !== order.moyasarTxnId) {
+        await markWebhookFailed(registration.eventRecordId, "Guest invoice mismatch");
+        return NextResponse.json({ error: "الفاتورة غير مطابقة" }, { status: 409 });
+      }
+      await syncGuestInvoice(order.id, false);
+      await markWebhookProcessed(registration.eventRecordId);
+      return NextResponse.json({ received: true });
+    }
     const result = await applyMoyasarPaymentStatus(order.id, payload.data.status);
     if (!result.applied) {
       await markWebhookFailed(registration.eventRecordId, "الطلب اختفى أثناء المعالجة");

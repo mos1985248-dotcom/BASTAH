@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
               productId: item.productId, variantId: item.variantId, nameAr: item.nameAr,
               price: item.unitPrice, quantity: item.quantity, total: item.unitPrice * item.quantity,
             })) },
-            statusHistory: { create: { status: "PENDING", note: data.paymentMethod === "BANK_TRANSFER" ? "طلب زائر — بانتظار التحويل البنكي" : "طلب زائر — الدفع عند الاستلام" } },
+            statusHistory: { create: { status: "PENDING", note: data.paymentMethod === "BANK_TRANSFER" ? "طلب زائر — بانتظار التحويل البنكي" : data.paymentMethod === "CREDIT_CARD" ? "طلب زائر — بانتظار دفع ميسر" : "طلب زائر — الدفع عند الاستلام" } },
           },
           select: orderSelect,
         });

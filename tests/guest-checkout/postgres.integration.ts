@@ -97,6 +97,11 @@ test("guest checkout against isolated PostgreSQL (limiter transport simulated)",
       assert.equal(await prisma.order.count({ where: { storeId: store.id } }), 1);
     });
 
+    await t.test("electronic payment is rejected when merchant gateway is absent", async () => {
+      const response = await quote(request("quote", { ...payload, paymentMethod: "CREDIT_CARD" }, cookie));
+      assert.equal(response.status, 422);
+    });
+
     await t.test("bank transfer requires activation, reserves once and stays pending", async () => {
       const bank = { ...payload, paymentMethod: "BANK_TRANSFER", items: [{ ...payload.items[0], quantity: 1 }] };
       assert.equal((await quote(request("quote", bank, cookie))).status, 422);

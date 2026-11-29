@@ -71,6 +71,7 @@ export interface MoyasarInvoice {
   url: string; // رابط صفحة الدفع المُستضافة — نوجّه المشتري له
   success_url?: string | null;
   payments?: MoyasarPayment[];
+  metadata?: Record<string, string> | null;
 }
 
 interface CreateInvoiceParams {
@@ -116,6 +117,16 @@ export async function fetchMoyasarInvoice(secretKey: string, invoiceId: string, 
   });
   if (!res.ok) throw new MoyasarError("تعذّر جلب تفاصيل الفاتورة", res.status);
   return res.json();
+}
+
+/** Recover a possibly-created invoice by its unique guest order metadata. */
+export async function findMoyasarGuestInvoices(secretKey: string, orderId: string): Promise<MoyasarInvoice[]> {
+  const query = new URLSearchParams({ "metadata[orderId]": orderId });
+  const response = await fetch(`${MOYASAR_API}/invoices?${query}`, { headers: { Authorization: authHeader(secretKey) }, signal: AbortSignal.timeout(10000), cache: "no-store" });
+  if (!response.ok) throw new MoyasarError("تعذّر البحث عن الفاتورة", response.status);
+  const result = await response.json();
+  if (!Array.isArray(result.invoices)) throw new MoyasarError("استجابة الفواتير غير صالحة");
+  return result.invoices.filter((invoice: MoyasarInvoice) => invoice.metadata?.orderId === orderId);
 }
 
 /** يتحقق أن مفتاح التاجر صالح فعلاً (يُستخدم عند ربط الحساب لأول مرة) */

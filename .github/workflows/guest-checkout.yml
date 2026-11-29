@@ -37,6 +37,7 @@ jobs:
       DIRECT_URL: postgresql://postgres:local_test_only@127.0.0.1:5432/guest_test?schema=guest_fixture
       GUEST_CHECKOUT_ENABLED: 'true'
       GUEST_BANK_TRANSFER_ENABLED: 'true'
+      GUEST_MOYASAR_ENABLED: 'true'
       NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED: 'true'
       UPSTASH_REDIS_REST_URL: https://fixture.example.invalid
       UPSTASH_REDIS_REST_TOKEN: fixture-only
@@ -51,7 +52,7 @@ jobs:
       - name: Prepare disposable schema (never production)
         run: npx prisma db push --skip-generate
       - name: Session and security checks
-        run: npx tsx --test tests/guest-checkout/session.test.ts
+        run: npx tsx --test tests/guest-checkout/session.test.ts tests/guest-checkout/moyasar.test.ts
       - name: Isolated COD order lifecycle
         run: npx tsx --test tests/guest-checkout/postgres.integration.ts
       - run: npx tsc --noEmit

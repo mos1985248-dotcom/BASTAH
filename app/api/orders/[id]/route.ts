@@ -99,6 +99,9 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
     }
     const { status, sellerNotes, trackingNumber, carrier } = parsed.data;
+    if (order.id.startsWith("guest_") && order.paymentMethod === "CREDIT_CARD" && order.paymentStatus !== "PAID") {
+      return NextResponse.json({ error: "بانتظار التحقق من فاتورة ميسر — لا يمكن تقديم أو إلغاء الطلب قبل حسم الدفع" }, { status: 409 });
+    }
 
     // ⚠️ طلب مدفوع فعلياً لا يمكن "إلغاؤه" بصمت بدون استرداد المبلغ —
     // يجب استخدام REFUNDED بدلاً منها ليُنفَّذ الاسترداد الفعلي عبر Moyasar

@@ -34,6 +34,17 @@ function OrderStatus() {
     return () => { active = false; };
   }, [id, reload]);
 
+  async function pay(start: boolean) {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setUploadError("");
+    try {
+      const result = await api.post<{ paymentUrl?: string; paymentStatus: string }>("/api/guest-checkout/payment", { id, start });
+      if (start && result.paymentUrl) { window.location.assign(result.paymentUrl); return; }
+      setReload(n => n + 1);
+    } catch (err) { setUploadError(err instanceof Error ? err.message : "تعذّر التحقق من الدفع"); }
+    finally { lock.current = false; setBusy(false); }
+  }
+
   async function upload() {
     if (lock.current || !file || reference.trim().length < 3) return;
     if (file.size > 4 * 1024 * 1024) { setUploadError("الحد الأقصى لصورة الإيصال 4 ميجابايت."); return; }
@@ -57,6 +68,15 @@ function OrderStatus() {
             <p>رقم الطلب <bdi>{order.orderNumber}</bdi></p>
             <p>{states[order.status] ?? order.status}</p>
             <p>الإجمالي {order.total.toFixed(2)} ر.س</p>
+            {order.paymentMethod === "CREDIT_CARD" && <div className={s.form}>
+              <h3>الدفع الإلكتروني عبر ميسر</h3>
+              {order.paymentStatus === "PAID" ? <p>تم تأكيد الدفع.</p> : order.status === "PENDING" && order.paymentStatus === "PENDING" ? <>
+                <p>ادفع عبر صفحة ميسر الآمنة. لا تُدخل بيانات بطاقتك في بسطة مارت.</p>
+                <button type="button" disabled={busy} onClick={() => void pay(true)}>{busy ? "جاري التحقق…" : "الدفع عبر ميسر"}</button>
+                <button type="button" disabled={busy} onClick={() => void pay(false)}>تحقق من حالة الدفع</button>
+                {uploadError && <p role="alert">{uploadError}</p>}
+              </> : <p>حالة الدفع: {order.paymentStatus}</p>}
+            </div>}
             {order.paymentMethod === "BANK_TRANSFER" && (
               <div className={s.form}>
                 <h3>التحويل البنكي</h3>
