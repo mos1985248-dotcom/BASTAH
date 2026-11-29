@@ -4,7 +4,7 @@
 import { formatPlatformCopy } from "@/lib/brand";
 import { Check, Minus } from "lucide-react";
 import type { CSSProperties } from "react";
-import type { PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "./plan-types";
 import p from "./pricing.module.css";
 
 type Row =
@@ -30,7 +30,9 @@ const ROWS: Row[] = [
   { kind: "value", label: "مساحة التخزين", get: (pl) => (pl.storageGB === undefined ? "—" : `${pl.storageGB} جيجابايت`) },
   { kind: "group", label: "أدوات المتجر" },
   { kind: "flag", label: "دفاتري", get: (pl) => pl.hasDaftari },
-  { kind: "flag", label: "منيرة (الذكاء الاصطناعي)", get: (pl) => pl.hasAIFeatures },
+  { kind: "flag", label: "منيرة — مساعدتك الذكية", get: (pl) => pl.hasAIFeatures },
+  { kind: "value", label: "رسائل منيرة", get: muniraMessageLabel },
+  { kind: "value", label: "توليد الصور", get: muniraImageLabel },
   { kind: "flag", label: "دومين مخصص", get: (pl) => pl.hasCustomDomain },
   { kind: "flag", label: "بوابة دفع إلكتروني", get: (pl) => pl.hasPaymentGateway },
   { kind: "flag", label: "أكواد خصم مخصصة", get: (pl) => pl.hasDiscountCodes },

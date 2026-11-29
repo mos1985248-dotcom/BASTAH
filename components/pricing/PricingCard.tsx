@@ -6,7 +6,7 @@ import { useState } from "react";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingCard.module.css";
 import { formatPlatformCopy } from "@/lib/brand";
-import type { PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "./plan-types";
 import { useCurrentUser } from "@/app/providers";
 
 function cardText(text: string) {
@@ -98,7 +98,9 @@ export default function PricingCard({
       {error && <p className={styles.error} role="alert">{error}</p>}
 
       <ul className={styles.features}>
-        {plan.featuresAr.map(feature => <li key={feature}>{cardText(feature)}</li>)}
+        <li>منيرة: {muniraMessageLabel(plan)}</li>
+        <li>توليد الصور: {muniraImageLabel(plan)}</li>
+        {plan.featuresAr.filter(feature => !feature.includes("منيرة")).map(feature => <li key={feature}>{cardText(feature)}</li>)}
       </ul>
     </article>
   );

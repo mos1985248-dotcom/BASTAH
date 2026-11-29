@@ -1,6 +1,6 @@
 // components/home/PlanCard.tsx
 import { Check, X } from "lucide-react";
-import type { PlanConfig } from "@/components/pricing/plan-types";
+import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "@/components/pricing/plan-types";
 import { t } from "@/theme";
 import { formatPlatformCopy } from "@/lib/brand";
 import s from "./plans.module.css";
@@ -24,7 +24,11 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
     },
     {
       ok: plan.hasAIFeatures,
-      text: `مساعد الذكاء الاصطناعي (منيرة) — ${plan.hasAIFeatures ? "متاح" : "غير متاح"}`,
+      text: `منيرة: ${muniraMessageLabel(plan)}`,
+    },
+    {
+      ok: plan.plan === "FREE" || (plan.muniraMonthlyImages ?? 0) > 0,
+      text: muniraImageLabel(plan),
     },
     {
       ok: plan.hasDaftari,

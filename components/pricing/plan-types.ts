@@ -13,6 +13,9 @@ export interface PlanConfig {
   maxProducts: number | null;
   hasDaftari: boolean;
   hasAIFeatures: boolean;
+  muniraTrialMessages?: number;
+  muniraMonthlyMessages?: number;
+  muniraMonthlyImages?: number;
   featuresAr: string[];
   maxOrders?: number | null;
   storageGB?: number;
@@ -26,4 +29,18 @@ export interface PlanConfig {
   reportsLevel?: "NONE" | "BASIC" | "MONTHLY" | "ADVANCED" | "FULL";
   hasChatSupport?: boolean;
   hasPrioritySupport?: boolean;
+}
+
+// Quotas are read from the same plan configuration used by the merchant API.
+export function muniraMessageLabel(plan: PlanConfig): string {
+  const trial = plan.muniraTrialMessages ?? 0;
+  const monthly = plan.muniraMonthlyMessages ?? 0;
+  return trial > 0 ? `${trial} رسائل تجريبية لمرة واحدة` : monthly > 0 ? `${monthly} رسالة شهريًا` : "غير متاحة";
+}
+
+export function muniraImageLabel(plan: PlanConfig): string {
+  // Free image trial is planned, not yet enabled. Do not advertise it as live.
+  if (plan.plan === "FREE") return "3 صور تجريبية لمرة واحدة (قريبًا)";
+  const monthly = plan.muniraMonthlyImages ?? 0;
+  return monthly > 0 ? `${monthly} صورة شهريًا (قريبًا)` : "غير متاحة";
 }
