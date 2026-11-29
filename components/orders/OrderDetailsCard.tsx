@@ -1,5 +1,5 @@
 // components/orders/OrderDetailsCard.tsx
-import { ReceiptText } from "lucide-react";
+import { ReceiptText, Package } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import type { OrderDetail } from "./types";
 import c from "./order.module.css";
@@ -15,8 +15,9 @@ export default function OrderDetailsCard({ order }: { order: OrderDetail }) {
         <ul className={c.items}>
           {order.items.map((it, i) => (
             <li key={i} className={c.item}>
-              <span>
-                {it.nameAr} <span className={c.itemQty}>× {it.quantity}</span>
+              <span className={c.itemProduct}>
+                <span className={c.itemImage}>{it.image ? <img src={it.image} alt="" loading="lazy" width={56} height={56} /> : <Package size={22} aria-hidden="true" />}</span>
+                <span>{it.nameAr}<span className={c.itemQty}>الكمية المطلوبة: {it.quantity}</span></span>
               </span>
               <span className={c.itemTotal}>{it.total} ر.س</span>
             </li>

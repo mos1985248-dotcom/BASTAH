@@ -111,29 +111,14 @@ export function useProductPurchase(product: ProductDetail | null, id: string) {
       setCheckoutError("اختاري الخيار المطلوب أولاً");
       return;
     }
-    if (!selectedAddressId) {
-      setCheckoutError("اختاري عنوان شحن أولاً");
-      return;
+    if (qty < 1 || qty > maxQty || qty > 99) {
+      setCheckoutError("الكمية المطلوبة غير متاحة"); return;
     }
     setCheckingOut(true);
     setCheckoutError("");
-    try {
-      const result = await api.post<{ orderId: string; orderNumber: string; paymentUrl: string | null }>("/api/checkout", {
-        storeId: product.store.id,
-        items: [{ productId: product.id, variantId: selectedVariant?.id, quantity: qty }],
-        addressId: selectedAddressId,
-        paymentMethod: "CREDIT_CARD",
-      });
-      if (result.paymentUrl) {
-        window.location.href = result.paymentUrl; // توجيه لصفحة دفع Moyasar الحقيقية
-      } else {
-        window.location.href = `/orders/${result.orderId}`;
-      }
-    } catch (err) {
-      setCheckoutError(err instanceof ApiError ? err.message : "تعذّر إتمام الطلب");
-    } finally {
-      setCheckingOut(false);
-    }
+    const query = new URLSearchParams({ store: product.store.id, product: product.id, qty: String(qty) });
+    if (selectedVariant) query.set("variant", selectedVariant.id);
+    window.location.href = "/checkout?" + query.toString();
   };
 
   return {

@@ -23,11 +23,11 @@ export function CheckoutLoading() {
   );
 }
 
-export function CheckoutLogin({ storeId }: { storeId: string }) {
+export function CheckoutLogin({ storeId, redirect }: { storeId: string; redirect?: string }) {
   return (
     <div className={c.state} style={uiVars}>
       <p className={c.stateTitle}>سجّل دخولك لإتمام الدفع</p>
-      <a href={`/login?redirect=/checkout?store=${storeId}`} className={c.cta}>
+      <a href={`/login?redirect=${encodeURIComponent(redirect ?? `/checkout?store=${storeId}`)}`} className={c.cta}>
         تسجيل الدخول
         <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
       </a>

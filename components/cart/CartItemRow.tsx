@@ -23,7 +23,7 @@ export default function CartItemRow({
     item.product.status !== "ACTIVE" ||
     (item.variant ? item.variant.quantity === 0 : item.product.quantity === 0);
 
-  const maxQty = item.variant ? item.variant.quantity : item.product.quantity;
+  const maxQty = item.variant ? Math.min(item.variant.quantity, item.product.quantity) : item.product.quantity;
   const effectivePrice = item.variant?.price ?? item.product.price;
 
   const variantLabel = item.variant
@@ -80,8 +80,8 @@ export default function CartItemRow({
             نفدت الكمية أو المنتج غير متاح
           </p>
         ) : maxQty <= 5 ? (
-          <p className={s.stockLow}>باقي {maxQty} فقط</p>
-        ) : null}
+          <p className={s.stockLow}>المتوفر: {maxQty}</p>
+        ) : <p className={s.stockAvailable}>المتوفر: {maxQty}</p>}
 
         <div className={s.bottom}>
           <QuantityStepper qty={item.quantity} maxQty={maxQty} onChange={onQtyChange} disabled={busy} />

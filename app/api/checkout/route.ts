@@ -165,6 +165,7 @@ export async function POST(req: NextRequest) {
               productId: item.productId,
               variantId: item.variantId,
               nameAr: item.nameAr,
+              image: item.image ?? null,
               price: item.unitPrice,
               quantity: item.quantity,
               total: item.unitPrice * item.quantity,

@@ -30,7 +30,11 @@ export default function CheckoutPage() {
 }
 
 function CheckoutContent() {
-  const storeId = useSearchParams().get("store");
+  const params = useSearchParams();
+  const storeId = params.get("store");
+  const directProduct = params.get("product");
+  const directVariant = params.get("variant");
+  const directQty = params.get("qty") ?? "1";
   const { user, loading: userLoading } = useCurrentUser();
   const addressBook = useAddressBook(!!user);
 
@@ -62,13 +66,17 @@ function CheckoutContent() {
   const isPickup = fulfillmentMethod === "PICKUP";
 
   useEffect(() => {
-    if (!user) return;
-    api
-      .get<{ items: CartItemData[]; couponStores: string[] }>("/api/cart")
-      .then((d) => { setItems(d.items.filter((i) => i.product.store.id === storeId)); setCouponsAvailable(!!storeId && d.couponStores.includes(storeId)); })
-      .catch(() => setLoadError(true))
-      .finally(() => setLoading(false));
-  }, [user, storeId]);
+    if (!user || !storeId) return;
+    let active = true;
+    setLoading(true); setLoadError(false); setItems([]);
+    const query = new URLSearchParams({ storeId, productId: directProduct ?? "", quantity: directQty });
+    if (directVariant) query.set("variantId", directVariant);
+    api.get<{ items: CartItemData[]; couponStores: string[] }>(directProduct ? "/api/checkout/item?" + query.toString() : "/api/cart")
+      .then(d => { if (active) { setItems(d.items.filter(i => i.product.store.id === storeId)); setCouponsAvailable(d.couponStores.includes(storeId)); } })
+      .catch(() => { if (active) setLoadError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [user, storeId, directProduct, directVariant, directQty]);
 
   // ⚠️ معاينة سعرية حقيقية من الـbackend (نفس دوال /api/checkout بالضبط) —
   // تتحدّث تلقائياً عند تغيير العنوان أو طريقة الدفع، بدون أي رقم تقريبي
@@ -86,7 +94,7 @@ function CheckoutContent() {
       addressId: isPickup ? undefined : addressBook.selectedAddressId,
       paymentMethod, fulfillmentMethod,
     }).then(value => { if (current) setPreview(value); })
-      .catch(error => { if (current && couponCode) setPreviewError(error instanceof Error ? error.message : "تعذّرت معاينة سعر الكوبون."); })
+      .catch(error => { if (current) setPreviewError(error instanceof Error ? error.message : "تعذّر حساب تكلفة الطلب."); })
       .finally(() => { if (current) setPreviewLoading(false); });
     return () => { current = false; };
   }, [storeId, orderItems, couponCode, addressBook.selectedAddressId, paymentMethod, fulfillmentMethod, isPickup]);
@@ -97,6 +105,7 @@ function CheckoutContent() {
       setPlaceError("اختر عنوان شحن أولاً");
       return;
     }
+    if (!preview || previewLoading || previewError) { setPlaceError(previewError || "انتظر حساب تكلفة الطلب أولاً"); return; }
     if (!agreedToTerms) {
       setPlaceError("يجب الموافقة على الشروط والأحكام وسياسة الخصوصية أولاً");
       return;
@@ -118,7 +127,7 @@ function CheckoutContent() {
         fulfillmentMethod,
       });
       // الطلب أُنشئ فعلياً في هذه اللحظة — نُفرّغ هذه العناصر من السلة
-      await Promise.all(items.map(({ product, variantId }) => {
+      if (!directProduct) await Promise.all(items.map(({ product, variantId }) => {
         const query = variantId ? `?variantId=${encodeURIComponent(variantId)}` : "";
         return api.delete(`/api/cart/${product.id}${query}`).catch(() => {});
       }));
@@ -139,7 +148,7 @@ function CheckoutContent() {
 
   if (!storeId) return shell(<NoStore />);
   if (userLoading) return shell(<CheckoutLoading />);
-  if (!user) return shell(<CheckoutLogin storeId={storeId} />);
+  if (!user) return shell(<CheckoutLogin storeId={storeId} redirect={"/checkout?" + params.toString()} />);
   if (loading) return shell(<CheckoutLoading />);
   if (loadError || items.length === 0) return shell(<CheckoutEmpty loadError={loadError} />);
 

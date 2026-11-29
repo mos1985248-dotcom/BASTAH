@@ -81,3 +81,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 /* basita-font-scale: applied */
+
+.item { align-items:center; }
+.itemProduct { display:flex; align-items:center; gap:10px; min-width:0; overflow-wrap:anywhere; }
+.itemImage { width:56px; height:56px; flex:0 0 56px; display:grid; place-items:center; border-radius:10px; overflow:hidden; background:var(--ui-sand); color:var(--ui-ink-muted); }
+.itemImage img { width:100%; height:100%; object-fit:cover; }
+.itemQty { display:block; font-size:12px; margin-top:4px; }

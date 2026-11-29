@@ -29,3 +29,5 @@
   .thumb { width: 76px; height: 76px; border-radius: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .row, .iconBtn { transition: none; } }
+
+.stockAvailable { margin:0; font-size:12px; color:var(--ui-ink-muted); }
