@@ -10,6 +10,7 @@ export interface MarketplaceProduct {
   nameAr: string;
   mainImage: string | null;
   price: number;
+  quantity?: number;
   comparePrice: number | null;
   avgRating: number;
   totalReviews: number;
@@ -53,6 +54,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           <span className={s.name}>
             {product.nameAr}
           </span>
+          {typeof product.quantity === "number" && <span className={s.stock}>{product.quantity > 0 ? `المتوفر: ${product.quantity}` : "نفدت الكمية"}</span>}
           <span className={s.foot}>
             <span className={s.price}>
               {price}

@@ -15,6 +15,7 @@ export interface ResolvedCheckoutItem {
   productId: string;
   variantId: string | null;
   nameAr: string;
+  image?: string | null;
   unitPrice: number;
   quantity: number;
   requiresShipping: boolean;
@@ -37,8 +38,8 @@ export async function resolveCheckoutItems(
   const products = await prisma.product.findMany({
     where: { id: { in: productIds }, storeId, status: "ACTIVE" },
     select: {
-      id: true, nameAr: true, price: true, quantity: true, requiresShipping: true, weight: true,
-      variants: { select: { id: true, nameAr: true, options: true, price: true, quantity: true } },
+      id: true, nameAr: true, price: true, quantity: true, requiresShipping: true, weight: true, mainImage: true,
+      variants: { select: { id: true, nameAr: true, options: true, price: true, quantity: true, image: true } },
     },
   });
   const productMap = new Map(products.map((p) => [p.id, p]));
@@ -55,6 +56,7 @@ export async function resolveCheckoutItems(
     let unitPrice = product.price;
     let availableQty = product.quantity;
     let nameAr = product.nameAr;
+    let image = product.mainImage;
 
     // ⚠️ منتج له متغيرات يُطلب فقط بمتغيّر محدّد — يمنع تجاوز سعر/مخزون المتغيّر بحذف variantId
     if (!item.variantId && product.variants.length > 0) {
@@ -67,6 +69,7 @@ export async function resolveCheckoutItems(
         throw new CheckoutItemError(`الخيار المحدَّد غير صالح لمنتج "${product.nameAr}"`, 400);
       }
       unitPrice = variant.price ?? product.price;
+      image = variant.image ?? product.mainImage;
       availableQty = variant.quantity;
       const optionLabel = Array.isArray(variant.options) && (variant.options as { name?: string; value?: string }[])[0]?.value;
       nameAr = optionLabel ? `${product.nameAr} - ${optionLabel}` : `${product.nameAr} - ${variant.nameAr}`;
@@ -80,6 +83,7 @@ export async function resolveCheckoutItems(
       productId: item.productId,
       variantId: item.variantId ?? null,
       nameAr,
+      image,
       unitPrice,
       quantity: item.quantity,
       requiresShipping: product.requiresShipping,

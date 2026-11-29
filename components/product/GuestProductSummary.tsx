@@ -1,0 +1,12 @@
+import { ShoppingBag } from "lucide-react";
+import s from "./guest-checkout.module.css";
+export type GuestProductLine = { productId: string; variantId?: string; quantity: number; name?: string; image?: string | null; maxQuantity?: number };
+export default function GuestProductSummary({item,showStock=true}:{item:GuestProductLine;showStock?:boolean}) {
+  return <div className={s.productLine}>
+    <span className={s.productImage}>{item.image ? <img src={item.image} alt="" width={62} height={62} loading="lazy" /> : <ShoppingBag size={24} strokeWidth={1.5} aria-hidden="true" />}</span>
+    <div className={s.productText}>
+      <a href={`/products/${encodeURIComponent(item.productId)}`}>{item.name || "المنتج المختار"}</a>
+      <span className={s.productQuantity}><span>الكمية المطلوبة: {item.quantity}</span>{showStock && typeof item.maxQuantity === "number" && <span>المتوفر عند الاختيار: {item.maxQuantity}</span>}</span>
+    </div>
+  </div>;
+}

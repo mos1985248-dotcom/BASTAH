@@ -87,6 +87,7 @@ export function useProductPurchase(product: ProductDetail | null, id: string) {
           productId: id, variantId: selectedVariant?.id, quantity: qty, maxQuantity: maxQty,
           storeId: product.store.id, storeName: product.store.nameAr,
           name: selectedVariant ? `${product.nameAr} — ${selectedVariant.nameAr}` : product.nameAr,
+          image: selectedVariant?.image ?? product.mainImage ?? product.productImages[0]?.thumbnailUrl ?? null,
         });
       } else {
         await api.post("/api/cart", { productId: id, quantity: qty, variantId: selectedVariant?.id });

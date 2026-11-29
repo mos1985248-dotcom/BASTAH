@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import GuestCheckoutForm from "@/components/product/GuestCheckoutForm";
+import GuestProductSummary from "@/components/product/GuestProductSummary";
 import { lineKey, removePurchasedGuestLines, updateGuestCartLine, useGuestCart, type GuestCartLine } from "@/lib/guest-cart";
 import s from "@/components/product/guest-checkout.module.css";
 
@@ -35,10 +36,10 @@ export default function GuestCart() {
       ) : Array.from(stores, ([storeId, items]) => (
         <section key={storeId} className={s.form}>
           <h3>{items[0].storeName}</h3>
-          <ul>
+          <ul className={s.cartItems}>
             {items.map((item) => (
               <li key={lineKey(item)}>
-                <a href={`/products/${item.productId}`}>{item.name}</a>
+                <GuestProductSummary item={item} />
                 <label>الكمية
                   <select value={item.quantity} onChange={(event) => mutate(() => updateGuestCartLine(item, Number(event.target.value)))}>
                     {Array.from({ length: Math.min(item.maxQuantity, 99) }, (_, index) =>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api-client";
 import s from "./guest-checkout.module.css";
+import GuestProductSummary, { type GuestProductLine } from "./GuestProductSummary";
 
 type Quote = { subtotal: number; shippingCost: number; codFee: number; taxAmount: number; total: number };
 type Order = { orderId: string; orderNumber: string; total: number; paymentMethod?: string };
@@ -17,7 +18,7 @@ const fields = [
 
 export default function GuestCheckoutForm({ storeId, items, redirectPath, onComplete }: {
   storeId: string;
-  items: { productId: string; variantId?: string; quantity: number }[];
+  items: GuestProductLine[];
   redirectPath: string;
   onComplete?: () => void;
 }) {
@@ -75,7 +76,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
     inFlight.current = true;
     setBusy(true);
     setError("");
-    const payload = { ...form, storeId, items, paymentMethod };
+    const payload = { ...form, storeId, items: items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })), paymentMethod };
     try {
       if (!quote) {
         setQuote(await api.post<Quote>("/api/guest-checkout/quote", payload));
@@ -104,6 +105,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
   if (order) return (
     <div className={s.form} role="status">
       <h2>تم استلام طلبك</h2>
+      <div className={s.productList}>{items.map(item => <GuestProductSummary key={`${item.productId}:${item.variantId ?? ""}`} item={item} showStock={false} />)}</div>
       <p>رقم الطلب <bdi>{order.orderNumber}</bdi></p>
       <p>الإجمالي {order.total.toFixed(2)} ر.س</p>
       <a href={`/guest-order?id=${encodeURIComponent(order.orderId)}`}>{order.paymentMethod === "BANK_TRANSFER" ? "عرض الحساب البنكي ورفع الإيصال" : order.paymentMethod === "CREDIT_CARD" ? "الانتقال للدفع الإلكتروني" : "تابع طلبك"}</a>
@@ -113,6 +115,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
   return (
     <form className={s.form} onSubmit={submit}>
       <h2>الشراء كزائر</h2>
+      <div className={s.productList} aria-label="المنتجات المختارة">{items.map(item => <GuestProductSummary key={`${item.productId}:${item.variantId ?? ""}`} item={item} />)}</div>
       <a href={`/login?redirect=${encodeURIComponent(redirectPath)}`}>لديك حساب؟ سجّل الدخول</a>
       <fieldset disabled={busy || uncertain || recovering}>
         {fields.map(({ key, label, autoComplete, maxLength }) => (

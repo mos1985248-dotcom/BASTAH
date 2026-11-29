@@ -6,13 +6,14 @@ import SiteShell from "@/components/layout/SiteShell";
 import { api } from "@/lib/api-client";
 import { uiVars } from "@/components/ui/vars";
 import s from "@/components/product/guest-checkout.module.css";
+import GuestProductSummary from "@/components/product/GuestProductSummary";
 
 const states: Record<string, string> = {
   PENDING: "بانتظار تأكيد التاجر", CONFIRMED: "تم التأكيد", PROCESSING: "قيد التجهيز",
   SHIPPED: "تم الشحن", DELIVERED: "تم التسليم", CANCELLED: "أُلغي الطلب", RETURNED: "تم الإرجاع",
 };
 
-type GuestOrder = { orderNumber: string; status: string; total: number; paymentMethod: string; paymentStatus: string; bankTransferSubmittedAt: string | null; bankAccount: { iban: string; accountHolder: string; bankName: string } | null };
+type GuestOrder = { items?: { productId: string; variantId: string | null; nameAr: string; quantity: number; image: string | null }[]; orderNumber: string; status: string; total: number; paymentMethod: string; paymentStatus: string; bankTransferSubmittedAt: string | null; bankAccount: { iban: string; accountHolder: string; bankName: string } | null };
 
 function OrderStatus() {
   const id = useSearchParams().get("id") ?? "";
@@ -67,6 +68,7 @@ function OrderStatus() {
           <div role="status">
             <p>رقم الطلب <bdi>{order.orderNumber}</bdi></p>
             <p>{states[order.status] ?? order.status}</p>
+            <div className={s.productList}>{order.items?.map(item => <GuestProductSummary key={`${item.productId}:${item.variantId ?? ""}`} item={{ ...item, variantId: item.variantId ?? undefined, name: item.nameAr }} showStock={false} />)}</div>
             <p>الإجمالي {order.total.toFixed(2)} ر.س</p>
             {order.paymentMethod === "CREDIT_CARD" && <div className={s.form}>
               <h3>الدفع الإلكتروني عبر ميسر</h3>

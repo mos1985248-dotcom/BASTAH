@@ -13,6 +13,7 @@ const lineSchema = z.object({
   storeId: z.string().cuid(),
   storeName: z.string(),
   name: z.string(),
+  image: z.string().nullable().optional(),
   maxQuantity: z.number().int().positive(),
 });
 export type GuestCartLine = z.infer<typeof lineSchema>;

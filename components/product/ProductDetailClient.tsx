@@ -143,7 +143,7 @@ export default function ProductDetailClient() {
       {guestEnabled && guestOpen && !purchase.user && (
         <GuestCheckoutDialog onClose={() => setGuestOpen(false)}>
           <GuestCheckoutForm key={`${id}-${purchase.selectedVariantId}-${purchase.qty}`} storeId={product.store.id}
-            items={[{ productId: id, variantId: purchase.selectedVariant?.id, quantity: purchase.qty }]}
+            items={[{ productId: id, variantId: purchase.selectedVariant?.id, quantity: purchase.qty, name: purchase.selectedVariant ? `${product.nameAr} — ${purchase.selectedVariant.nameAr}` : product.nameAr, image: purchase.selectedVariant?.image ?? product.mainImage ?? product.productImages[0]?.thumbnailUrl ?? null, maxQuantity: purchase.maxQty }]}
             redirectPath={`/products/${id}`} />
         </GuestCheckoutDialog>
       )}
