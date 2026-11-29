@@ -60,8 +60,9 @@ export default function AbandonedCartsSection() {
       {feedback && <p role="status">{feedback}</p>}
       {error && <p className={f.err} role="alert">تعذّر تحميل السلات المتروكة</p>}
 
+      {!stats && !error && <p className={s.lead} role="status">جاري تحميل السلات المتروكة...</p>}
       {stats && stats.abandonedCount === 0 && (
-        <p className={s.empty}>غير متاح — لم تُرصد سلات متروكة بعد (يعمل الكشف مرة يومياً).</p>
+        <p className={s.empty}>لا توجد سلات متروكة مرصودة حتى الآن. يُحدّث الكشف مرة يوميًا.</p>
       )}
 
       {stats && stats.abandonedCount > 0 && (
@@ -82,7 +83,7 @@ export default function AbandonedCartsSection() {
                   <span className={s.cartStatus}>{STATUS_LABEL[r.status] ?? r.status}</span>
                 </div>
                 {r.items.length > 0 && <ul>{r.items.map((item, index) => <li key={index}>{item.name} × {item.quantity}</li>)}</ul>}
-                {r.status !== "RECOVERED" && r.contact && <button type="button" disabled={busy !== null} onClick={() => remind(r.id)}>إرسال تذكير</button>}
+                {r.status !== "RECOVERED" && r.contact && <button type="button" className={`${f.btnSm} ${f.btnPrimary}`} disabled={busy !== null} onClick={() => remind(r.id)}>إرسال تذكير</button>}
                 <p className={s.cartMeta}>
                   {/* تغيير: ميلادي (ar-SA وحده يعرض التاريخ الهجري) */}
                   {new Date(r.detectedAt).toLocaleDateString("ar-SA-u-ca-gregory")}

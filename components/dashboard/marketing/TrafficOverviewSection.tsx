@@ -5,7 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye, ShoppingCart, Receipt, TrendingUp } from "lucide-react";
+import { Eye, ShoppingCart, Receipt, TrendingUp, Wallet } from "lucide-react";
 import { api } from "@/lib/api-client";
 import LoadingState from "@/components/dashboard/ui/LoadingState";
 import ErrorState from "@/components/dashboard/ui/ErrorState";
@@ -42,6 +42,7 @@ export default function TrafficOverviewSection() {
   // (المُسجَّل فعلياً هو PRODUCT_VIEW عند فتح صفحة المنتج الكاملة) — عرض
   // رقم "0" هنا كان سيوهم أن التتبع مفعَّل وببساطة لا نقرات، بدل أنه غير
   // مُفعَّل إطلاقاً. تُعاد عند ربط أول نقطة تسجيل فعلية لهذا النوع.
+  const maxProductVisits = Math.max(1, ...(data?.topProducts ?? []).map(product => product.visits));
   const cards = data
     ? [
         { label: "المشاهدات", value: data.overview.views, Icon: Eye },
@@ -84,14 +85,21 @@ export default function TrafficOverviewSection() {
               </div>
             ))}
             {data.overview.revenue !== null && <div className={`${s.stat} ${s.statSand}`}>
+              <Wallet size={17} strokeWidth={1.8} aria-hidden="true" />
               <p className={s.statVal}>{data.overview.revenue.toFixed(0)} ر.س</p>
               <p className={s.statLbl}>الإيراد المحصَّل</p>
             </div>}
           </div>
 
-          {data.advanced && <>
+          {data.advanced && <div className={s.detailGrid}>
+          <section className={s.detailPanel}>
           <h3 className={s.h3}>المنتجات الأكثر زيارة</h3>
-          {data.topProducts.length ? <ul>{data.topProducts.map((product, index) => <li key={index}>{product.name} · {product.visits}</li>)}</ul> : <p className={s.empty}>لا زيارات مسجّلة لهذه الفترة.</p>}
+          {data.topProducts.length ? <ul className={s.productList}>{data.topProducts.map((product, index) => <li key={index}>
+            <div className={s.productLine}><span>{product.name}</span><strong>{product.visits} زيارة</strong></div>
+            <div className={s.productTrack} aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, product.visits / maxProductVisits * 100))}%` }} /></div>
+          </li>)}</ul> : <p className={s.empty}>لا زيارات مسجّلة لهذه الفترة.</p>}
+          </section>
+          <section className={s.detailPanel}>
           <h3 className={s.h3}>مصادر الزيارات</h3>
           {data.sources.length === 0 ? (
             <p className={s.empty}>لا بيانات بعد لهذه الفترة.</p>
@@ -118,7 +126,7 @@ export default function TrafficOverviewSection() {
               </table>
             </div>
           )}
-          </>}
+          </section></div>}
         </>
       )}
     </section>

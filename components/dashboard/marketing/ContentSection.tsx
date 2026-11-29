@@ -59,6 +59,7 @@ export default function ContentSection({ content, onChanged }: { content: Market
         </button>
       </div>
 
+      <p className={s.lead}>جهّز أوصاف المنتجات والمنشورات واحفظها قبل إرسالها للنشر.</p>
       {showForm && (
         <div className={f.formBox}>
           <label className={f.fieldWrap}>
@@ -74,8 +75,8 @@ export default function ContentSection({ content, onChanged }: { content: Market
               <option value="product_description">وصف منتج</option><option value="social_post">منشور</option><option value="headline">عنوان</option>
             </select>
           </label>
-          <label className={f.fieldWrap}><span className={f.fieldLabel}>النص</span><textarea className={f.field} value={body} maxLength={4000} onChange={event => setBody(event.target.value)} /></label>
-          <a href="/dashboard/munira">صياغة النص مع منيرة ضمن حصة الرسائل</a>
+          <label className={f.fieldWrap}><span className={f.fieldLabel}>النص</span><textarea className={`${f.field} ${f.area}`} value={body} maxLength={4000} onChange={event => setBody(event.target.value)} /></label>
+          <a className={f.link} href="/dashboard/munira">صياغة النص مع منيرة ضمن حصة الرسائل</a>
           {error && (
             <p className={f.err} role="alert">
               <AlertTriangle size={14} strokeWidth={1.8} />
@@ -101,11 +102,11 @@ export default function ContentSection({ content, onChanged }: { content: Market
               {c.body && <p>{c.body}</p>}
               <p className={s.cardMeta}>{c.providerName ?? "غير مربوط بأي منصة بعد"}</p>
               <PublishContentButton contentId={c.id} status={c.status} onDone={onChanged} />
-              <div className={s.metrics}>
-                <Metric icon={Eye} label="مشاهدات" value={c.metric?.views ?? 0} />
-                <Metric icon={MousePointerClick} label="نقرات للمنتج" value={c.metric?.clicksToProduct ?? 0} />
-                <Metric icon={ShoppingBag} label="مبيعات منسوبة" value={c.metric?.purchasesAttributed ?? 0} />
-              </div>
+              {c.metric && <div className={s.metrics}>
+                <Metric icon={Eye} label="مشاهدات" value={c.metric.views ?? 0} />
+                <Metric icon={MousePointerClick} label="نقرات للمنتج" value={c.metric.clicksToProduct ?? 0} />
+                <Metric icon={ShoppingBag} label="مبيعات منسوبة" value={c.metric.purchasesAttributed ?? 0} />
+              </div>}
             </div>
           ))}
         </div>

@@ -5,6 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ChartNoAxesCombined, ShoppingCart, TicketPercent, Film, Megaphone } from "lucide-react";
 import { FeatureGate, useStoreFeatures } from "@/components/dashboard/marketing/FeatureGate";
 import { api, ApiError } from "@/lib/api-client";
 import LoadingState from "@/components/dashboard/ui/LoadingState";
@@ -19,7 +20,22 @@ import { uiVars } from "@/components/ui/vars";
 import f from "@/components/dashboard/forms.module.css";
 import s from "@/components/dashboard/marketing/marketing.module.css";
 
+const SECTIONS = [
+  { key: "overview", label: "نظرة عامة", Icon: ChartNoAxesCombined },
+  { key: "carts", label: "السلات المتروكة", Icon: ShoppingCart },
+  { key: "coupons", label: "كوبونات الخصم", Icon: TicketPercent },
+  { key: "content", label: "المحتوى التسويقي", Icon: Film },
+  { key: "campaigns", label: "الحملات الإعلانية", Icon: Megaphone },
+] as const;
+type Section = (typeof SECTIONS)[number]["key"];
+
 export default function MarketingPage() {
+  const [section, setSection] = useState<Section>("overview");
+  const [visited, setVisited] = useState<Section[]>(["overview"]);
+  function selectSection(next: Section) {
+    setSection(next);
+    setVisited(previous => previous.includes(next) ? previous : [...previous, next]);
+  }
   const { features, error: permissionError } = useStoreFeatures();
   const [content, setContent] = useState<MarketingContentRow[] | null>(null);
   const [campaigns, setCampaigns] = useState<AdCampaignRow[] | null>(null);
@@ -48,19 +64,34 @@ export default function MarketingPage() {
   return (
     <div className={f.page} style={uiVars}>
       <div className={s.stack}>
-        <div>
-          <h1 className={f.title}>التسويق والتحليلات</h1>
-        </div>
-
-        <div className={f.layoutEq}>
-          <FeatureGate access={features.traffic} title="إحصاءات الزيارات" description="اطّلع على زيارات متجرك وطلباته."><TrafficOverviewSection /></FeatureGate>
+        <header className={s.pageHead}>
+          <h1 className={s.pageTitle}>التسويق والتحليلات</h1>
+          <p className={s.lead}>تابع أداء بسطتك وأدر أدوات التسويق من مكان واحد.</p>
+        </header>
+        <nav className={s.sectionNav} aria-label="أقسام التسويق">
+          {SECTIONS.map(({ key, label, Icon }) => (
+            <button key={key} type="button" aria-pressed={section === key}
+              className={`${s.sectionTab} ${section === key ? s.sectionTabOn : ""}`}
+              onClick={() => selectSection(key)}>
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}
+            </button>
+          ))}
+        </nav>
+        {visited.includes("overview") && <div className={s.panel} hidden={section !== "overview"}>
+          <FeatureGate access={features.traffic} title="إحصاءات الزيارات" description="اطّلع على زيارات بسطتك وطلباتها."><TrafficOverviewSection /></FeatureGate>
+        </div>}
+        {visited.includes("carts") && <div className={s.panel} hidden={section !== "carts"}>
           <FeatureGate access={features.abandoned_carts} title="السلات المتروكة" description="راجع السلات وأرسل تذكيرًا للعملاء الموافقين."><AbandonedCartsSection /></FeatureGate>
-        </div>
-        <FeatureGate access={features.coupons} title="كوبونات الخصم" description="أدر رموز الخصومات الخاصة بمتجرك."><CouponsSection /></FeatureGate>
-        <div className={f.layoutEq}>
+        </div>}
+        {visited.includes("coupons") && <div className={s.panel} hidden={section !== "coupons"}>
+          <FeatureGate access={features.coupons} title="كوبونات الخصم" description="أدر رموز الخصومات الخاصة ببسطتك."><CouponsSection /></FeatureGate>
+        </div>}
+        {visited.includes("content") && <div className={s.panel} hidden={section !== "content"}>
           <FeatureGate access={features.marketing_content} title="المحتوى التسويقي" description="جهّز وصف المنتجات والمنشورات والعناوين."><ContentSection content={content} onChanged={load} /></FeatureGate>
-          <FeatureGate access={features.campaigns} title="الحملات التسويقية" description="أنشئ مسودات الحملات وراجع نتائجها المتاحة."><CampaignsSection campaigns={campaigns} onChanged={load} /></FeatureGate>
-        </div>
+        </div>}
+        {visited.includes("campaigns") && <div className={s.panel} hidden={section !== "campaigns"}>
+          <FeatureGate access={features.campaigns} title="الحملات الإعلانية" description="أنشئ مسودات الحملات وراجع نتائجها المتاحة."><CampaignsSection campaigns={campaigns} onChanged={load} /></FeatureGate>
+        </div>}
       </div>
     </div>
   );

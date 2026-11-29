@@ -51,6 +51,8 @@ export default function CampaignsSection({ campaigns, onChanged }: { campaigns: 
         </button>
       </div>
 
+      <p className={s.lead}>خطط لحملات بسطتك واحفظها كمسودات. الإطلاق الفعلي غير متاح حاليًا.</p>
+      {!showForm && error && <p className={f.err} role="alert">{error}</p>}
       {showForm && (
         <div className={f.formBox}>
           <label className={f.fieldWrap}>
@@ -62,7 +64,7 @@ export default function CampaignsSection({ campaigns, onChanged }: { campaigns: 
             <input type="number" min={1} value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="500" dir="ltr" className={`${f.field} ${f.ltr}`} />
           </label>
           <label className={f.fieldWrap}><span className={f.fieldLabel}>الهدف</span><input className={f.field} maxLength={300} value={objective} onChange={event => setObjective(event.target.value)} /></label>
-          <label className={f.fieldWrap}><span className={f.fieldLabel}>محتوى الحملة</span><textarea className={f.field} maxLength={4000} value={content} onChange={event => setContent(event.target.value)} /></label>
+          <label className={f.fieldWrap}><span className={f.fieldLabel}>محتوى الحملة</span><textarea className={`${f.field} ${f.area}`} maxLength={4000} value={content} onChange={event => setContent(event.target.value)} /></label>
           <p className={s.formNote}>
             <Info size={14} strokeWidth={1.8} />
             الحملة تُحفَظ كمسودة فقط — لا يوجد تفعيل فعلي أو خصم من أي وسيلة دفع حالياً.
@@ -91,7 +93,8 @@ export default function CampaignsSection({ campaigns, onChanged }: { campaigns: 
               </div>
               {c.objective && <p>{c.objective}</p>}{c.content && <p>{c.content}</p>}
               {c.archivedAt ? <span>مؤرشفة</span> : <MarketingStatusBadge status={c.status} />}
-              <button type="button" onClick={async () => {
+              <button type="button" className={f.btnSm} onClick={async () => {
+                setError("");
                 try { await api.patch("/api/marketing/campaigns", { id: c.id, archived: !c.archivedAt }); onChanged(); }
                 catch (err) { setError(err instanceof Error ? err.message : "تعذّر تحديث الحملة"); }
               }}>{c.archivedAt ? "إعادة فتح المسودة" : "أرشفة المسودة"}</button>
