@@ -108,6 +108,10 @@ jobs:
               date -u
               vmstat 1 2 | tail -1
               free -m
+              # Diagnose connection backlog vs application/database saturation.
+              ss -lnt "( sport = :3000 )" || true
+              ss -s || true
+              if command -v nstat >/dev/null; then nstat -az TcpExtListenOverflows TcpExtListenDrops TcpRetransSegs || true; fi
               ps -eo pid,comm,pcpu,pmem,rss --sort=-rss | head -15
               sleep 5
             done
@@ -122,7 +126,7 @@ jobs:
         if: always()
         run: |
           if [ -f perf-results/resources.log ]; then
-            tail -n 100 perf-results/resources.log
+            tail -n 150 perf-results/resources.log
           fi
       - name: Upload metrics and server logs
         if: always()
