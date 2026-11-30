@@ -95,6 +95,13 @@ jobs:
           fi
           cat > perf-results/local-listener.cjs <<'EOF'
           const net = require("node:net");
+          const { monitorEventLoopDelay } = require("node:perf_hooks");
+          const delay = monitorEventLoopDelay({ resolution: 20 });
+          delay.enable();
+          setInterval(() => {
+            console.log("CI_EVENT_LOOP pid="+process.pid+" p95_ms="+(delay.percentile(95)/1e6).toFixed(1)+" max_ms="+(delay.max/1e6).toFixed(1));
+            delay.reset();
+          }, 10000).unref();
           if (process.env.GITHUB_ACTIONS !== "true") throw new Error("CI-only listener");
           const listen = net.Server.prototype.listen;
           net.Server.prototype.listen = function (...args) {
@@ -109,9 +116,47 @@ jobs:
             return Reflect.apply(listen, this, args);
           };
           EOF
-          node --require "$PWD/perf-results/local-listener.cjs" node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000 > perf-results/server.log 2>&1 &
+          cat > perf-results/local-cluster.cjs <<'EOF'
+          const cluster = require("node:cluster");
+          if (process.env.GITHUB_ACTIONS !== "true" || !cluster.isPrimary) {
+            throw new Error("CI-only primary process");
+          }
+          // Two standard Next.js workers on the SAME runner; no new hosts,
+          // no bypass of middleware, no simulated response or reduced traffic.
+          cluster.schedulingPolicy = cluster.SCHED_RR;
+          cluster.setupPrimary({
+            exec: require.resolve("next/dist/bin/next"),
+            args: ["start", "--hostname", "127.0.0.1", "--port", "3000"],
+            execArgv: ["--require", require.resolve("./local-listener.cjs")],
+          });
+          let stopping = false;
+          const stop = (code) => {
+            if (stopping) return;
+            stopping = true;
+            for (const worker of Object.values(cluster.workers)) worker?.kill("SIGTERM");
+            process.exitCode = code;
+          };
+          cluster.on("listening", (worker, address) => {
+            if (address.address === "127.0.0.1" && address.port === 3000) {
+              console.log("CI_LISTENING worker=" + worker.id + " pid=" + worker.process.pid);
+            }
+          });
+          cluster.on("exit", (worker, code, signal) => {
+            if (!stopping) {
+              console.error("CI_WORKER_EXIT", worker.id, code, signal);
+              stop(1);
+            }
+          });
+          process.on("SIGTERM", () => stop(0));
+          process.on("SIGINT", () => stop(0));
+          cluster.fork();
+          cluster.fork();
+          EOF
+          node perf-results/local-cluster.cjs > perf-results/server.log 2>&1 &
+          echo $! > perf-results/cluster.pid
           for i in $(seq 1 60); do
-            if curl -fsS 'http://127.0.0.1:3000/api/products?limit=2' >/dev/null; then
+            kill -0 "$(cat perf-results/cluster.pid)" || { cat perf-results/server.log; exit 1; }
+            if [ "$(grep -c '^CI_LISTENING worker=' perf-results/server.log || true)" -ge 2 ] && curl -fsS 'http://127.0.0.1:3000/api/products?limit=2' >/dev/null; then
               ss -lnt '( sport = :3000 )' | tee perf-results/listen-backlog.log
               ss -H -lnt '( sport = :3000 )' | awk '$4 == "127.0.0.1:3000" && $3 >= 8192 { ok=1 } END { exit !ok }'
               exit 0
@@ -149,12 +194,17 @@ jobs:
           for vus in 10 100 1000 5000; do
             echo "=== Stage: $vus VUs ==="
             PERF_VUS=$vus k6 run --summary-export="perf-results/k6-$vus.json" tests/performance/browse.js
+            kill -0 "$(cat perf-results/cluster.pid)"
+            if grep -q "^CI_WORKER_EXIT" perf-results/server.log; then exit 1; fi
           done
       - name: Report runner resource samples
         if: always()
         run: |
           if [ -f perf-results/resources.log ]; then
             tail -n 150 perf-results/resources.log
+          fi
+          if [ -f perf-results/server.log ]; then
+            grep -E "^CI_(LISTENING|EVENT_LOOP|WORKER_EXIT)" perf-results/server.log | tail -n 30 || true
           fi
       - name: Upload metrics and server logs
         if: always()
