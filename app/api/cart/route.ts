@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
           where: { userId: user.id, productId, variantId: null },
         });
 
+    timing.mark("existing");
     const item = existing
       ? await prisma.cartItem.update({
           where: { id: existing.id },
