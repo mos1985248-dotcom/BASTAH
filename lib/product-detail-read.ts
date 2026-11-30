@@ -17,8 +17,8 @@ const reads = new SingleFlight<Detail | null>(256);
 
 // One parameterized SQL statement, no shared completed cache; authorization
 // and stock/price snapshots remain fresh. Explicit public scalar allowlist.
-export function getProductDetail(id: string): Promise<Detail | null> {
-  return reads.run(id, async () => {
+export function getProductDetail(id: string, publicOnly = false): Promise<Detail | null> {
+  return reads.run(JSON.stringify([id, publicOnly]), async () => {
     const rows = await prisma.$queryRaw<Detail[]>`
       SELECT p.id, p."storeId", p."storeSectionId", p."categoryId", p."nameAr", p."nameEn", p.slug,
         p."shortDescAr", p."shortDescEn", p."descAr", p."descEn", p.price, p."comparePrice",
@@ -48,6 +48,7 @@ export function getProductDetail(id: string): Promise<Detail | null> {
       LEFT JOIN store_public_info pi ON pi."storeId"=s.id
       LEFT JOIN categories c ON c.id=p."categoryId"
       WHERE p.id=${id}
+        AND (NOT ${publicOnly} OR (p.status='ACTIVE' AND s.status='ACTIVE' AND ss.status IN ('ACTIVE','TRIAL','GRACE_PERIOD')))
     `;
     return rows[0] ?? null;
   });

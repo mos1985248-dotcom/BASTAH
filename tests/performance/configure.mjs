@@ -14,6 +14,11 @@ function normalize(raw,key){
   u.searchParams.set("schema","bastah_perf_fixture");
   u.searchParams.set("sslmode","require");
   if(key==="DATABASE_URL"&&u.port==="6543")u.searchParams.set("pgbouncer","true");
+  if(key==="DATABASE_URL") {
+    const current=u.searchParams.get("connection_limit");
+    console.log("Test runtime pool limit:", current && /^\\d+$/.test(current) ? current : "Prisma default");
+    console.log("Test runtime port:",u.port||"5432");
+  }
   const value=u.toString();
   // GitHub Actions masks transformed credentials too, not just the original secrets.
   console.log("::add-mask::"+value);

@@ -16,6 +16,12 @@ test("joined product response matches existing Prisma contract and tracks views"
   const actual=await getProductDetail(id);
   assert.deepEqual(JSON.parse(JSON.stringify(actual)),JSON.parse(JSON.stringify(expected)));
   assert.equal(await getProductDetail("nonexistent-perf-product"),null);
+  assert.ok(await getProductDetail(id,true));
+  try {
+    await prisma.product.update({where:{id},data:{status:"DRAFT"}});
+    assert.equal(await getProductDetail(id,true),null);
+    assert.ok(await getProductDetail(id));
+  } finally { await prisma.product.update({where:{id},data:{status:existing.status}}); }
   const before=await prisma.analyticsEvent.count({where:{productId:id,type:"PRODUCT_VIEW"}});
   await recordProductView(id,existing.storeId,{utmSource:"perf-test"});
   const fresh=await prisma.product.findUniqueOrThrow({where:{id}});

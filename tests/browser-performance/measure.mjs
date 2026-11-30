@@ -30,6 +30,10 @@ for(const [name,path] of routes){
     const n=key=>{const x=r.audits[key]?.numericValue;if(!Number.isFinite(x))throw Error("Missing "+key);return x;};
     samples.push({score:r.categories.performance.score*100,lcp:n("largest-contentful-paint"),fcp:n("first-contentful-paint"),tbt:n("total-blocking-time"),cls:n("cumulative-layout-shift"),speedIndex:n("speed-index")});
     console.log(JSON.stringify({page:name,sample:i,...samples[samples.length-1]}));
+    const resources=r.audits["resource-summary"]?.details?.items??[];
+    const lcp=r.audits["largest-contentful-paint-element"]?.details?.items??[];
+    console.log(JSON.stringify({page:name,sample:i,resources:resources.map(x=>({type:x.resourceType,count:x.requestCount,bytes:x.transferSize})),lcpElement:lcp[0]?.node?.selector??null}));
+
   }
   const m=Object.fromEntries(Object.keys(samples[0]).map(k=>[k,median(samples.map(x=>x[k]))]));
   rows.push({name,...m,meetsLabTargets:m.lcp<=2500&&m.tbt<=200&&m.cls<=0.1&&m.speedIndex<=5000,samples});

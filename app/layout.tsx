@@ -9,7 +9,8 @@ import PublicMobileNavigation from "@/components/layout/PublicMobileNavigation";
 
 const readex = Readex_Pro({
   subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  // Readex Pro is variable: one font per script instead of five static weights.
+  weight: "300 700",
   display: "swap",
   variable: "--font-readex",
 });
@@ -19,6 +20,7 @@ const amiri = Amiri({
   weight: ["400", "700"],
   display: "swap",
   variable: "--font-amiri",
+  preload: false,
 });
 
 export const metadata: Metadata = {
