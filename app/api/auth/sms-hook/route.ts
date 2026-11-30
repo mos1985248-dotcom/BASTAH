@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyStandardWebhook } from "@/lib/standard-webhooks";
 import { normalizeSaudiMobile } from "@/lib/phone";
 import { sendOtpSms, SmsNotConfiguredError } from "@/lib/sms";
-import { authRateLimit, checkRateLimit } from "@/lib/rate-limit";
+import { authRateLimit, checkCriticalRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -41,8 +41,9 @@ export async function POST(req: NextRequest) {
     return hookError(400, "الدخول بالجوال متاح لأرقام الجوال السعودية فقط");
   }
 
-  const { allowed } = await checkRateLimit(authRateLimit, `sms-otp:${phone}`);
-  if (!allowed) return hookError(429, "طلبات كثيرة، حاول بعد قليل");
+  const allowance = await checkCriticalRateLimit(authRateLimit, `sms-otp:${phone}`);
+  if (allowance.unavailable) return hookError(503, "خدمة التحقق غير متاحة مؤقتاً");
+  if (!allowance.allowed) return hookError(429, "طلبات كثيرة، حاول بعد قليل");
 
   try {
     await sendOtpSms(phone, otp);
