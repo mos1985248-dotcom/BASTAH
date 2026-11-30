@@ -3,6 +3,9 @@
 // قاعدة: لا نثق بأي مدخل من العميل، حتى لو الواجهة نفسها تتحقق منه مسبقاً.
 
 import { z } from "zod";
+import { isPublicMediaUrl } from "./public-media-url";
+
+const publicMediaUrl = z.string().trim().url().refine(isPublicMediaUrl, "رابط الوسائط يجب أن يكون HTTP أو HTTPS صالحًا");
 import { listSupportedCarriers } from "./shipping/registry";
 
 // ── Auth ─────────────────────────────────────────────────
@@ -38,8 +41,8 @@ export const createStoreSchema = z.object({
 });
 
 export const updateStoreSchema = createStoreSchema.partial().extend({
-  logo: z.string().url().optional(),
-  coverImage: z.string().url().optional(),
+  logo: publicMediaUrl.optional(),
+  coverImage: publicMediaUrl.optional(),
 });
 
 // ⚠️ إضافي — دومين مخصص (مرحلة يدوية): يقبل النطاق فقط للتاجر الذي فتحت
@@ -61,7 +64,7 @@ export const setStoreDomainGateSchema = z.object({ customDomainEnabled: z.boolea
 export const updatePublicInfoSchema = z.object({
   storyAr: z.string().trim().max(2000).optional(),
   storyTags: z.array(z.string().trim().max(30)).max(10).optional(),
-  videoUrl: z.string().trim().url().optional().or(z.literal("")),
+  videoUrl: publicMediaUrl.optional().or(z.literal("")),
   workingHours: z.string().trim().max(100).optional(),
   licenseNumber: z.string().trim().max(50).optional(),
   // ⚠️ إضافي — نفس الأعمدة موجودة أصلاً بـ StorePublicInfo (deliveryPartner,
@@ -114,8 +117,8 @@ const productBaseSchema = z.object({
   minOrderQty: z.coerce.number().int().positive().default(1),
   lowStockAlert: z.coerce.number().int().nonnegative().default(5),
 
-  images: z.array(z.string().url()).max(10).default([]),
-  mainImage: z.string().url().optional(),
+  images: z.array(publicMediaUrl).max(10).default([]),
+  mainImage: publicMediaUrl.optional(),
 
   weight: z.coerce.number().positive().optional(),
   requiresShipping: z.boolean().default(true),
@@ -300,7 +303,7 @@ export const createMarketingContentSchema = z.object({
   kind: z.enum(["product_description", "social_post", "headline"]).optional(),
   body: z.string().trim().min(1).max(4000).optional(),
   title: z.string().trim().min(2, "العنوان مطلوب").max(150),
-  videoUrl: z.string().trim().url("رابط الفيديو غير صحيح").optional(),
+  videoUrl: publicMediaUrl.optional(),
 });
 
 export const createAdCampaignSchema = z.object({
