@@ -18,6 +18,7 @@
 //    ومنفصلتان تماماً عن بعضهما بمعادلة الإجمالي:
 //    subtotal + shippingCost + codFee - discountAmount + taxAmount = total
 
+import { merchantReturnUrls } from "@/lib/merchant-payment-return";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { snapshotDaftariCosts } from "@/lib/daftari/snapshot";
@@ -270,15 +271,18 @@ export async function POST(req: NextRequest) {
     // ── خارج المعاملة: استدعاء Moyasar (HTTP خارجي، لا نُبقي قفل DB له) ──
     try {
       const secretKey = decryptSecret(subscription.merchantMoyasarSecretKeyEnc!);
+      const returnUrls = merchantReturnUrls(order.id);
       const invoice = await createMoyasarInvoice({
         secretKey,
         amountHalalas: toHalalas(order.total),
         description: `طلب ${order.orderNumber} - ${subscription.store.nameAr}`,
-        successUrl: `${process.env.NEXT_PUBLIC_APP_URL}/orders/${order.id}?justPaid=1`,
+        ...returnUrls,
         metadata: { orderId: order.id, storeId },
       });
 
       await prisma.order.update({ where: { id: order.id }, data: { moyasarTxnId: invoice.id } });
+      if (invoice.success_url !== returnUrls.successUrl) console.warn("[checkout-payment-return] provider_return_mismatch", { returned: Boolean(invoice.success_url) });
+      else console.info("[checkout-payment-return] provider_return_confirmed");
 
       return NextResponse.json(
         { orderId: order.id, orderNumber: order.orderNumber, total: order.total, paymentUrl: invoice.url },

@@ -2,7 +2,7 @@ name: Dashboard regression check
 on:
   push:
     branches: [main]
-    paths: ['lib/entitlements.ts', 'app/api/entitlements/route.ts', 'app/dashboard/**', 'components/dashboard/**', 'lib/moyasar-webhook-verification.ts', 'lib/merchant-moyasar-connect.ts', 'lib/crypto.ts', 'lib/moyasar-verification-code.ts', 'app/api/webhooks/moyasar-platform/**', 'app/api/payments/moyasar/webhook/**', 'app/api/stores/payment-gateway/**', 'components/store/**', 'lib/store-video.ts', 'tests/entitlements/**', 'tests/dashboard/**', 'lib/seller-products-read.ts', 'lib/dashboard-read-timing.ts', 'app/api/products/route.ts', 'app/api/daftari/entries/route.ts', '.github/workflows/dashboard-check.yml']
+    paths: ['lib/entitlements.ts', 'app/api/entitlements/route.ts', 'app/dashboard/**', 'components/dashboard/**', 'lib/moyasar-webhook-verification.ts', 'lib/merchant-moyasar-connect.ts', 'lib/crypto.ts', 'lib/merchant-payment-return.ts', 'lib/moyasar.ts', 'app/api/checkout/route.ts', 'app/orders/**', 'app/api/orders/**', 'lib/moyasar-verification-code.ts', 'app/api/webhooks/moyasar-platform/**', 'app/api/payments/moyasar/webhook/**', 'app/api/stores/payment-gateway/**', 'components/store/**', 'lib/store-video.ts', 'tests/entitlements/**', 'tests/dashboard/**', 'lib/seller-products-read.ts', 'lib/dashboard-read-timing.ts', 'app/api/products/route.ts', 'app/api/daftari/entries/route.ts', '.github/workflows/dashboard-check.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,6 @@ jobs:
       - run: npx prisma generate
       - run: npx tsx --test tests/entitlements/entitlements.test.ts
       - run: npx prisma db push --skip-generate
-      - run: npx tsx --test tests/dashboard/seller-products.test.ts tests/dashboard/store-video.test.ts tests/dashboard/moyasar-verification.test.ts tests/dashboard/merchant-moyasar-connect.test.ts tests/dashboard/moyasar-encryption.test.ts
+      - run: npx tsx --test tests/dashboard/seller-products.test.ts tests/dashboard/store-video.test.ts tests/dashboard/moyasar-verification.test.ts tests/dashboard/merchant-moyasar-connect.test.ts tests/dashboard/moyasar-encryption.test.ts tests/dashboard/merchant-payment-return.test.ts
       - run: npx tsx --test tests/daftari/*.test.ts
       - run: npx tsc --noEmit

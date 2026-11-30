@@ -70,6 +70,7 @@ export interface MoyasarInvoice {
   currency: string;
   url: string; // رابط صفحة الدفع المُستضافة — نوجّه المشتري له
   success_url?: string | null;
+  back_url?: string | null;
   payments?: MoyasarPayment[];
   metadata?: Record<string, string> | null;
 }
@@ -79,13 +80,14 @@ interface CreateInvoiceParams {
   amountHalalas: number; // Moyasar يتعامل بالهللة (1 ر.س = 100 هللة)
   description: string;
   successUrl: string;
+  backUrl?: string;
   expiresAt?: Date;
   metadata: Record<string, string>;
 }
 
 /** ينشئ فاتورة Moyasar (Invoice) — يرجع رابط صفحة الدفع المُستضافة للتوجيه إليه */
 export async function createMoyasarInvoice(params: CreateInvoiceParams): Promise<MoyasarInvoice> {
-  const { secretKey, amountHalalas, description, successUrl, expiresAt, metadata } = params;
+  const { secretKey, amountHalalas, description, successUrl, backUrl, expiresAt, metadata } = params;
 
   const res = await fetch(`${MOYASAR_API}/invoices`, {
     method: "POST",
@@ -96,6 +98,7 @@ export async function createMoyasarInvoice(params: CreateInvoiceParams): Promise
       currency: "SAR",
       description,
       success_url: successUrl,
+      ...(backUrl ? { back_url: backUrl } : {}),
       expired_at: expiresAt?.toISOString(),
       metadata,
     }),

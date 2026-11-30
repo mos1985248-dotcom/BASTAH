@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
-import { fetchMoyasarInvoice, MoyasarError } from "@/lib/moyasar";
+import { fetchMoyasarInvoice, MoyasarError, toHalalas } from "@/lib/moyasar";
 import { decryptSecret } from "@/lib/crypto";
 import { applyMoyasarPaymentStatus } from "@/lib/order-payment";
 
@@ -24,7 +24,7 @@ export async function POST(_req: NextRequest, { params: routeParams }: Params) {
     const order = await prisma.order.findUnique({
       where: { id: params.id },
       select: {
-        id: true, buyerId: true, storeId: true, moyasarTxnId: true, paymentStatus: true, status: true, paymentMethod: true,
+        id: true, buyerId: true, storeId: true, moyasarTxnId: true, paymentStatus: true, status: true, paymentMethod: true, total: true,
         store: { select: { subscription: { select: { merchantMoyasarSecretKeyEnc: true } } } },
       },
     });
@@ -32,7 +32,7 @@ export async function POST(_req: NextRequest, { params: routeParams }: Params) {
       return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
     }
 
-    if (order.paymentMethod === "CASH_ON_DELIVERY") {
+    if (order.paymentMethod !== "CREDIT_CARD") {
       return NextResponse.json({ paymentStatus: order.paymentStatus, orderStatus: order.status });
     }
 
@@ -47,11 +47,13 @@ export async function POST(_req: NextRequest, { params: routeParams }: Params) {
     }
 
     const secretKey = decryptSecret(secretKeyEnc);
-    const invoice = await fetchMoyasarInvoice(secretKey, order.moyasarTxnId);
+    const invoice = await fetchMoyasarInvoice(secretKey, order.moyasarTxnId, AbortSignal.timeout(10000));
+    if(invoice.id !== order.moyasarTxnId || invoice.currency !== "SAR" || invoice.amount !== toHalalas(order.total)) return NextResponse.json({error:"الفاتورة غير مطابقة للطلب"},{status:409});
 
     // آخر دفعة فعلية مسجَّلة على الفاتورة (لو وُجدت) هي مصدر الحقيقة
-    const latestPayment = invoice.payments?.[invoice.payments.length - 1];
-    const effectiveStatus = latestPayment?.status ?? invoice.status;
+    const paid = invoice.status==="paid" && invoice.payments?.some(p=>["paid","captured"].includes(p.status) && p.amount===invoice.amount && p.currency==="SAR" && p.invoice_id===invoice.id);
+    // A failed card attempt does not close an open hosted invoice.
+    const effectiveStatus = paid ? "paid" : ["expired","canceled","voided"].includes(invoice.status) ? "voided" : "initiated";
 
     const result = await applyMoyasarPaymentStatus(order.id, effectiveStatus);
     return NextResponse.json({

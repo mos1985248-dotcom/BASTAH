@@ -2,7 +2,7 @@
 // المنطق (جلب الطلب والتحقق الموثوق من الدفع عند ?justPaid=1) كما كان حرفياً؛ التغيير في العرض والصياغة فقط.
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { PackageCheck, CheckCircle2, XCircle, Loader2, Clock, Landmark, MapPin, type LucideIcon } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
@@ -23,35 +23,35 @@ import c from "@/components/orders/order.module.css";
 export default function BuyerOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const searchParams = useSearchParams();
-  const justPaid = searchParams.get("justPaid") === "1";
+  const justPaid = searchParams.get("justPaid") === "1" || searchParams.get("paymentReturn") === "1";
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [error, setError] = useState("");
   const [verifying, setVerifying] = useState(false);
   const attemptedVerify = useRef(false);
+  const [verifyError,setVerifyError]=useState("");
 
-  const load = () =>
+  const load = useCallback(() =>
     api
       .get<{ order: OrderDetail }>(`/api/orders/${id}`)
-      .then(({ order }) => setOrder(order))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "تعذّر تحميل الطلب"));
+      .then(({ order }) => {setOrder(order);setError("");})
+      .catch((err) => setError(err instanceof ApiError ? err.message : "تعذّر تحميل الطلب")), [id]);
 
   useEffect(() => {
     load();
-  }, [id]);
+  }, [load]);
 
+  const verifyPayment=useCallback(async()=>{
+    setVerifying(true);setVerifyError("");
+    try { await api.post(`/api/orders/${id}/verify-payment`,{}); await load(); }
+    catch {setVerifyError("تعذّر التحقق الآن. تحقق مرة أخرى دون دفع جديد.");}
+    finally{setVerifying(false);}
+  },[id,load]);
   useEffect(() => {
-    if (!justPaid || !order || attemptedVerify.current) return;
-    if (order.paymentMethod === "CASH_ON_DELIVERY" || order.paymentMethod === "BANK_TRANSFER" || order.paymentStatus !== "PENDING") return;
-
+    if (!justPaid || !order || attemptedVerify.current || order.paymentMethod !== "CREDIT_CARD" || order.paymentStatus !== "PENDING") return;
     attemptedVerify.current = true;
-    setVerifying(true);
-    api
-      .post(`/api/orders/${id}/verify-payment`, {})
-      .then(() => load())
-      .catch(() => {})
-      .finally(() => setVerifying(false));
-  }, [justPaid, order, id]);
+    void verifyPayment();
+  }, [justPaid,order,verifyPayment]);
 
   const shell = (children: React.ReactNode) => (
     <SiteShell>
@@ -77,7 +77,7 @@ export default function BuyerOrderDetailPage() {
     ? { Icon: Landmark, title: order.bankTransferSubmittedAt ? "بانتظار مراجعة التاجر" : "أكمل التحويل البنكي", note: order.bankTransferSubmittedAt ? "التاجر يراجع إثبات التحويل حالياً" : "حوّل المبلغ وارفع الإثبات بالأسفل" }
     : isFailed
     ? { Icon: XCircle, title: "فشلت عملية الدفع", note: "لم يُخصم أي مبلغ — يمكنك المحاولة مرة أخرى" }
-    : { Icon: verifying ? Loader2 : Clock, title: verifying ? "جاري التحقق من الدفع..." : "بانتظار تأكيد الدفع", note: "سيتحدّث هذا تلقائياً خلال لحظات", spin: verifying };
+    : { Icon: verifying ? Loader2 : Clock, title: verifying ? "جاري التحقق من الدفع..." : "بانتظار تأكيد الدفع", note: "يمكنك التحقق من حالة الدفع دون إعادة الشراء", spin: verifying };
 
   const tone = isPaid || isCod ? "ok" : isFailed ? "bad" : "neutral";
 
@@ -103,6 +103,7 @@ export default function BuyerOrderDetailPage() {
           />
         )}
 
+        {order.paymentMethod==="CREDIT_CARD" && order.paymentStatus==="PENDING" && <section className={c.card}><div className={c.cardBody}><p>إذا أتممت الدفع في ميسر، تحقق من حالة هذا الطلب دون دفع مرة أخرى.</p><button type="button" className={c.cta} disabled={verifying} onClick={()=>void verifyPayment()}>{verifying?"جارٍ التحقق…":"تحقق من حالة الدفع"}</button>{verifyError&&<p role="alert">{verifyError}</p>}</div></section>}
         <OrderDetailsCard order={order} />
 
         <section className={c.card} aria-labelledby="order-delivery-title">
