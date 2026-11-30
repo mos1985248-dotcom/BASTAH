@@ -2,6 +2,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { SingleFlight } from "@/lib/single-flight";
+import { unstable_cache } from "next/cache";
 import { requireUser, AuthError } from "@/lib/auth";
 import { createStoreSchema, listStoresQuerySchema, formatZodError } from "@/lib/validation";
 import { calculateDistance, boundingBox } from "@/lib/geolocation";
@@ -18,6 +20,38 @@ function generateSlug(nameAr: string): string {
   const suffix = Math.random().toString(36).slice(2, 7);
   return `${base || "store"}-${suffix}`;
 }
+
+async function listPublicStores(where: Prisma.StoreWhereInput, page: number, limit: number) {
+  const [stores, total] = await Promise.all([
+    prisma.store.findMany({
+      where,
+      select: {
+        id: true,
+        nameAr: true,
+        nameEn: true,
+        slug: true,
+        logo: true,
+        coverImage: true,
+        shortDesc: true,
+        city: true,
+        isVerified: true,
+        isFeatured: true,
+        avgRating: true,
+        totalReviews: true,
+        totalProducts: true,
+        pickupEnabled: true,
+        subscription: { select: { plan: true, bankTransferEnabled: true } },
+      },
+      orderBy: [{ isFeatured: "desc" }, { totalOrders: "desc" }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.store.count({ where }),
+  ]);
+  return { stores, total };
+}
+const readStoreFirstPage = unstable_cache(listPublicStores, ["public-stores-first-page-v1"], { revalidate: 15 });
+const storeReads = new SingleFlight<Awaited<ReturnType<typeof listPublicStores>>>(128);
 
 // ── GET /api/stores — قائمة عامة (لا تحتاج تسجيل دخول) ──
 export async function GET(req: NextRequest) {
@@ -116,37 +150,23 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const [stores, total] = await Promise.all([
-      prisma.store.findMany({
-        where,
-        select: {
-          id: true,
-          nameAr: true,
-          nameEn: true,
-          slug: true,
-          logo: true,
-          coverImage: true,
-          shortDesc: true,
-          city: true,
-          isVerified: true,
-          isFeatured: true,
-          avgRating: true,
-          totalReviews: true,
-          totalProducts: true,
-          pickupEnabled: true,
-          subscription: { select: { plan: true, bankTransferEnabled: true } },
-        },
-        orderBy: [{ isFeatured: "desc" }, { totalOrders: "desc" }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      prisma.store.count({ where }),
-    ]);
+    const anonymousFirstPage = page === 1 && !city && !category && !search &&
+      lat === undefined && lng === undefined && max_distance_km === undefined &&
+      !req.headers.has("cookie") && !req.headers.has("authorization");
+    const key = JSON.stringify([anonymousFirstPage, where, page, limit]);
+    const started = performance.now();
+    const { stores, total } = await storeReads.run(key, () => anonymousFirstPage
+      ? readStoreFirstPage(where, page, limit)
+      : listPublicStores(where, page, limit));
 
     return NextResponse.json({
       stores,
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-    });
+    }, { headers: {
+      "Cache-Control": anonymousFirstPage ? "public, max-age=0, must-revalidate" : "private, no-store",
+      ...(anonymousFirstPage ? { "Vercel-CDN-Cache-Control": "public, s-maxage=15" } : {}),
+      "Server-Timing": `stores;dur=${(performance.now() - started).toFixed(1)}`,
+    } });
   } catch (err) {
     console.error("[GET /api/stores]", err);
     return NextResponse.json({ error: "حدث خطأ في جلب المتاجر" }, { status: 500 });
