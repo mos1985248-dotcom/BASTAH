@@ -50,7 +50,7 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
       </div>
 
         <div className={s.trust}>
-          <h2 className={s.trustTitle} style={{ fontFamily: t.typography.fontFamily.display }}>تسوّق من بسطتنا بثقة</h2>
+          <h2 className={s.trustTitle}>تسوّق من بسطتنا بثقة</h2>
           <ul className={s.badges}>
             {badges.map(({ label, Icon }) => (
               <li key={label} className={s.badge}>

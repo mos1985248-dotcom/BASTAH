@@ -23,7 +23,7 @@ export default function StoreAchievements({ store }: { store: StoreDetail }) {
       <ul className={s.metrics}>
         {items.map(({ value, label }) => (
           <li key={label} className={s.metric}>
-            <span className={s.metricValue} style={{ fontFamily: t.typography.fontFamily.display }}>{value}</span>
+            <span className={s.metricValue} dir="auto">{value}</span>
             <span className={s.metricLabel}>{label}</span>
           </li>
         ))}
