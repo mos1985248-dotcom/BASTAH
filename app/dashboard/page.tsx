@@ -2,6 +2,7 @@
 // المنطق (جلب الملخص والمتجر وحالات الدخول) كما كان حرفياً؛ التغيير في التخطيط والعرض فقط.
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { Wallet, Receipt, PackageCheck, Eye, Star, AlertTriangle } from "lucide-react";
@@ -91,7 +92,7 @@ export default function SellerDashboard() {
     return wrap(
       <div className={s.empty}>
         <p className={s.emptyTitle}>لا توجد بسطة مرتبطة بحسابك بعد</p>
-        <a href="/dashboard/create-store" className={s.cta}>إنشاء بسطة</a>
+        <Link prefetch={false} href="/dashboard/create-store" className={s.cta}>إنشاء بسطة</Link>
       </div>,
     );
   }
@@ -131,7 +132,7 @@ export default function SellerDashboard() {
 
       {store && (
         <div className={s.pair}>
-          <DaftariDashboardCard plan={store.subscription?.plan ?? "FREE"} />
+          {!loading && <DaftariDashboardCard plan={store.subscription?.plan ?? "FREE"} />}
           <StorePreviewCard store={{ nameAr: store.nameAr, shortDesc: store.shortDesc, logo: store.logo, coverImage: store.coverImage, whatsapp: store.whatsapp, slug: store.slug }} />
         </div>
       )}

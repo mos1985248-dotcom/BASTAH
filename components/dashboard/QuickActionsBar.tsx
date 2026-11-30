@@ -1,4 +1,5 @@
 // components/dashboard/QuickActionsBar.tsx
+import Link from "next/link";
 import { Headset, Plus, Receipt, MessageCircle, Wallet, type LucideIcon } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import s from "./home.module.css";
@@ -15,10 +16,10 @@ export default function QuickActionsBar() {
   return (
     <nav className={s.actions} style={uiVars} aria-label="اختصارات سريعة">
       {ACTIONS.map(({ href, Icon, label }) => (
-        <a key={href} href={href} className={s.act}>
+        <Link prefetch={false} key={href} href={href} className={s.act}>
           <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
           {label}
-        </a>
+        </Link>
       ))}
     </nav>
   );

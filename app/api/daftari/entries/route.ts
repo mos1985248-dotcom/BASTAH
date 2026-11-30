@@ -24,36 +24,36 @@ export async function GET(req: NextRequest) {
     await assertStoreFeature(user.store.id, "daftari");
 
     const { searchParams } = new URL(req.url);
+    const period = riyadhMonthOf(new Date());
+    const { start: monthStart, end: monthEnd } = monthRangeUtc(period);
+    const monthEntries = await prisma.daftariEntry.findMany({
+      where: { storeId: user.store.id, entryDate: { gte: monthStart, lt: monthEnd }, orderId: null, isManual: true },
+      select: { type: true, amount: true },
+    });
+    const sumType = (type: string) => fromMinor(monthEntries.filter(e=>e.type===type).reduce((s,e)=>s+(toMinor(e.amount)??0),0));
+    const income = sumType("SALE"), expenses = sumType("EXPENSE"), refunds = sumType("REFUND");
+    const monthSummary = { income, expenses, refunds, netProfit: fromMinor((toMinor(income)??0)-(toMinor(expenses)??0)-(toMinor(refunds)??0)) };
+    // Dashboard card does not need pagination, platform sales or report entitlements.
+    if (searchParams.get("summaryOnly") === "1") return NextResponse.json({ monthSummary }, { headers: { "Cache-Control": "private, no-store" } });
     const paginationInput = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1), limit: z.coerce.number().int().min(1).max(50).default(20) }).safeParse(Object.fromEntries(searchParams));
     if (!paginationInput.success) return NextResponse.json({ error: "بيانات الصفحة غير صالحة" }, { status: 400 });
     const { page, limit } = paginationInput.data;
 
-    const [entries, total] = await Promise.all([
-      prisma.daftariEntry.findMany({
-        where: { storeId: user.store.id, orderId: null, isManual: true },
-        orderBy: { entryDate: "desc" },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      prisma.daftariEntry.count({ where: { storeId: user.store.id, orderId: null, isManual: true } }),
-    ]);
-
-    const period = riyadhMonthOf(new Date());
-    const { start: monthStart, end: monthEnd } = monthRangeUtc(period);
-    const [monthEntries, platform, reports, advanced] = await Promise.all([
-      prisma.daftariEntry.findMany({ where: { storeId: user.store.id, entryDate: { gte: monthStart, lt: monthEnd }, orderId: null, isManual: true } }),
-      readPlatformSales(prisma, user.store.id, monthStart, monthEnd),
-      getFeature(user.store.id, "daftari_reports"),
-      getFeature(user.store.id, "daftari_advanced"),
-    ]);
-    const sumType = (type: string) => fromMinor(monthEntries.filter(e=>e.type===type).reduce((s,e)=>s+(toMinor(e.amount)??0),0));
-    const income = sumType("SALE"), expenses = sumType("EXPENSE"), refunds = sumType("REFUND");
+    const entries = await prisma.daftariEntry.findMany({
+      where: { storeId: user.store.id, orderId: null, isManual: true },
+      orderBy: { entryDate: "desc" },
+      skip: (page - 1) * limit, take: limit,
+    });
+    const total = await prisma.daftariEntry.count({ where: { storeId: user.store.id, orderId: null, isManual: true } });
+    const platform = await readPlatformSales(prisma, user.store.id, monthStart, monthEnd, true);
+    const reports = await getFeature(user.store.id, "daftari_reports");
+    const advanced = await getFeature(user.store.id, "daftari_advanced");
     return NextResponse.json({
       platform,
       capabilities: { reports: reports.allowed, advanced: advanced.allowed && reports.allowed },
       entries,
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-      monthSummary: { income, expenses, refunds, netProfit: fromMinor((toMinor(income)??0)-(toMinor(expenses)??0)-(toMinor(refunds)??0)) },
+      monthSummary,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });

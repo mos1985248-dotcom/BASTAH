@@ -1,6 +1,7 @@
 // components/dashboard/DaftariDashboardCard.tsx
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api-client";
 import { uiVars } from "@/components/ui/vars";
@@ -19,7 +20,7 @@ export default function DaftariDashboardCard({ plan }: { plan: string }) {
       return;
     }
     api
-      .get<{ monthSummary: MonthSummary }>("/api/daftari/entries?limit=1")
+      .get<{ monthSummary: MonthSummary }>("/api/daftari/entries?summaryOnly=1")
       .then((d) => setSummary(d.monthSummary))
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -32,9 +33,9 @@ export default function DaftariDashboardCard({ plan }: { plan: string }) {
           <h2 id="daftari-card-title" className={s.cardTitle}>دفاتري — محاسبة بسيطة</h2>
           <p className={s.cardSub}>ملخص القيود اليدوية هذا الشهر</p>
         </div>
-        <a href={hasAccess ? "/dashboard/daftari" : "/pricing"} className={s.more}>
+        <Link prefetch={false} href={hasAccess ? "/dashboard/daftari" : "/pricing"} className={s.more}>
           {hasAccess ? "افتح دفاتري" : "رقّ للتفعيل"}
-        </a>
+        </Link>
       </div>
       <div className={s.cardBody}>
         {!hasAccess && (

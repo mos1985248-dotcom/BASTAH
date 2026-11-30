@@ -1,6 +1,7 @@
 // app/dashboard/products/page.tsx
 // الجلب (/api/products?view=seller) كما كان؛ أُضيف بحث وتصفية بالحالة محلياً في الواجهة فقط.
 "use client";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, PackageOpen, Plus, Search } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
@@ -65,13 +66,13 @@ export default function SellerProductsPage() {
           <h1 className={s.title}>منتجاتي</h1>
           <p className={s.sub}>أدر منتجات متجرك وكمياتها وحالتها</p>
         </div>
-        <a href="/dashboard/products/new" className={s.cta}>
+        <Link prefetch={false} href="/dashboard/products/new" className={s.cta}>
           <Plus size={17} strokeWidth={2.2} aria-hidden="true" />
           إضافة منتج
-        </a>
+        </Link>
       </div>
 
-      <a href="/dashboard/products/sections" className={s.back}>إدارة أقسام المتجر</a>
+      <Link prefetch={false} href="/dashboard/products/sections" className={s.back}>إدارة أقسام المتجر</Link>
 
       {products.length > 0 && (
         <>
@@ -100,7 +101,7 @@ export default function SellerProductsPage() {
         <div className={s.state}>
           <PackageOpen size={32} strokeWidth={1.5} aria-hidden="true" />
           <p className={s.stateTitle}>{products.length === 0 ? "لا توجد منتجات بعد" : "لا توجد منتجات مطابقة"}</p>
-          {products.length === 0 && <a href="/dashboard/products/new" className={s.cta}>أضف أول منتج لك</a>}
+          {products.length === 0 && <Link prefetch={false} href="/dashboard/products/new" className={s.cta}>أضف أول منتج لك</Link>}
         </div>
       )}
 
@@ -115,7 +116,7 @@ export default function SellerProductsPage() {
               <span role="columnheader">الحالة</span>
             </div>
             {filtered.map((p) => (
-              <a key={p.id} href={`/dashboard/products/${p.id}/edit`} className={`${s.cols} ${s.row}`} role="row">
+              <Link prefetch={false} key={p.id} href={`/dashboard/products/${p.id}/edit`} className={`${s.cols} ${s.row}`} role="row">
                 <span className={s.prod}>
                   <span className={s.thumb} style={p.mainImage ? { backgroundImage: `url(${p.mainImage})` } : undefined} aria-hidden="true" />
                   <span className={s.pname}>{p.nameAr}</span>
@@ -124,20 +125,20 @@ export default function SellerProductsPage() {
                 <Variants p={p} />
                 <span className={s.qty}>{p.totalSold}</span>
                 <span><ProductStatusBadge status={p.status} /></span>
-              </a>
+              </Link>
             ))}
           </div>
           <ul className={s.cards}>
             {filtered.map((p) => (
               <li key={p.id}>
-                <a href={`/dashboard/products/${p.id}/edit`} className={s.card}>
+                <Link prefetch={false} href={`/dashboard/products/${p.id}/edit`} className={s.card}>
                   <span className={s.thumb} style={p.mainImage ? { backgroundImage: `url(${p.mainImage})` } : undefined} aria-hidden="true" />
                   <span className={s.cardBody}>
                     <span className={s.pname} style={{ display: "block" }}>{p.nameAr}</span>
                     <span className={s.cardMeta} style={{ display: "block" }}>{p.price} ر.س · {p.variants.length > 0 ? `الكمية الكلية: ${p.quantity}` : `الكمية: ${p.quantity}`}</span>
                   </span>
                   <ProductStatusBadge status={p.status} />
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

@@ -33,7 +33,7 @@ export async function effectivePlan(db: Prisma.TransactionClient, storeId: strin
 export async function resolveFeature(db: Prisma.TransactionClient, storeId: string, featureKey: string, now = new Date()) {
   // Pricing is loaded alongside the product editor; avoid queuing a burst
   // against the production Prisma pool (connection_limit=1).
-  const serial = featureKey === "pricing";
+  const serial = featureKey === "pricing" || featureKey === "daftari" || featureKey.startsWith("daftari_");
   const readPlan = () => effectivePlan(db, storeId, now, serial);
   const readFeature = () => db.platformFeature.findUnique({ where: { key: featureKey }, include: { plans: true } });
   const readOverride = () => db.storeFeatureOverride.findUnique({ where: { storeId_featureKey: { storeId, featureKey } } });

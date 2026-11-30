@@ -18,7 +18,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className={s.shell} style={{ ...uiVars, background: t.colors.heritage.sand }}>
       <DashboardSidebar isAdmin={isAdmin} />
       <div className={s.content}>
-        <DashboardTopbar userId={user?.id} userName={user?.name} />
+        <DashboardTopbar key={user?.id ?? "anonymous"} userId={user?.id} userName={user?.name} />
         <main className={s.main}>{children}</main>
       </div>
     </div>

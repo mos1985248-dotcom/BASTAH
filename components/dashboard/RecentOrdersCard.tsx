@@ -1,4 +1,5 @@
 // components/dashboard/RecentOrdersCard.tsx
+import Link from "next/link";
 import { ChevronLeft, ShoppingBag } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import RecentOrderRow, { DashboardOrder } from "./RecentOrderRow";
@@ -12,10 +13,10 @@ export default function RecentOrdersCard({ orders }: { orders: DashboardOrder[] 
           <h2 id="recent-orders-title" className={s.cardTitle}>أحدث الطلبات</h2>
           <p className={s.cardSub}>متابعة آخر الطلبات في متجرك</p>
         </div>
-        <a href="/dashboard/orders" className={s.more}>
+        <Link prefetch={false} href="/dashboard/orders" className={s.more}>
           عرض الكل
           <ChevronLeft size={15} strokeWidth={2} aria-hidden="true" />
-        </a>
+        </Link>
       </div>
       {orders.length === 0 ? (
         <div className={s.empty}>

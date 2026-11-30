@@ -1,4 +1,5 @@
 // components/dashboard/DashboardHeader.tsx
+import Link from "next/link";
 import { AlertTriangle, CircleCheck, ExternalLink, RefreshCw, type LucideIcon } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import s from "./home.module.css";
@@ -37,10 +38,10 @@ export default function DashboardHeader({
     <section className={s.header} style={uiVars} aria-label="بسطتك">
       <div>
         <h1 className={s.hName}>{storeName}</h1>
-        <a href="/dashboard/subscription" className={s.hStatus} style={{ color: TONE_COLOR[status.tone] }}>
+        <Link prefetch={false} href="/dashboard/subscription" className={s.hStatus} style={{ color: TONE_COLOR[status.tone] }}>
           <status.Icon size={15} strokeWidth={2} aria-hidden="true" />
           {status.label}
-        </a>
+        </Link>
       </div>
       <div className={s.hActions}>
         {needsAttention && (

@@ -2,6 +2,7 @@
 // المنطق (جلب /api/orders?view=seller&limit=50 والتصفية بالحالة) كما كان؛ أُضيف بحث محلي وعدّادات في الواجهة فقط.
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Receipt, Search } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
@@ -108,7 +109,7 @@ export default function SellerOrdersPage() {
               <span role="columnheader">الإجمالي</span>
             </div>
             {filtered.map((o) => (
-              <a key={o.id} href={`/dashboard/orders/${o.id}`} className={`${s.cols} ${s.row}`} role="row">
+              <Link prefetch={false} key={o.id} href={`/dashboard/orders/${o.id}`} className={`${s.cols} ${s.row}`} role="row">
                 <span className={s.num}>{o.orderNumber}</span>
                 <span className={s.cell}>{o.buyer.name}</span>
                 <span className={`${s.cell} ${s.muted}`}>{o.items[0]?.nameAr}{o.items.length > 1 ? ` +${o.items.length - 1}` : ""}</span>
@@ -116,14 +117,14 @@ export default function SellerOrdersPage() {
                 <span className={`${s.pay} ${payClass(o.paymentStatus)}`}>{PAYMENT_LABEL[o.paymentStatus] ?? o.paymentStatus}</span>
                 <span><StatusBadge status={o.status} /></span>
                 <span className={s.money}>{o.total} ر.س</span>
-              </a>
+              </Link>
             ))}
           </div>
 
           <ul className={s.cards}>
             {filtered.map((o) => (
               <li key={o.id}>
-                <a href={`/dashboard/orders/${o.id}`} className={s.card}>
+                <Link prefetch={false} href={`/dashboard/orders/${o.id}`} className={s.card}>
                   <span className={s.cardTop}>
                     <span className={s.num}>{o.orderNumber}</span>
                     <StatusBadge status={o.status} />
@@ -133,7 +134,7 @@ export default function SellerOrdersPage() {
                     <span className={s.money}>{o.total} ر.س</span>
                     <span className={`${s.pay} ${payClass(o.paymentStatus)}`}>{PAYMENT_LABEL[o.paymentStatus] ?? o.paymentStatus}</span>
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

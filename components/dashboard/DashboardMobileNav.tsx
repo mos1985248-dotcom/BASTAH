@@ -1,6 +1,7 @@
 // components/dashboard/DashboardMobileNav.tsx
 // الجوال: شريط سفلي بأهم أربع وجهات + «المزيد» يفتح كل الأقسام مجمّعة (بدل شريط أفقي من 17 رابطاً).
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, Home, Receipt, Package, Wallet, ShieldCheck } from "lucide-react";
@@ -41,10 +42,10 @@ export default function DashboardMobileNav({ isAdmin, current }: { isAdmin: bool
                 <p className={s.sheetLabel}>{group.label}</p>
                 <div className={s.sheetGrid}>
                   {group.items.map(({ href, label, Icon }) => (
-                    <a key={href} href={href} className={`${s.sheetLink} ${current === href ? s.sheetOn : ""}`}>
+                    <Link prefetch={false} key={href} href={href} className={`${s.sheetLink} ${current === href ? s.sheetOn : ""}`}>
                       <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
                       {label}
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -63,10 +64,10 @@ export default function DashboardMobileNav({ isAdmin, current }: { isAdmin: bool
 
       <nav className={s.tabs} aria-label="تنقل سريع">
         {TABS.map(({ href, label, Icon }) => (
-          <a key={href} href={href} className={`${s.tab} ${current === href ? s.tabOn : ""}`} aria-current={current === href ? "page" : undefined}>
+          <Link prefetch={false} key={href} href={href} className={`${s.tab} ${current === href ? s.tabOn : ""}`} aria-current={current === href ? "page" : undefined}>
             <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
             {label}
-          </a>
+          </Link>
         ))}
         <button type="button" className={`${s.tab} ${open || (!tabCurrent && current) ? s.tabOn : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           <LayoutGrid size={21} strokeWidth={1.7} aria-hidden="true" />

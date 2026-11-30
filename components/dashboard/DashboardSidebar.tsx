@@ -1,5 +1,6 @@
 // components/dashboard/DashboardSidebar.tsx
 "use client";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
@@ -10,10 +11,10 @@ import s from "./dash.module.css";
 
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
-    <a href={item.href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined}>
+    <Link prefetch={false} href={item.href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined}>
       <item.Icon size={18} strokeWidth={1.7} aria-hidden="true" />
       {item.label}
-    </a>
+    </Link>
   );
 }
 
