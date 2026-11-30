@@ -61,4 +61,26 @@ test("joined product response preserves nested images, variants, category and st
     await prisma.category.delete({where:{id:category.id}});
   }
 });
+test("concurrent analytics batches retain each event and store attribution", async () => {
+  const fixture=JSON.parse(readFileSync("tests/performance/fixture.json","utf8"));
+  const first=await prisma.product.findUniqueOrThrow({where:{id:fixture.products[0]}});
+  const second=await prisma.product.findUniqueOrThrow({where:{id:fixture.products[10]}});
+  assert.notEqual(first.storeId,second.storeId);
+  const source="perf-batch-"+Date.now();
+  await Promise.all([
+    ...Array.from({length:90},(_,i)=>recordProductView(first.id,first.storeId,{utmSource:source,utmCampaign:"a-"+i})),
+    ...Array.from({length:45},(_,i)=>recordProductView(second.id,second.storeId,{utmSource:source,utmCampaign:"b-"+i})),
+    recordProductView(first.id,second.storeId,{utmSource:source,utmCampaign:"wrong-store"}),
+  ]);
+  for(const [product,n] of [[first,90],[second,45]] as const){
+    const actual=await prisma.product.findUniqueOrThrow({where:{id:product.id}});
+    assert.equal(actual.viewCount,product.viewCount+n);
+    assert.equal(actual.quantity,product.quantity);
+    const rows=await prisma.analyticsEvent.findMany({where:{productId:product.id,utmSource:source,type:"PRODUCT_VIEW"},select:{storeId:true,utmCampaign:true}});
+    assert.equal(rows.length,n);
+    assert.ok(rows.every(row=>row.storeId===product.storeId));
+    assert.equal(new Set(rows.map(row=>row.utmCampaign)).size,n);
+    assert.ok(rows.every(row=>row.utmCampaign!=="wrong-store"));
+  }
+});
 after(async()=>prisma.$disconnect());
