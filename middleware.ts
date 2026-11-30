@@ -11,6 +11,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { allowsApiRequest } from "@/lib/browser-request-integrity";
 import { skipDuplicateShoppingAuth } from "@/lib/shopping-auth-paths";
 import { apiRateLimit, checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
@@ -51,6 +52,9 @@ function getClientIp(request: NextRequest): string {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (!allowsApiRequest(request.method, pathname, request.nextUrl.origin, request.headers)) {
+    return withSecurityHeaders(NextResponse.json({ error: "مصدر الطلب غير مسموح" }, { status: 403, headers: { "Cache-Control": "no-store" } }));
+  }
 
   // ── 0) توجيه الدومين المخصص ─────────────────────────────
   // ⚠️ نتجاهل _next وapi وأي مسار به امتداد ملف (صور/خطوط) — لا داعي

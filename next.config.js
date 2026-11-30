@@ -22,6 +22,7 @@ const nextConfig = {
         headers: [
           // يمنع تضمين الموقع بـ<iframe> من أي مصدر — يقفل clickjacking
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'" },
           // يمنع المتصفح من تخمين نوع الملف (MIME sniffing)
           { key: "X-Content-Type-Options", value: "nosniff" },
           // يفرض HTTPS لمدة سنة على كل الزيارات القادمة (بعد أول زيارة آمنة)
