@@ -28,8 +28,8 @@ export default function StoreInfoGrid({ store }: { store: StoreDetail }) {
         {items.map(({ Icon, label, value }) => (
           <div key={label} className={s.infoItem}>
             <dt className={s.infoLabel}>
-              <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
-              {label}
+              <span className={s.infoIcon}><Icon size={18} strokeWidth={1.7} aria-hidden="true" /></span>
+              <span>{label}</span>
             </dt>
             <dd className={s.infoValue}>{value}</dd>
           </div>
