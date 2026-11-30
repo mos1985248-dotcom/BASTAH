@@ -1,4 +1,5 @@
-import { getFeature } from "@/lib/entitlements";
+import { resolveFeatures } from "@/lib/entitlements";
+import { dashboardReadHeaders } from "@/lib/dashboard-read-timing";
 import { readPlatformSales } from "@/lib/daftari/platform-sales";
 import { monthRangeUtc, riyadhMonthOf } from "@/lib/finance/riyadh";
 import { toMinor, fromMinor } from "@/lib/finance/money";
@@ -19,12 +20,16 @@ const createEntrySchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
+    const started = performance.now();
     const user = await requireRole("SELLER");
+    const authenticated = performance.now();
     if (!user.store) return NextResponse.json({ error: "لا يوجد متجر مرتبط بحسابك" }, { status: 403 });
-    await assertStoreFeature(user.store.id, "daftari");
-
     const { searchParams } = new URL(req.url);
-    const period = riyadhMonthOf(new Date());
+    const summaryOnly = searchParams.get("summaryOnly") === "1";
+    const now = new Date();
+    const access = await resolveFeatures(prisma, user.store.id, summaryOnly ? ["daftari"] : ["daftari", "daftari_reports", "daftari_advanced"], now);
+    if (!access.daftari.allowed) throw new AuthError("هذه الميزة غير متاحة لمتجرك.", 403);
+    const period = riyadhMonthOf(now);
     const { start: monthStart, end: monthEnd } = monthRangeUtc(period);
     const monthEntries = await prisma.daftariEntry.findMany({
       where: { storeId: user.store.id, entryDate: { gte: monthStart, lt: monthEnd }, orderId: null, isManual: true },
@@ -34,7 +39,7 @@ export async function GET(req: NextRequest) {
     const income = sumType("SALE"), expenses = sumType("EXPENSE"), refunds = sumType("REFUND");
     const monthSummary = { income, expenses, refunds, netProfit: fromMinor((toMinor(income)??0)-(toMinor(expenses)??0)-(toMinor(refunds)??0)) };
     // Dashboard card does not need pagination, platform sales or report entitlements.
-    if (searchParams.get("summaryOnly") === "1") return NextResponse.json({ monthSummary }, { headers: { "Cache-Control": "private, no-store" } });
+    if (summaryOnly) return NextResponse.json({ monthSummary }, { headers: dashboardReadHeaders("daftari-summary", started, authenticated) });
     const paginationInput = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1), limit: z.coerce.number().int().min(1).max(50).default(20) }).safeParse(Object.fromEntries(searchParams));
     if (!paginationInput.success) return NextResponse.json({ error: "بيانات الصفحة غير صالحة" }, { status: 400 });
     const { page, limit } = paginationInput.data;
@@ -46,15 +51,15 @@ export async function GET(req: NextRequest) {
     });
     const total = await prisma.daftariEntry.count({ where: { storeId: user.store.id, orderId: null, isManual: true } });
     const platform = await readPlatformSales(prisma, user.store.id, monthStart, monthEnd, true);
-    const reports = await getFeature(user.store.id, "daftari_reports");
-    const advanced = await getFeature(user.store.id, "daftari_advanced");
+    const reports = access.daftari_reports;
+    const advanced = access.daftari_advanced;
     return NextResponse.json({
       platform,
-      capabilities: { reports: reports.allowed, advanced: advanced.allowed && reports.allowed },
+      capabilities: { reports: !!reports?.allowed, advanced: !!advanced?.allowed && !!reports?.allowed },
       entries,
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
       monthSummary,
-    }, { headers: { "Cache-Control": "private, no-store" } });
+    }, { headers: dashboardReadHeaders("daftari-entries", started, authenticated) });
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[GET /api/daftari/entries]", err);

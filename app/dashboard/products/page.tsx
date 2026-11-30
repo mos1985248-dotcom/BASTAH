@@ -43,20 +43,26 @@ export default function SellerProductsPage() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
   const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(24);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true); setError("");
     api
       .get<{ products: ProductRow[] }>("/api/products?view=seller")
-      .then(({ products }) => setProducts(products))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "تعذّر تحميل المنتجات"))
-      .finally(() => setLoading(false));
-  }, []);
+      .then(({ products }) => { if (active) setProducts(products); })
+      .catch((err) => { if (active) setError(err instanceof ApiError ? err.message : "تعذّر تحميل المنتجات"); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [retry]);
 
   const q = query.trim().toLowerCase();
   const filtered = useMemo(
     () => products.filter((p) => (!filter || p.status === filter) && (!q || p.nameAr.toLowerCase().includes(q))),
     [products, filter, q],
   );
+  const visible = filtered.slice(0, visibleCount);
   const countFor = (value: string) => (value ? products.filter((p) => p.status === value).length : products.length);
 
   return (
@@ -78,11 +84,11 @@ export default function SellerProductsPage() {
         <>
           <label className={s.search} style={{ marginBottom: 12 }}>
             <Search size={17} strokeWidth={1.8} aria-hidden="true" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث باسم المنتج" aria-label="بحث في المنتجات" />
+            <input value={query} onChange={(e) => { setQuery(e.target.value); setVisibleCount(24); }} placeholder="ابحث باسم المنتج" aria-label="بحث في المنتجات" />
           </label>
           <div className={s.chips} role="group" aria-label="تصفية حسب الحالة">
             {FILTERS.map((f) => (
-              <button key={f.value} type="button" className={`${s.chip} ${filter === f.value ? s.chipOn : ""}`} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+              <button key={f.value} type="button" className={`${s.chip} ${filter === f.value ? s.chipOn : ""}`} aria-pressed={filter === f.value} onClick={() => { setFilter(f.value); setVisibleCount(24); }}>
                 {f.label}<span className={s.count}>{countFor(f.value)}</span>
               </button>
             ))}
@@ -94,7 +100,7 @@ export default function SellerProductsPage() {
       {error && (
         <p className={s.err} role="alert">
           <AlertTriangle size={15} strokeWidth={1.8} aria-hidden="true" />
-          {error}
+          {error} <button type="button" className={s.link} onClick={() => setRetry(n => n + 1)}>إعادة المحاولة</button>
         </p>
       )}
       {!loading && !error && filtered.length === 0 && (
@@ -115,10 +121,10 @@ export default function SellerProductsPage() {
               <span role="columnheader">المبيعات</span>
               <span role="columnheader">الحالة</span>
             </div>
-            {filtered.map((p) => (
+            {visible.map((p) => (
               <Link prefetch={false} key={p.id} href={`/dashboard/products/${p.id}/edit`} className={`${s.cols} ${s.row}`} role="row">
                 <span className={s.prod}>
-                  <span className={s.thumb} style={p.mainImage ? { backgroundImage: `url(${p.mainImage})` } : undefined} aria-hidden="true" />
+                  <span className={s.thumb} aria-hidden="true">{p.mainImage && <img src={p.mainImage} alt="" width={52} height={52} loading="lazy" decoding="async" />}</span>
                   <span className={s.pname}>{p.nameAr}</span>
                 </span>
                 <span className={s.money}>{p.price} ر.س</span>
@@ -129,10 +135,10 @@ export default function SellerProductsPage() {
             ))}
           </div>
           <ul className={s.cards}>
-            {filtered.map((p) => (
+            {visible.map((p) => (
               <li key={p.id}>
                 <Link prefetch={false} href={`/dashboard/products/${p.id}/edit`} className={s.card}>
-                  <span className={s.thumb} style={p.mainImage ? { backgroundImage: `url(${p.mainImage})` } : undefined} aria-hidden="true" />
+                  <span className={s.thumb} aria-hidden="true">{p.mainImage && <img src={p.mainImage} alt="" width={52} height={52} loading="lazy" decoding="async" />}</span>
                   <span className={s.cardBody}>
                     <span className={s.pname} style={{ display: "block" }}>{p.nameAr}</span>
                     <span className={s.cardMeta} style={{ display: "block" }}>{p.price} ر.س · {p.variants.length > 0 ? `الكمية الكلية: ${p.quantity}` : `الكمية: ${p.quantity}`}</span>
@@ -142,6 +148,7 @@ export default function SellerProductsPage() {
               </li>
             ))}
           </ul>
+          {visible.length < filtered.length && <button type="button" className={s.cta} onClick={() => setVisibleCount(n => n + 24)}>عرض المزيد ({visible.length} من {filtered.length})</button>}
         </>
       )}
     </div>

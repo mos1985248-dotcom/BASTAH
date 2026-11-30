@@ -163,3 +163,6 @@
 /* ───── صفحة منيرة: المحادثة تملأ ما تبقى من الشاشة ───── */
 .chatPage { display: flex; flex-direction: column; height: calc(100dvh - 60px); }
 @media (max-width: 900px) { .chatPage { height: calc(100dvh - 60px - 76px); } }
+
+.thumb { overflow: hidden; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }

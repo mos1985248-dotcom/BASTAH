@@ -5,6 +5,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { SingleFlight } from "@/lib/single-flight";
 import { prisma } from "@/lib/prisma";
+import { readSellerProducts } from "@/lib/seller-products-read";
+import { dashboardReadHeaders } from "@/lib/dashboard-read-timing";
 import { pricingRecord, productPricingSchema } from "@/lib/pricing/storage";
 import { requireActiveStore, requireUser, AuthError } from "@/lib/auth";
 import { assertCanAddProduct, PlanLimitError, GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
@@ -60,20 +62,14 @@ export async function GET(req: NextRequest) {
 
   if (view === "seller") {
     try {
+      const started = performance.now();
       const user = await requireUser();
+      const authenticated = performance.now();
       if (!user.store) {
         return NextResponse.json({ error: "لا يوجد متجر مرتبط بحسابك" }, { status: 403 });
       }
-      const products = await prisma.product.findMany({
-        where: { storeId: user.store.id },
-        select: {
-          id: true, nameAr: true, slug: true, mainImage: true, price: true,
-          quantity: true, status: true, totalSold: true, createdAt: true,
-          variants: { select: { id: true, nameAr: true, quantity: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
-        },
-        orderBy: { createdAt: "desc" },
-      });
-      return NextResponse.json({ products });
+      const products = await readSellerProducts(prisma, user.store.id);
+      return NextResponse.json({ products }, { headers: dashboardReadHeaders("seller-products", started, authenticated) });
     } catch (err) {
       if (err instanceof AuthError) {
         return NextResponse.json({ error: err.message }, { status: err.status });

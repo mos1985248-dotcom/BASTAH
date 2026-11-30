@@ -24,15 +24,17 @@ export default function DaftariPage() {
   const [advanced, setAdvanced] = useState(false);
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState("");
+  const [forbidden, setForbidden] = useState(false);
   const [form, setForm] = useState<EntryFormState>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
   const load = () => {
+    setAccessError(""); setForbidden(false); setLoading(true);
     api
       .get<{ entries: DaftariEntryItem[]; monthSummary: MonthSummary; platform: PlatformSalesSummary; capabilities: { reports: boolean; advanced: boolean } }>("/api/daftari/entries?limit=30")
       .then((d) => { setEntries(d.entries); setSummary(d.monthSummary); setPlatform(d.platform); setReports(d.capabilities.reports); setAdvanced(d.capabilities.advanced); })
-      .catch((err) => setAccessError(err instanceof ApiError ? err.message : "تعذّر تحميل دفاتري"))
+      .catch((err) => { setAccessError(err instanceof ApiError ? err.message : "تعذّر تحميل دفاتري"); setForbidden(err instanceof ApiError && err.status === 403); })
       .finally(() => setLoading(false));
   };
 
@@ -62,7 +64,7 @@ export default function DaftariPage() {
     }
   };
 
-  if (loading) return <div className={s.page} style={uiVars}><p className={s.empty} role="status">جاري التحميل...</p></div>;
+  if (loading) return <div className={s.page} style={uiVars}><div className={s.head}><h1 className={s.title}><Wallet size={26} strokeWidth={1.8} aria-hidden="true" /> دفاتري</h1><p className={s.sub}>دفتر مالي لبسطتك</p></div><p className={s.empty} role="status">جاري تحميل البيانات المالية...</p></div>;
 
   if (accessError) {
     return (
@@ -70,10 +72,7 @@ export default function DaftariPage() {
         <div className={s.state}>
           <Wallet size={38} strokeWidth={1.5} aria-hidden="true" />
           <p>{accessError}</p>
-          <a href="/pricing" className={s.cta}>
-            عرض الباقات
-            <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
-          </a>
+          {forbidden ? <a href="/pricing" className={s.cta}>عرض الباقات <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" /></a> : <button type="button" className={s.cta} onClick={load}>إعادة المحاولة</button>}
         </div>
       </div>
     );
