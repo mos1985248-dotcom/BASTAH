@@ -14,21 +14,24 @@ import crypto from "crypto";
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12; // الطول الموصى به لـ GCM
 
-function getKey(): Buffer {
-  const keyB64 = process.env.ENCRYPTION_KEY;
+function getKey(name: "ENCRYPTION_KEY" | "MOYASAR_ENCRYPTION_KEY" = "ENCRYPTION_KEY"): Buffer {
+  const keyB64 = process.env[name];
   if (!keyB64) {
-    throw new Error("ENCRYPTION_KEY غير مضبوط في متغيرات البيئة — لا يمكن تشفير/فك تشفير مفاتيح الدفع");
+    throw new Error(name + " غير مضبوط في متغيرات البيئة");
   }
   const key = Buffer.from(keyB64, "base64");
   if (key.length !== 32) {
-    throw new Error("ENCRYPTION_KEY يجب أن يكون 32 بايت (256-bit) بعد فك base64");
+    throw new Error(name + " يجب أن يكون 32 بايت (256-bit) بعد فك base64");
   }
   return key;
 }
 
 /** يرجع نصاً واحداً يحتوي iv:authTag:ciphertext (كل جزء hex) — تخزين سهل بحقل String واحد */
 export function encryptSecret(plaintext: string): string {
-  const key = getKey();
+  return encryptWithKey(plaintext, getKey());
+}
+
+function encryptWithKey(plaintext: string, key: Buffer): string {
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
 
@@ -39,7 +42,17 @@ export function encryptSecret(plaintext: string): string {
 }
 
 export function decryptSecret(stored: string): string {
-  const key = getKey();
+  if (stored.startsWith("m1:")) return decryptWithKey(stored.slice(3), getKey("MOYASAR_ENCRYPTION_KEY"));
+  return decryptWithKey(stored, getKey());
+}
+
+export function encryptMoyasarSecret(plaintext: string): string {
+  return "m1:" + encryptWithKey(plaintext, getKey("MOYASAR_ENCRYPTION_KEY"));
+}
+
+export function assertMoyasarEncryptionConfigured(): void { getKey("MOYASAR_ENCRYPTION_KEY"); }
+
+function decryptWithKey(stored: string, key: Buffer): string {
   const [ivHex, authTagHex, encryptedHex] = stored.split(":");
   if (!ivHex || !authTagHex || !encryptedHex) {
     throw new Error("صيغة القيمة المشفّرة غير صحيحة");
@@ -64,9 +77,10 @@ export function decryptSecret(stored: string): string {
  * ⚠️ يُستخدم فقط لحقول كانت تُخزَّن سابقاً نصاً صريحاً أثناء فترة الترحيل
  * — يُفضَّل تشغيل سكربت ترحيل لتشفير كل القيم القديمة ثم حذف هذه الدالة.
  */
-const ENCRYPTED_FORMAT = /^[0-9a-f]+:[0-9a-f]+:[0-9a-f]+$/i;
+const ENCRYPTED_FORMAT = /^(?:m1:)?[0-9a-f]+:[0-9a-f]+:[0-9a-f]+$/i;
 
 export function decryptIfEncrypted(stored: string): string {
+  if (stored.startsWith("m1:")) return decryptSecret(stored);
   if (!ENCRYPTED_FORMAT.test(stored)) return stored; // نص صريح قديم — كما هو
   try {
     return decryptSecret(stored);

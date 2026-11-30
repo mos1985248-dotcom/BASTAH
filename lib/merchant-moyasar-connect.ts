@@ -1,6 +1,6 @@
 import { Redis } from "@upstash/redis";
 import { createHmac, randomBytes } from "node:crypto";
-import { encryptSecret, decryptSecret } from "./crypto";
+import { encryptMoyasarSecret, decryptSecret } from "./crypto";
 export const events=["payment_paid","payment_failed","payment_voided","payment_captured","payment_refunded","payment_abandoned"];
 export const validPair=(pk:string,sk:string)=>/^pk_(test|live)_[A-Za-z0-9_-]+$/.test(pk)&&/^sk_(test|live)_[A-Za-z0-9_-]+$/.test(sk)&&pk.split("_")[1]===sk.split("_")[1];
 export type Credentials={publishableKey:string;secretKey:string;webhookSecret:string;attempted?:boolean};
@@ -19,7 +19,7 @@ export function newCredentials(publishableKey:string,secretKey:string):Credentia
 export async function getPending(id:string):Promise<Credentials|null>{
   const v=await store().get<string>(key(id));return typeof v==="string"?JSON.parse(decryptSecret(v)):null;
 }
-export async function savePending(id:string,c:Credentials){await store().set(key(id),encryptSecret(JSON.stringify(c)),{ex:7*24*3600});}
+export async function savePending(id:string,c:Credentials){await store().set(key(id),encryptMoyasarSecret(JSON.stringify(c)),{ex:7*24*3600});}
 export async function clearPending(id:string){await store().del(key(id));}
 export async function withConnectLock<T>(id:string,fn:()=>Promise<T>){
   const r=store(),k=key(id)+":lock",token=randomBytes(16).toString("hex");

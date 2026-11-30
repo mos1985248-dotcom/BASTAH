@@ -1,6 +1,6 @@
 import { Redis } from "@upstash/redis";
 import { createHmac } from "node:crypto";
-import { encryptSecret, decryptSecret } from "./crypto";
+import { encryptMoyasarSecret, decryptSecret } from "./crypto";
 
 const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
   ? new Redis({url:process.env.UPSTASH_REDIS_REST_URL,token:process.env.UPSTASH_REDIS_REST_TOKEN}) : null;
@@ -13,7 +13,7 @@ export async function retainVerificationCode(scope:Scope,secret:string,code:stri
   if (!redis) return false;
   try {
     const expiresAt=Date.now()+29*60*1000;
-    await redis.set(storageKey(scope,secret),encryptSecret(JSON.stringify({scope,code,webhookId,expiresAt})),{ex:29*60});
+    await redis.set(storageKey(scope,secret),encryptMoyasarSecret(JSON.stringify({scope,code,webhookId,expiresAt})),{ex:29*60});
     return true;
   } catch { return false; }
 }

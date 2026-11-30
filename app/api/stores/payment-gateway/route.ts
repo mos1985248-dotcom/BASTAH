@@ -1,7 +1,7 @@
 import { NextRequest,NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActiveStore,AuthError } from "@/lib/auth";
-import { encryptSecret,decryptSecret,decryptIfEncrypted } from "@/lib/crypto";
+import { encryptMoyasarSecret,decryptSecret,decryptIfEncrypted,assertMoyasarEncryptionConfigured } from "@/lib/crypto";
 import { validateMoyasarKey } from "@/lib/moyasar";
 import { ConnectError,validPair,newCredentials,hookUrl,findHook,createHook,resendHook,verifiedHook,getPending,savePending,clearPending,withConnectLock,type Credentials } from "@/lib/merchant-moyasar-connect";
 export const dynamic="force-dynamic";
@@ -15,7 +15,7 @@ function existing(s:Stored|null):Credentials|null{
 function result(c:Credentials|null,connected:boolean,pending:boolean,hasHook:boolean,connectedAt:Date|null,message?:string){
   return {connected,pending,hasHook,configured:!!c,publishableKey:c?.publishableKey??null,connectedAt,mode:c?.publishableKey.startsWith("pk_test_")?"test":"live",message};
 }
-function error(err:unknown){return json({error:err instanceof AuthError||err instanceof ConnectError?err.message:"تعذّر ربط ميسر. حاول مرة أخرى."},err instanceof AuthError||err instanceof ConnectError?err.status:503);}
+function error(err:unknown){if(!(err instanceof AuthError||err instanceof ConnectError))console.warn("[merchant-moyasar-connect] internal_error", {name:err instanceof Error?err.name:"unknown"});return json({error:err instanceof AuthError||err instanceof ConnectError?err.message:"تعذّر ربط ميسر. حاول مرة أخرى."},err instanceof AuthError||err instanceof ConnectError?err.status:503);}
 export async function GET(){
   try{
     const {storeId}=await requireActiveStore();
@@ -30,6 +30,7 @@ export async function GET(){
 export async function POST(req:NextRequest){
   try{
     const {storeId}=await requireActiveStore();
+    try { assertMoyasarEncryptionConfigured(); } catch { throw new ConnectError("مفتاح تشفير ميسر غير مهيأ. تواصل مع إدارة بسطة مارت.",503); }
     const body=await req.json();
     const action=body?.action??"connect";
     if(!["connect","resume","refresh","resend"].includes(action))return json({error:"طلب غير صالح"},400);
@@ -61,7 +62,7 @@ export async function POST(req:NextRequest){
       if(h&&action==="resend"&&!verifiedHook(h,url)){await resendHook(c,h);}
       if(verifiedHook(h,url)){
         // No unverified new credentials reach checkout; do not overwrite another account.
-        const updated=await prisma.storeSubscription.updateMany({where:{storeId,merchantMoyasarSecretKeyEnc:sub.merchantMoyasarSecretKeyEnc,merchantGatewayWebhookSecret:sub.merchantGatewayWebhookSecret},data:{merchantMoyasarPublishableKey:c.publishableKey,merchantMoyasarSecretKeyEnc:old?sub.merchantMoyasarSecretKeyEnc:encryptSecret(c.secretKey),merchantGatewayWebhookSecret:old?sub.merchantGatewayWebhookSecret:encryptSecret(c.webhookSecret),merchantGatewayConnectedAt:sub.merchantGatewayConnectedAt??new Date()}});
+        const updated=await prisma.storeSubscription.updateMany({where:{storeId,merchantMoyasarSecretKeyEnc:sub.merchantMoyasarSecretKeyEnc,merchantGatewayWebhookSecret:sub.merchantGatewayWebhookSecret},data:{merchantMoyasarPublishableKey:c.publishableKey,merchantMoyasarSecretKeyEnc:old?sub.merchantMoyasarSecretKeyEnc:encryptMoyasarSecret(c.secretKey),merchantGatewayWebhookSecret:old?sub.merchantGatewayWebhookSecret:encryptMoyasarSecret(c.webhookSecret),merchantGatewayConnectedAt:sub.merchantGatewayConnectedAt??new Date()}});
         if(updated.count!==1)throw new ConnectError("تغيّرت بيانات الربط أثناء المعالجة. أعد التحقق.",409);
         await clearPending(storeId).catch(()=>{});
         return json(result(c,true,false,true,sub.merchantGatewayConnectedAt??new Date()));
