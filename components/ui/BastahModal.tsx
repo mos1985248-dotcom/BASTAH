@@ -12,9 +12,10 @@ interface BastahModalProps {
   onClose: () => void;
   children: ReactNode;
   compactMobile?: boolean;
+  chatLayout?: boolean;
 }
 
-export default function BastahModal({ open, label, onClose, children, compactMobile = false }: BastahModalProps) {
+export default function BastahModal({ open, label, onClose, children, compactMobile = false, chatLayout = false }: BastahModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -48,7 +49,7 @@ export default function BastahModal({ open, label, onClose, children, compactMob
               onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
             >
               <m.div
-                className={compactMobile ? `${s.panel} ${s.compactMobile}` : s.panel}
+                className={[s.panel, compactMobile && s.compactMobile, chatLayout && s.chatPanel].filter(Boolean).join(" ")}
                 initial={reduceMotion ? false : { y: 14, scale: 0.98 }}
                 animate={{ y: 0, scale: 1 }}
                 exit={reduceMotion ? undefined : { y: 8, scale: 0.99 }}
