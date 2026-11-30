@@ -1,5 +1,9 @@
 name: Bastah performance and stress test
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/performance/security-smoke.mjs'
   workflow_dispatch:
     inputs:
       target:
@@ -18,7 +22,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target) || '["local","basta-test"]') }}
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target) || '["local"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     services:
@@ -53,8 +57,8 @@ jobs:
           cache: npm
       - name: Select and verify isolated database
         env:
-          TEST_DATABASE_URL: ${{ secrets.BASTA_TEST_DATABASE_URL }}
-          TEST_DIRECT_URL: ${{ secrets.BASTA_TEST_DIRECT_URL }}
+          TEST_DATABASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'basta-test' && secrets.BASTA_TEST_DATABASE_URL || '' }}
+          TEST_DIRECT_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'basta-test' && secrets.BASTA_TEST_DIRECT_URL || '' }}
         run: |
           set -euo pipefail
           node tests/performance/configure.mjs
@@ -87,6 +91,8 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: Verify HTTP security against synthetic fixture
+        run: node tests/performance/security-smoke.mjs
       - uses: grafana/setup-k6-action@v1
         with:
           k6-version: '0.57.0'
