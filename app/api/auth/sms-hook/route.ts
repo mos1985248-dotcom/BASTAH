@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { verifyStandardWebhook } from "@/lib/standard-webhooks";
-import { normalizeSaudiMobile } from "@/lib/phone";
+import { readBoundedWebhookBody, parseSmsHookPayload, WebhookBodyError } from "@/lib/sms-hook-input";
 import { sendOtpSms, SmsNotConfiguredError } from "@/lib/sms";
 import { authRateLimit, checkCriticalRateLimit } from "@/lib/rate-limit";
 
@@ -23,23 +23,17 @@ export async function POST(req: NextRequest) {
     return hookError(500, "خدمة الرسائل غير مهيّأة");
   }
 
-  const rawBody = await req.text();
+  let rawBody: string;
+  try { rawBody = await readBoundedWebhookBody(req); }
+  catch (err) {
+    return hookError(err instanceof WebhookBodyError ? err.status : 400, "طلب غير صالح أو أكبر من الحد المسموح");
+  }
   if (!verifyStandardWebhook(rawBody, req.headers, secret)) {
     return hookError(401, "توقيع غير صالح");
   }
-
-  let payload: { user?: { phone?: string }; sms?: { otp?: string } };
-  try {
-    payload = JSON.parse(rawBody);
-  } catch {
-    return hookError(400, "طلب غير صالح");
-  }
-
-  const phone = normalizeSaudiMobile(payload.user?.phone);
-  const otp = payload.sms?.otp;
-  if (!phone || !otp) {
-    return hookError(400, "الدخول بالجوال متاح لأرقام الجوال السعودية فقط");
-  }
+  const payload = parseSmsHookPayload(rawBody);
+  if (!payload) return hookError(400, "بيانات التحقق غير صالحة");
+  const { phone, otp } = payload;
 
   const allowance = await checkCriticalRateLimit(authRateLimit, `sms-otp:${phone}`);
   if (allowance.unavailable) return hookError(503, "خدمة التحقق غير متاحة مؤقتاً");
