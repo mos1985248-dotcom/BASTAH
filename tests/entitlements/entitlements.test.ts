@@ -4,7 +4,8 @@ import type { Prisma } from "@prisma/client";
 import { test } from "node:test";
 import { prisma } from "../../lib/prisma";
 import { launchExpiry, grantLaunchPromotion } from "../../lib/launch-promotion";
-import { resolveFeature } from "../../lib/entitlements";
+import { resolveFeature, resolveFeatures } from "../../lib/entitlements";
+import { featureCatalog } from "../../lib/feature-catalog";
 import { getStoreQuota } from "../../lib/munira/quota";
 import { detectAbandonedCarts } from "../../lib/abandoned-carts";
 import { remindAbandonedCart } from "../../lib/abandoned-carts-notify";
@@ -151,5 +152,32 @@ test("plan access, promotion caps and cart consent on an isolated PostgreSQL dat
     await prisma.store.deleteMany({ where: { id: { in: ids } } });
     await prisma.user.deleteMany({ where: { id: { in: merchantIds } } });
     await prisma.$disconnect();
+  }
+});
+
+
+test("bulk dashboard permissions match individual checks without repeating the plan reads", async () => {
+  const now = new Date("2026-11-30T12:00:00Z");
+  const keys = Object.keys(featureCatalog);
+  for (const status of ["ACTIVE", "EXPIRED", "SUSPENDED"]) {
+    let reads = 0;
+    const subscription = { plan: "GROWTH", status, store: { status: status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE" } };
+    const feature = { key: "social", enabled: false, plans: [] };
+    const override = { featureKey: "coupons", enabled: false, limit: 2, startsAt: new Date("2026-01-01"), endsAt: null };
+    const config = { plan: "GROWTH", nameAr: "انطلاق", hasDaftari: true, muniraMonthlyMessages: 30, maxProducts: 50 };
+    const db = {
+      storeSubscription: { findUnique: async () => { reads++; return subscription; } },
+      launchPromotion: { findUnique: async () => { reads++; return null; } },
+      platformFeature: { findUnique: async ({where}: any) => where.key === feature.key ? feature : null, findMany: async () => { reads++; return [feature]; } },
+      storeFeatureOverride: { findUnique: async ({where}: any) => where.storeId_featureKey.featureKey === override.featureKey ? override : null, findMany: async () => { reads++; return [override]; } },
+      subscriptionPlanConfig: { findUnique: async () => config, findMany: async () => { reads++; return [config]; } },
+    } as unknown as Prisma.TransactionClient;
+    const bulk = await resolveFeatures(db, "test", keys, now);
+    assert.equal(reads, 5);
+    for (const key of keys) {
+      const { requiredPlanName, ...decision } = bulk[key];
+      assert.deepEqual(decision, await resolveFeature(db, "test", key, now));
+      assert.equal(requiredPlanName, decision.requiredPlan === "GROWTH" ? "انطلاق" : null);
+    }
   }
 });

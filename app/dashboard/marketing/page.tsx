@@ -41,25 +41,26 @@ export default function MarketingPage() {
   const [campaigns, setCampaigns] = useState<AdCampaignRow[] | null>(null);
   const [error, setError] = useState("");
 
+  // Only fetch the data needed by the selected tab; do not hold the overview
+  // hostage to independent content/campaign API requests.
   const load = () => {
     if (!features) return;
     setError("");
-    Promise.all([
-      features.marketing_content?.allowed ? api.get<{ content: MarketingContentRow[] }>("/api/marketing/content") : Promise.resolve({ content: [] }),
-      features.campaigns?.allowed ? api.get<{ campaigns: AdCampaignRow[] }>("/api/marketing/campaigns") : Promise.resolve({ campaigns: [] }),
-    ])
-      .then(([c, camp]) => {
-        setContent(c.content);
-        setCampaigns(camp.campaigns);
-      })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "تعذّر تحميل بيانات التسويق"));
+    if (section === "content" && features.marketing_content?.allowed) {
+      api.get<{ content: MarketingContentRow[] }>("/api/marketing/content")
+        .then(d => setContent(d.content))
+        .catch(err => setError(err instanceof ApiError ? err.message : "تعذّر تحميل المحتوى التسويقي"));
+    }
+    if (section === "campaigns" && features.campaigns?.allowed) {
+      api.get<{ campaigns: AdCampaignRow[] }>("/api/marketing/campaigns")
+        .then(d => setCampaigns(d.campaigns))
+        .catch(err => setError(err instanceof ApiError ? err.message : "تعذّر تحميل الحملات"));
+    }
   };
-
-  useEffect(load, [features]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [features, section]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (permissionError) return <ErrorState message={permissionError} />;
-  if (error) return <div className={f.page} style={uiVars}><ErrorState message={error} onRetry={load} /></div>;
-  if (!features || !content || !campaigns) return <LoadingState label="جاري تحميل لوحة التسويق..." />;
+  if (!features) return <LoadingState label="جاري تحميل صلاحيات التسويق..." />;
 
   return (
     <div className={f.page} style={uiVars}>
@@ -77,6 +78,7 @@ export default function MarketingPage() {
             </button>
           ))}
         </nav>
+        {error && <ErrorState message={error} onRetry={load} />}
         {visited.includes("overview") && <div className={s.panel} hidden={section !== "overview"}>
           <FeatureGate access={features.traffic} title="إحصاءات الزيارات" description="اطّلع على زيارات بسطتك وطلباتها."><TrafficOverviewSection /></FeatureGate>
         </div>}
@@ -87,10 +89,10 @@ export default function MarketingPage() {
           <FeatureGate access={features.coupons} title="كوبونات الخصم" description="أدر رموز الخصومات الخاصة ببسطتك."><CouponsSection /></FeatureGate>
         </div>}
         {visited.includes("content") && <div className={s.panel} hidden={section !== "content"}>
-          <FeatureGate access={features.marketing_content} title="المحتوى التسويقي" description="جهّز وصف المنتجات والمنشورات والعناوين."><ContentSection content={content} onChanged={load} /></FeatureGate>
+          <FeatureGate access={features.marketing_content} title="المحتوى التسويقي" description="جهّز وصف المنتجات والمنشورات والعناوين.">{content ? <ContentSection content={content} onChanged={load} /> : <LoadingState />}</FeatureGate>
         </div>}
         {visited.includes("campaigns") && <div className={s.panel} hidden={section !== "campaigns"}>
-          <FeatureGate access={features.campaigns} title="الحملات الإعلانية" description="أنشئ مسودات الحملات وراجع نتائجها المتاحة."><CampaignsSection campaigns={campaigns} onChanged={load} /></FeatureGate>
+          <FeatureGate access={features.campaigns} title="الحملات الإعلانية" description="أنشئ مسودات الحملات وراجع نتائجها المتاحة.">{campaigns ? <CampaignsSection campaigns={campaigns} onChanged={load} /> : <LoadingState />}</FeatureGate>
         </div>}
       </div>
     </div>

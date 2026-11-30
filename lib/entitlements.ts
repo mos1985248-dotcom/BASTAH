@@ -1,4 +1,4 @@
-import type { Prisma, SubscriptionPlan } from "@prisma/client";
+import type { Prisma, SubscriptionPlan, SubscriptionPlanConfig, StoreFeatureOverride } from "@prisma/client";
 import { prisma } from "./prisma";
 import { featureDefault, planOrder } from "./feature-catalog";
 
@@ -40,8 +40,20 @@ export async function resolveFeature(db: Prisma.TransactionClient, storeId: stri
   const [subscription, feature, override] = serial
     ? [await readPlan(), await readFeature(), await readOverride()] as const
     : await Promise.all([readPlan(), readFeature(), readOverride()]);
+  const config = await db.subscriptionPlanConfig.findUnique({ where: { plan: subscription.plan } });
+  return decideFeature(featureKey, now, subscription, feature, override, config);
+}
+
+// All callers use the same decision logic, including expiry and exceptions.
+function decideFeature(
+  featureKey: string,
+  now: Date,
+  subscription: Awaited<ReturnType<typeof effectivePlan>>,
+  feature: Prisma.PlatformFeatureGetPayload<{ include: { plans: true } }> | null,
+  override: StoreFeatureOverride | null,
+  config: SubscriptionPlanConfig | null,
+) {
   const plan = subscription.plan;
-  const config = await db.subscriptionPlanConfig.findUnique({ where: { plan } });
   const rule = feature?.plans.find(row => row.plan === plan);
   const activeOverride = override && override.startsAt <= now && (!override.endsAt || override.endsAt > now) ? override : null;
   const defaults = featureDefault(featureKey);
@@ -78,6 +90,25 @@ export async function resolveFeature(db: Prisma.TransactionClient, storeId: stri
     trialMessages: config?.muniraTrialMessages ?? 0,
     planName: config?.nameAr ?? plan,
   };
+}
+
+// Request-scoped bulk read: no shared or stale cache of permissions.
+export async function resolveFeatures(db: Prisma.TransactionClient, storeId: string, keys: string[], now = new Date()) {
+  const subscription = await effectivePlan(db, storeId, now, true);
+  const features = await db.platformFeature.findMany({ where: { key: { in: keys } }, include: { plans: true } });
+  const overrides = await db.storeFeatureOverride.findMany({ where: { storeId, featureKey: { in: keys } } });
+  const configs = await db.subscriptionPlanConfig.findMany();
+  const byKey = new Map(features.map(feature => [feature.key, feature]));
+  const byOverride = new Map(overrides.map(override => [override.featureKey, override]));
+  const byPlan = new Map(configs.map(config => [config.plan, config]));
+  const config = byPlan.get(subscription.plan) ?? null;
+  return Object.fromEntries(keys.map(key => {
+    const access = decideFeature(key, now, subscription, byKey.get(key) ?? null, byOverride.get(key) ?? null, config);
+    return [key, {
+      ...access,
+      requiredPlanName: access.requiredPlan ? byPlan.get(access.requiredPlan)?.nameAr ?? null : null,
+    }] as const;
+  }));
 }
 
 export function getFeature(storeId: string, key: string) {

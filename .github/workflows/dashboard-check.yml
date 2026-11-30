@@ -1,0 +1,22 @@
+name: Dashboard regression check
+on:
+  push:
+    branches: [main]
+    paths: ['lib/entitlements.ts', 'app/api/entitlements/route.ts', 'app/dashboard/**', 'components/dashboard/**', 'tests/entitlements/**', '.github/workflows/dashboard-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsx --test tests/entitlements/entitlements.test.ts
+      - run: npx tsc --noEmit

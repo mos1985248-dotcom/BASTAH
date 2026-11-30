@@ -11,7 +11,7 @@ import s from "./dash.module.css";
 
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
-    <Link prefetch={false} href={item.href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined}>
+    <Link prefetch={["/dashboard", "/dashboard/orders", "/dashboard/products"].includes(item.href) ? null : false} href={item.href} className={`${s.link} ${active ? s.active : ""}`} aria-current={active ? "page" : undefined}>
       <item.Icon size={18} strokeWidth={1.7} aria-hidden="true" />
       {item.label}
     </Link>

@@ -64,7 +64,7 @@ export default function DashboardMobileNav({ isAdmin, current }: { isAdmin: bool
 
       <nav className={s.tabs} aria-label="تنقل سريع">
         {TABS.map(({ href, label, Icon }) => (
-          <Link prefetch={false} key={href} href={href} className={`${s.tab} ${current === href ? s.tabOn : ""}`} aria-current={current === href ? "page" : undefined}>
+          <Link prefetch={href === "/dashboard/daftari" ? false : null} key={href} href={href} className={`${s.tab} ${current === href ? s.tabOn : ""}`} aria-current={current === href ? "page" : undefined}>
             <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
             {label}
           </Link>
