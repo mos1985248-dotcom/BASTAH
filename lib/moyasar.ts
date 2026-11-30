@@ -133,6 +133,7 @@ export async function findMoyasarGuestInvoices(secretKey: string, orderId: strin
 export async function validateMoyasarKey(secretKey: string): Promise<boolean> {
   try {
     const res = await fetch(`${MOYASAR_API}/payments?page=1&per=1`, {
+      signal: AbortSignal.timeout(10000),
       headers: { Authorization: authHeader(secretKey) },
     });
     // 200 = مفتاح صحيح وله صلاحية قراءة. 401 = مفتاح خاطئ.

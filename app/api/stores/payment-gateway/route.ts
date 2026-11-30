@@ -53,7 +53,10 @@ export async function POST(req:NextRequest){
         if(c.attempted)throw new ConnectError("لم تظهر نتيجة إنشاء الإشعار السابق في ميسر. تحقق من حساب ميسر قبل إنشاء إشعار آخر.",409);
         c={...c,attempted:true};
         await savePending(storeId,c);
-        h=await createHook(c,url);
+        try{h=await createHook(c,url);}catch(err){
+          if(err instanceof ConnectError&&[400,401,403,422].includes(err.providerStatus??0))await savePending(storeId,{...c,attempted:false});
+          throw err;
+        }
       }
       if(h&&action==="resend"&&!verifiedHook(h,url)){await resendHook(c,h);}
       if(verifiedHook(h,url)){

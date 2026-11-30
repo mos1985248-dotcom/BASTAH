@@ -8,7 +8,7 @@ type Hook={id:string;url:string;http_method:string;verified?:boolean;events?:str
 const redis=process.env.UPSTASH_REDIS_REST_URL&&process.env.UPSTASH_REDIS_REST_TOKEN?new Redis({url:process.env.UPSTASH_REDIS_REST_URL,token:process.env.UPSTASH_REDIS_REST_TOKEN}):null;
 function store(){if(!redis)throw new ConnectError("تعذّر تهيئة التخزين الآمن",503);return redis;}
 const key=(id:string)=>`moyasar:connect:${process.env.VERCEL_ENV??"development"}:${id}`;
-export class ConnectError extends Error{constructor(message:string,public status=502){super(message);}}
+export class ConnectError extends Error{constructor(message:string,public status=502,public providerStatus?:number){super(message); }}
 export function hookUrl(storeId:string,secret:string){
   // Fixed production origin, never supplied by the browser.
   const u=new URL("https://bastah-three.vercel.app/api/payments/moyasar/webhook");
@@ -30,7 +30,7 @@ async function request<T>(secret:string,path:string,method="GET",body?:object):P
   let res:Response;
   try{res=await fetch("https://api.moyasar.com/v1"+path,{method,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000),headers:{Authorization:"Basic "+Buffer.from(secret+":").toString("base64"),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});}
   catch{throw new ConnectError("تعذّر الاتصال بميسر. تحقق من حالة الربط قبل إعادة المحاولة.",503);}
-  if(!res.ok)throw new ConnectError(res.status===401||res.status===403?"مفتاح ميسر غير صالح أو لا يملك صلاحية إدارة الإشعارات.":res.status===429?"انتظر دقيقة قبل طلب رمز جديد.":"تعذّر تنفيذ الطلب لدى ميسر ("+res.status+").",res.status===429?429:res.status===401||res.status===403?422:502);
+  if(!res.ok)throw new ConnectError(res.status===401||res.status===403?"مفتاح ميسر غير صالح أو لا يملك صلاحية إدارة الإشعارات.":res.status===429?"انتظر دقيقة قبل طلب رمز جديد.":"تعذّر تنفيذ الطلب لدى ميسر ("+res.status+").",res.status===429?429:res.status===401||res.status===403?422:502,res.status);
   try{return await res.json();}catch{throw new ConnectError("استجابة ميسر غير مكتملة",502);}
 }
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

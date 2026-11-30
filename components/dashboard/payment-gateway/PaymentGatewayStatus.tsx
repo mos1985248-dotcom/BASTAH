@@ -15,11 +15,13 @@ export default function PaymentGatewayStatus({status,onChange}:{status:GatewaySt
  }
  useEffect(()=>{
    if(!status.pending||status.connected)return;
-   let stopped=false;
-   const timer=setTimeout(async()=>{try{const next=await api.post<GatewayStatus>("/api/stores/payment-gateway",{action:"refresh"});if(!stopped&&next.connected)onChange(next);}catch{/* manual refresh remains available */}},2500);
+   let stopped=false, attempts=0;
+   let timer:ReturnType<typeof setTimeout>;
+   const poll=async()=>{if(stopped)return;try{const next=await api.post<GatewayStatus>("/api/stores/payment-gateway",{action:"refresh"});if(!stopped&&next.connected){onChange(next);return;}}catch{/* manual refresh remains available */}if(!stopped&&++attempts<5)timer=setTimeout(poll,3000);};
+   timer=setTimeout(poll,2500);
    return()=>{stopped=true;clearTimeout(timer);};
  },[status.pending,status.connected,onChange]);
- return <section className={s.panel}><div className={s.panelHead}><h2 className={s.panelTitle}>ميسر</h2><StatusBadge label={status.connected?"متصل وموثّق":"بانتظار التوثيق"} tone={status.connected?"ok":"warning"}/></div><div className={s.panelBody}>
+ return <section className={s.panel}><div className={s.panelHead}><h2 className={s.panelTitle}>ميسر</h2><StatusBadge label={status.connected?"متصل وموثّق":"بانتظار التوثيق"} tone={status.connected?"ok":"warn"}/></div><div className={s.panelBody}>
  <p className={s.help}>{status.mode==="test"?"وضع الاختبار — لا تحصيل حقيقي":"وضع الإنتاج"}</p>
  <code dir="ltr" style={{overflowWrap:"anywhere"}}>{status.publishableKey}</code>
  {status.connected?<p className={s.note}>تم تأكيد توثيق الإشعار من ميسر.</p>:<>
