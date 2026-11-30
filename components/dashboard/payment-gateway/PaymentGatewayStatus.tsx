@@ -7,7 +7,8 @@ import { uiVars } from "@/components/ui/vars";
 import StatusBadge from "@/components/dashboard/ui/StatusBadge";
 import s from "../forms.module.css";
 
-export default function PaymentGatewayStatus({ publishableKey, connectedAt }: { publishableKey: string | null; connectedAt: string | null }) {
+export default function PaymentGatewayStatus({ publishableKey, connectedAt, webhookPath }: { publishableKey: string | null; connectedAt: string | null; webhookPath: string }) {
+  const webhookUrl = typeof window !== "undefined" ? window.location.origin + webhookPath : webhookPath;
   return (
     <section className={s.panel} style={uiVars} aria-labelledby="gw-status-title">
       <div className={s.panelHead}>
@@ -27,6 +28,14 @@ export default function PaymentGatewayStatus({ publishableKey, connectedAt }: { 
           <p className={s.itemName} style={{ fontWeight: 500 }}>
             {connectedAt ? new Date(connectedAt).toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" }) : "—"}
           </p>
+        </div>
+        <div className={s.formBox}>
+          <p className={s.help}>رابط التوثيق الخاص ببسطتك</p>
+          <div className={s.inline} style={{ alignItems: "center" }}>
+            <code dir="ltr" className={s.field} style={{overflowX:"auto",whiteSpace:"nowrap",fontSize:12}}>{webhookUrl}</code>
+            <button type="button" className={s.btnSm} onClick={() => navigator.clipboard?.writeText(webhookUrl)}>نسخ</button>
+          </div>
+          <p className={s.help}>استخدم هذا الرابط في ميسر بنفس السر المحفوظ وأعد إرسال رمز التوثيق. تحقق من ظهور الحالة موثّق في لوحة ميسر.</p>
         </div>
         <p className={s.note}>
           <ShieldCheck size={15} strokeWidth={1.8} aria-hidden="true" />

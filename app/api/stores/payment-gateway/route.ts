@@ -81,6 +81,7 @@ export async function GET() {
     });
 
     return NextResponse.json({
+      webhookPath: "/api/payments/moyasar/webhook?storeId=" + encodeURIComponent(storeId),
       connected: !!sub?.merchantGatewayConnectedAt,
       publishableKey: sub?.merchantMoyasarPublishableKey ?? null,
       connectedAt: sub?.merchantGatewayConnectedAt ?? null,

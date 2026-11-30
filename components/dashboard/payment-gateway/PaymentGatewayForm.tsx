@@ -11,16 +11,14 @@ import { api, ApiError } from "@/lib/api-client";
 import { uiVars } from "@/components/ui/vars";
 import s from "../forms.module.css";
 
-const WEBHOOK_PATH = "/api/payments/moyasar/webhook";
-
-export default function PaymentGatewayForm({ onConnected }: { onConnected: () => void }) {
+export default function PaymentGatewayForm({ onConnected, webhookPath }: { onConnected: () => void; webhookPath: string }) {
   const [publishableKey, setPublishableKey] = useState("");
   const [secretKey, setSecretKey] = useState("");
   const [webhookSecret, setWebhookSecret] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const webhookUrl = typeof window !== "undefined" ? `${window.location.origin}${WEBHOOK_PATH}` : WEBHOOK_PATH;
+  const webhookUrl = typeof window !== "undefined" ? `${window.location.origin}${webhookPath}` : webhookPath;
 
   const handleConnect = async () => {
     setSaving(true);
@@ -60,7 +58,7 @@ export default function PaymentGatewayForm({ onConnected }: { onConnected: () =>
 
         <div className={s.formBox}>
           <p className={s.help} style={{ color: "var(--ui-ink)" }}>
-            يتطلب هذا إعداد Webhook <strong>مرة واحدة فقط</strong> بلوحة تحكم Moyasar، بتوجيهه لهذا المسار:
+            احفظ بيانات الربط أولًا، ثم أضف هذا الرابط في ميسر بنفس سر الـ Webhook وأعد إرسال رمز التوثيق:
           </p>
           <div className={s.inline} style={{ alignItems: "center" }}>
             <code dir="ltr" className={s.field} style={{ display: "flex", alignItems: "center", overflowX: "auto", whiteSpace: "nowrap", fontSize: 13 }}>{webhookUrl}</code>
@@ -68,7 +66,7 @@ export default function PaymentGatewayForm({ onConnected }: { onConnected: () =>
           </div>
           <label className={s.fieldWrap}>
             <span className={s.fieldLabel}>سر الـ Webhook (Webhook Secret)</span>
-            <input className={`${s.field} ${s.ltr}`} type="password" value={webhookSecret} onChange={(e) => setWebhookSecret(e.target.value)} placeholder="انسخه من إعدادات الـ Webhook بحساب Moyasar" dir="ltr" autoComplete="off" />
+            <input className={`${s.field} ${s.ltr}`} type="password" value={webhookSecret} onChange={(e) => setWebhookSecret(e.target.value)} placeholder="سر مطابق لإعدادات الـ Webhook في ميسر" dir="ltr" autoComplete="off" />
           </label>
         </div>
 

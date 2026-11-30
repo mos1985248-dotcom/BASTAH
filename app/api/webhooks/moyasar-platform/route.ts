@@ -11,6 +11,8 @@ import { prisma } from "@/lib/prisma";
 import { verifyMoyasarSecretToken, registerWebhookEvent, markWebhookProcessed, markWebhookFailed } from "@/lib/webhook-security";
 import { applyMoyasarSubscriptionPaymentStatus } from "@/lib/subscription-payment";
 
+import { parseMoyasarVerification, verifyMoyasarWebhook } from "@/lib/moyasar-webhook-verification";
+
 interface MoyasarWebhookPayload {
   id: string;
   type?: string;
@@ -33,6 +35,18 @@ export async function POST(req: NextRequest) {
     payload = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "JSON غير صالح" }, { status: 400 });
+  }
+
+  if (payload?.type === "webhook_verification") {
+    const event = parseMoyasarVerification(payload);
+    const secret = process.env.PLATFORM_MOYASAR_WEBHOOK_SECRET;
+    const key = process.env.PLATFORM_MOYASAR_SECRET_KEY;
+    if (!event) return NextResponse.json({ error: "بيانات التوثيق غير صالحة" }, { status: 400 });
+    if (!secret || !key) return NextResponse.json({ error: "بوابة المنصة غير مهيأة" }, { status: 503 });
+    if (!verifyMoyasarSecretToken(event.secretToken, secret)) return NextResponse.json({ error: "سر التوثيق غير مطابق" }, { status: 401 });
+    const verified = await verifyMoyasarWebhook(event, key);
+    console.info("[moyasar-platform-verification]", { verified });
+    return NextResponse.json({ verified }, { status: verified ? 200 : 502 });
   }
 
   if (!payload?.data?.id) {

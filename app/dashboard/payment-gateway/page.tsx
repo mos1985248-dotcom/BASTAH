@@ -15,6 +15,7 @@ import s from "@/components/dashboard/forms.module.css";
 
 interface GatewayStatus {
   connected: boolean;
+  webhookPath: string;
   publishableKey: string | null;
   connectedAt: string | null;
 }
@@ -48,9 +49,9 @@ export default function PaymentGatewayPage() {
       </div>
       <div className={s.layoutEq}>
         {status.connected ? (
-          <PaymentGatewayStatus publishableKey={status.publishableKey} connectedAt={status.connectedAt} />
+          <PaymentGatewayStatus publishableKey={status.publishableKey} connectedAt={status.connectedAt} webhookPath={status.webhookPath} />
         ) : (
-          <PaymentGatewayForm onConnected={load} />
+          <PaymentGatewayForm onConnected={load} webhookPath={status.webhookPath} />
         )}
         <section className={s.panel} aria-labelledby="gw-info">
           <div className={s.panelHead}><h2 id="gw-info" className={s.panelTitle}>كيف تعمل البوابة؟</h2></div>
@@ -61,8 +62,8 @@ export default function PaymentGatewayPage() {
             </p>
             <ol className={s.help} style={{ margin: 0, paddingInlineStart: 20, lineHeight: 2.2 }}>
               <li>أدخل المفتاحين العلني والسري من حساب Moyasar الخاص بمتجرك.</li>
-              <li>أضف رابط الـ Webhook المعروض في لوحة تحكم Moyasar مرة واحدة.</li>
-              <li>الصق سر الـ Webhook ثم احفظ — سنتحقق من المفتاح السري قبل قبوله.</li>
+              <li>احفظ مفاتيح ميسر وسر الـ Webhook أولًا.</li>
+              <li>أضف الرابط الخاص ببسطتك في ميسر بنفس السر، ثم أعد إرسال رمز التوثيق ليتم التحقق تلقائيًا.</li>
             </ol>
           </div>
         </section>
