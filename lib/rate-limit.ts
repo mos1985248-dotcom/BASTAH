@@ -76,13 +76,24 @@ export async function checkAiRateLimit(
     admin: aiAdminLimit,
   };
   const limiter = limiterMap[role] ?? aiGuestLimit;
-  return checkRateLimit(limiter, identifier);
+  if (process.env.NODE_ENV !== "production") return checkRateLimit(limiter, identifier);
+  const unavailable = { allowed: false, remaining: 0, resetAt: 0, unavailable: true };
+  if (!limiter) return unavailable;
+  try {
+    const result = await limiter.limit(identifier);
+    if ("reason" in result && result.reason === "timeout") return unavailable;
+    return { allowed: result.success, remaining: result.remaining, resetAt: result.reset };
+  } catch {
+    console.warn("[ai-rate-limit] unavailable");
+    return unavailable;
+  }
 }
 
 interface RateLimitResult {
   allowed: boolean;
   remaining: number;
   resetAt: number;
+  unavailable?: boolean;
 }
 
 /**

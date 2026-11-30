@@ -4,7 +4,7 @@ import { z } from "zod";
 import { AuthError, getCurrentUser } from "@/lib/auth";
 import { checkAiRateLimit } from "@/lib/rate-limit";
 import { detectLanguageFromText, PRIORITY_LANGUAGES, type SupportedLanguage } from "@/lib/munira/language";
-import { sanitizeUserInput, INJECTION_ERROR_MESSAGES } from "@/lib/munira/security";
+import { sanitizeUserInput, INJECTION_ERROR_MESSAGES, filterOutput } from "@/lib/munira/security";
 import { freeAnswer, freeUnavailable } from "@/lib/munira/free-router";
 import { localPricingAnswer, muniraPrompt, redactPrompt } from "@/lib/munira/context";
 import { completeMessage, MuniraRequestError, releaseMessage, reserveMessage } from "@/lib/munira/quota";
@@ -37,7 +37,9 @@ export async function POST(req: NextRequest) {
     const role = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" ? "admin" :
       user?.role === "SELLER" ? "seller" : user ? "buyer" : "guest";
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-    if (!(await checkAiRateLimit(role, user?.id ?? ip)).allowed) {
+    const rate = await checkAiRateLimit(role, user?.id ?? ip);
+    if (rate.unavailable) return NextResponse.json({ error: "منيرة غير متاحة مؤقتًا، حاول لاحقًا." }, { status: 503 });
+    if (!rate.allowed) {
       return NextResponse.json({ error: "وصلت إلى الحد اليومي من رسائل منيرة." }, { status: 429 });
     }
     const parsed = requestBody.safeParse(await req.json().catch(() => null));
@@ -75,7 +77,7 @@ export async function POST(req: NextRequest) {
     const ticket = { scope: storeId ? `store:${storeId}` : user ? `user:${user.id}` : `guest:${guestToken}`, requestId: body.requestId ?? randomUUID() };
     const inputHash = createHash("sha256").update(content).digest("hex");
     const reservation = await reserveMessage({ ...ticket, storeId, inputHash });
-    if (reservation.replay) return reply(reservation.replay.response, reservation.replay.sessionId);
+    if (reservation.replay) return reply(filterOutput(reservation.replay.response), reservation.replay.sessionId);
     const { lease } = reservation;
 
     try {
@@ -106,7 +108,8 @@ export async function POST(req: NextRequest) {
         messages: [...recent, { role: "user", content }], maxTokens: 450,
       }, { feature: financialAnalysis?"daftari_analysis":"chat", route: "/api/ai/chat", userId: user?.id, storeId, sessionId: session?.id });
 
-      const sessionId = await completeMessage(ticket, lease, answer.text, async tx => {
+      const safeAnswer = filterOutput(answer.text);
+      const sessionId = await completeMessage(ticket, lease, safeAnswer, async tx => {
         const id = session?.id ?? (await tx.chatSession.create({
           data: { userId: user?.id, storeId, isGuest: !user, guestToken: user ? null : guestToken, language, sessionType: body.sessionType },
           select: { id: true },
@@ -114,11 +117,11 @@ export async function POST(req: NextRequest) {
         const createdAt = new Date();
         await tx.chatMessage.createMany({ data: [
           { sessionId: id, role: "USER", content, createdAt },
-          { sessionId: id, role: "ASSISTANT", content: answer.text, createdAt: new Date(createdAt.getTime() + 1) },
+          { sessionId: id, role: "ASSISTANT", content: safeAnswer, createdAt: new Date(createdAt.getTime() + 1) },
         ] });
         return id;
       });
-      return reply(answer.text, sessionId);
+      return reply(safeAnswer, sessionId);
     } catch (error) {
       await releaseMessage(ticket, lease);
       if (error instanceof MuniraRequestError) throw error;

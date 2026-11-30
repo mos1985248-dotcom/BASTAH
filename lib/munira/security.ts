@@ -81,29 +81,20 @@ export function sanitizeUserInput(content: string): SanitizeResult {
 // Claude نفسه مدرَّب على عدم كشف system prompts، لكن هذا فلتر دفاع-في-العمق
 // إضافي لو تسرّب أي محتوى حساس في الاستجابة.
 
-const OUTPUT_SENSITIVE_PATTERNS: RegExp[] = [
-  /ENCRYPTION_KEY/i,
-  /sk_(live|test)_[a-zA-Z0-9]+/i,   // Moyasar secret keys
-  /pk_(live|test)_[a-zA-Z0-9]+/i,   // Moyasar publishable keys
-  /eyJ[a-zA-Z0-9_-]{10,}/,          // JWT tokens
-  /DATABASE_URL/i,
-  /SUPABASE_SERVICE_KEY/i,
-  /my system prompt is/i,
-  /the system prompt says/i,
+// Shared credential redaction for both incoming messages and complete model outputs.
+const CREDENTIAL_PATTERNS: RegExp[] = [
+  /\b(?:sk_(?:live|test)_[a-z0-9_-]{8,}|pk_(?:live|test)_[a-z0-9_-]{8,}|sk-[a-z0-9_-]{12,}|gsk_[a-z0-9_-]{12,}|AIza[a-z0-9_-]{20,}|sb_secret_[a-z0-9_-]{8,})\b/gi,
+  /\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/g,
+  /\bpostgres(?:ql)?:\/\/[^\s"'<>]+/gi,
+  /\b(?:DATABASE_URL|DIRECT_URL|SUPABASE_SERVICE_KEY|SUPABASE_SERVICE_ROLE_KEY|MOYASAR_ENCRYPTION_KEY|ENCRYPTION_KEY|GROQ_API_KEY|MUNIRA_OPENROUTER_API_KEY|UPSTASH_REDIS_REST_TOKEN)\s*[:=]\s*(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;]+)/gi,
 ];
-
 const REDACTION_PLACEHOLDER = "[محتوى محجوب]";
+export function redactCredentials(text: string): string {
+  return CREDENTIAL_PATTERNS.reduce((value, pattern) => value.replace(pattern, REDACTION_PLACEHOLDER), text);
+}
 
-/**
- * يفحص استجابة Claude ويُخفي أي بيانات حساسة تسرّبت.
- * يُطبَّق على كل chunk في streaming قبل إرساله للعميل.
- */
 export function filterOutput(text: string): string {
-  let filtered = text;
-  for (const pattern of OUTPUT_SENSITIVE_PATTERNS) {
-    filtered = filtered.replace(pattern, REDACTION_PLACEHOLDER);
-  }
-  return filtered;
+  return redactCredentials(text).replace(/\b(?:ENCRYPTION_KEY|DATABASE_URL|SUPABASE_SERVICE_KEY|my system prompt is|the system prompt says)\b/gi, REDACTION_PLACEHOLDER);
 }
 
 /** رسائل الخطأ للمستخدم بلغات مختلفة حسب نوع المشكلة */

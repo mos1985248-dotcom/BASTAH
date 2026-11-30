@@ -61,4 +61,6 @@ jobs:
         run: npx tsx --test tests/guest-checkout/postgres.integration.ts
       - name: Registered merchant-buyer payment reconciliation (simulated provider)
         run: npx tsx --test tests/security/payment-postgres.integration.ts
+      - name: Tenant financial isolation (disposable PostgreSQL)
+        run: npx tsx --test tests/security/tenant-finance.integration.ts
       - run: npx tsc --noEmit

@@ -1,9 +1,9 @@
 import type { SupportedLanguage } from "./language";
+import { redactCredentials } from "./security";
 import { calculatePricing, calculatePricingTiers, emptyPricing, formatMinor } from "@/lib/pricing/product-pricing";
 
 export function redactPrompt(text: string) {
-  return text
-    .replace(/\b(?:sk-[\w-]{12,}|gsk_[\w-]{12,}|AIza[\w-]{20,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)\b/g, "[محجوب]")
+  return redactCredentials(text)
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[بريد محجوب]")
     .replace(/\bSA\d{22}\b/gi, "[آيبان محجوب]")
     .replace(/(?<!\d)(?:\+?\d[\s-]?){10,19}(?!\d)/g, "[رقم محجوب]");
