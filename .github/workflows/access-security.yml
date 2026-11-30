@@ -17,3 +17,5 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npx --no-install tsx --test tests/security/*.test.ts
+      - name: Security source inventory (review candidates)
+        run: node scripts/security-source-audit.mjs
