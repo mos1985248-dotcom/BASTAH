@@ -24,6 +24,16 @@ try {
   assert.equal(headers.get("x-content-type-options"), "nosniff");
   assert.equal(headers.get("x-frame-options"), "DENY");
   assert.match(headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+  assert.match(headers.get("cache-control") ?? "", /public/);
+  const filtered = await check("store catalog remains uncached", "/api/products?storeId="+encodeURIComponent(store.id), [200]);
+  assert.match(filtered.get("cache-control") ?? "", /private, no-store/);
+  const cookieRead = await check("credential-bearing catalog remains uncached", "/api/products?limit=2", [200], {headers:{cookie:"perf_fixture=1"}});
+  assert.match(cookieRead.get("cache-control") ?? "", /private, no-store/);
+  await check("anonymous seller catalog forbidden", "/api/products?view=seller", [401,403]);
+  const home = await check("anonymous homepage", "/", [200]);
+  assert.equal(home.get("x-frame-options"), "DENY");
+  assert.equal(home.get("x-content-type-options"), "nosniff");
+  assert.match(home.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
   await check("public active product", "/api/products/" + fixture.products[0], [200]);
   draft = await prisma.product.create({data:{storeId:store.id,nameAr:"Security draft fixture",slug:"security-draft-"+randomUUID(),price:50,quantity:1,status:"DRAFT"}});
   await check("draft product not public", "/api/products/" + draft.id, [404]);
