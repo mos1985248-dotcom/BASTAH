@@ -2,7 +2,7 @@ import { assertStoreFeature } from "@/lib/feature-access";
 // app/api/products/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import { unstable_cache } from "next/cache";
+import { PublicReadCache } from "@/lib/public-read-cache";
 import { SingleFlight } from "@/lib/single-flight";
 import { prisma } from "@/lib/prisma";
 import { readSellerProducts } from "@/lib/seller-products-read";
@@ -49,7 +49,9 @@ async function listPublicProducts(where: Prisma.ProductWhereInput, sort: string,
   return { products, total };
 }
 
-const readPublicCatalog = unstable_cache(listPublicProducts, ["public-catalog-first-page-v1"], { revalidate: 15 });
+// Only the anonymous, unfiltered first page is eligible. Keep a short,
+// bounded serialized snapshot; no Next data-cache disk read per request.
+const publicCatalog = new PublicReadCache<string>(64, 5000);
 // Coalesce concurrent identical public reads, never retain completed results here.
 const publicReads = new SingleFlight<Awaited<ReturnType<typeof listPublicProducts>>>(128);
 
@@ -119,24 +121,21 @@ export async function GET(req: NextRequest) {
 
   try {
     const started = performance.now();
-    const firstPublicPage = page === 1 && !storeId && !category && !city && !search &&
+    const firstPublicPage = page === 1 && !storeId && !storeSectionId && !category && !city && !search &&
       minPrice === undefined && maxPrice === undefined && !view;
-    const key = JSON.stringify([firstPublicPage, where, sort, page, limit]);
-    const { products, total } = await publicReads.run(key, () => firstPublicPage
-      ? readPublicCatalog(where, sort, page, limit)
-      : listPublicProducts(where, sort, page, limit));
-    const timing = `catalog;dur=${(performance.now() - started).toFixed(1)}`;
-
-    // Only cache the anonymous first page of the unfiltered public catalog.
-    // Keep browser caching disabled so it can see updates once the edge entry expires.
     const cacheable = firstPublicPage && !req.headers.has("cookie") && !req.headers.has("authorization");
-    return NextResponse.json({
-      products,
-      pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-    }, {
+    const key = JSON.stringify([where, sort, page, limit]);
+    const load = () => publicReads.run(key, () => listPublicProducts(where, sort, page, limit));
+    const serialize = async () => {
+      const { products, total } = await load();
+      return JSON.stringify({ products, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+    };
+    const body = cacheable ? await publicCatalog.get(key, serialize) : await serialize();
+    const timing = `catalog;dur=${(performance.now() - started).toFixed(1)}`;
+    return new NextResponse(body, {
       headers: cacheable
-        ? { "Cache-Control": "public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control": "public, s-maxage=15", "Server-Timing": timing }
-        : { "Cache-Control": "private, no-store", "Server-Timing": timing },
+        ? { "Content-Type": "application/json", "Cache-Control": "public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control": "public, s-maxage=10", "Server-Timing": timing }
+        : { "Content-Type": "application/json", "Cache-Control": "private, no-store", "Server-Timing": timing },
     });
   } catch (err) {
     console.error("[GET /api/products]", err);
