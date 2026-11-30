@@ -1,5 +1,6 @@
 // app/api/orders/[id]/route.ts
 
+import { isOnlinePayment, matchesOrderInvoice, verifiedInvoiceOutcome } from "@/lib/payment-integrity";
 import { checkoutTiming } from "@/lib/checkout-performance";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -113,7 +114,7 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
     }
     const { status, sellerNotes, trackingNumber, carrier } = parsed.data;
-    if (order.id.startsWith("guest_") && order.paymentMethod === "CREDIT_CARD" && order.paymentStatus !== "PAID") {
+    if (isOnlinePayment(order.paymentMethod) && order.paymentStatus !== "PAID") {
       return NextResponse.json({ error: "بانتظار التحقق من فاتورة ميسر — لا يمكن تقديم أو إلغاء الطلب قبل حسم الدفع" }, { status: 409 });
     }
 
@@ -153,12 +154,14 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       }
       try {
         const secretKey = decryptSecret(secretKeyEnc);
-        const invoice = await fetchMoyasarInvoice(secretKey, order.moyasarTxnId);
-        const paidPayment = invoice.payments?.find((p) => p.status === "paid" || p.status === "captured");
+        const invoice = await fetchMoyasarInvoice(secretKey, order.moyasarTxnId, AbortSignal.timeout(10000));
+        if (!matchesOrderInvoice(invoice, order) || verifiedInvoiceOutcome(invoice) !== "paid") return NextResponse.json({ error: "الفاتورة غير مطابقة أو الدفع غير مؤكد" }, { status: 409 });
+        const paidPayment = invoice.payments?.find((p) => ["paid", "captured"].includes(p.status) && p.invoice_id === invoice.id && p.amount === invoice.amount && p.currency === "SAR");
         if (!paidPayment) {
           return NextResponse.json({ error: "لا توجد عملية دفع مكتملة على هذه الفاتورة لاستردادها" }, { status: 422 });
         }
-        await refundMoyasarPayment(secretKey, paidPayment.id, toHalalas(order.total));
+        const refunded = await refundMoyasarPayment(secretKey, paidPayment.id, toHalalas(order.total));
+        if (refunded.id !== paidPayment.id || refunded.invoice_id !== invoice.id || refunded.currency !== "SAR" || refunded.refunded !== invoice.amount || refunded.status !== "refunded") return NextResponse.json({ error: "الاسترداد قيد التحقق من ميسر" }, { status: 409 });
       } catch (refundErr) {
         console.error("[order-refund-failed]", refundErr);
         const message = refundErr instanceof MoyasarError ? "فشل الاسترداد عبر Moyasar — حاولي مجدداً" : "حدث خطأ غير متوقع أثناء الاسترداد";
@@ -208,7 +211,7 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
         // التحديث الذري هنا (updateMany بشرط WHERE) يضمن أن واحداً فقط
         // "يفوز"، ونُرجع المخزون له وحده (نفس مبدأ applyMoyasarPaymentStatus).
         const guard = await tx.order.updateMany({
-          where: { id: order.id, status: { notIn: ["CANCELLED", "DELIVERED", "REFUNDED"] } },
+          where: { id: order.id, status: order.status, paymentStatus: order.paymentStatus },
           data: { status, sellerNotes: sellerNotes ?? order.sellerNotes, ...dateFieldUpdate, ...extraData },
         });
         if (guard.count === 0) throw new ConcurrentOrderStateError();
