@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, type SyntheticEvent } from "react";
 // components/home/StallCard.tsx
 // بطاقة بسطة تراثية: اسم المتجر يظهر مرة واحدة فقط على اللافتة.
@@ -54,7 +55,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
         title="مفضلة المتاجر محفوظة على هذا الجهاز فقط">
         <Heart size={18} fill={favorite ? "currentColor" : "none"} strokeWidth={2} />
       </button>
-      <a href={`/store/${store.slug}`} className={s.stallLink} aria-label={`ادخل بسطة ${store.nameAr}`}>
+      <Link prefetch={false} href={`/store/${store.slug}`} className={s.stallLink} aria-label={`ادخل بسطة ${store.nameAr}`}>
       <span className={s.stallRoof} aria-hidden="true">
         <span className={s.roofEdge} />
       </span>
@@ -64,7 +65,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
             <span className={s.coverMark}><Store size={30} strokeWidth={1.5} /></span>
             {store.coverImage && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={store.coverImage} className={s.coverImage} src={store.coverImage} alt="" onError={hideFailedImage} />
+              <img key={store.coverImage} className={s.coverImage} src={store.coverImage} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />
             )}
           </span>
           <span className={s.sceneGlow} aria-hidden="true" />
@@ -73,7 +74,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
             <span className={s.sceneProducts} aria-hidden="true">
               {productImages.map((url, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={`${url}-${i}`} className={s.sceneProduct} src={url} alt="" onError={hideFailedImage} />
+                <img key={`${url}-${i}`} className={s.sceneProduct} src={url} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />
               ))}
             </span>
           )}
@@ -86,7 +87,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
               <Store size={22} strokeWidth={1.7} />
               {store.logo && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={store.logo} className={s.logoImage} src={store.logo} alt="" onError={hideFailedImage} />
+                <img key={store.logo} className={s.logoImage} src={store.logo} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />
               )}
             </span>
             {(!compact || store.city) && <span className={s.meta}>
@@ -106,7 +107,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
           </span>
         </span>
       </span>
-    </a>
+    </Link>
     </div>
   );
 }

@@ -24,7 +24,11 @@ export default function HeroVisual() {
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
     // Network Information is only an estimate and can be stale on desktop.
     // Explicit user preferences still suppress automatic playback.
-    const update = () => setMotionAllowed(!reducedMotion.matches && !connection?.saveData);
+    const update = () => {
+      const slow = ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "") ||
+        (typeof connection?.downlink === "number" && connection.downlink > 0 && connection.downlink < 1.5);
+      setMotionAllowed(!reducedMotion.matches && !connection?.saveData && !slow);
+    };
     update();
     reducedMotion.addEventListener("change", update);
     connection?.addEventListener("change", update);

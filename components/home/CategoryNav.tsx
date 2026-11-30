@@ -1,5 +1,6 @@
 // components/home/CategoryNav.tsx
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowLeft,
   ChefHat,
@@ -42,7 +43,7 @@ export default function CategoryNav() {
       <div className={s.grid} data-home-reveal-group>
         {tiles.map(({ slug, label, Icon, href, photo }) => {
           return (
-            <a key={slug || "more"} href={href} className={s.tile} data-home-reveal>
+            <Link prefetch={false} key={slug || "more"} href={href} className={s.tile} data-home-reveal>
               <span className={s.media}>
                 {photo ? (
                   <Image
@@ -60,7 +61,7 @@ export default function CategoryNav() {
                 <span className={s.label}>{label}</span>
                 <ArrowLeft size={18} strokeWidth={1.9} className={s.arrow} aria-hidden="true" />
               </span>
-            </a>
+            </Link>
           );
         })}
       </div>
