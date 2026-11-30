@@ -120,3 +120,27 @@ export async function planDisplayName(plan: SubscriptionPlan | null) {
   const config = await prisma.subscriptionPlanConfig.findUnique({ where: { plan }, select: { nameAr: true } });
   return config?.nameAr ?? null;
 }
+
+// Read-only checkout availability: one round trip for all cart stores.
+// Authoritative checkout redemption continues to use resolveFeature and validates the actual coupon.
+// Match effectivePlan/decideFeature precedence, including expired plans and temporary overrides.
+export async function couponStores(storeIds:string[],db:Prisma.TransactionClient=prisma,now=new Date()):Promise<string[]> {
+ const ids=[...new Set(storeIds)];if(!ids.length)return [];
+ const rows=await db.$queryRaw<{storeId:string}[]>`
+ WITH eligible AS (
+ SELECT ss."storeId", CASE WHEN lp."startsAt" <= ${now} AND lp."endsAt" > ${now} AND ss.plan::text IN ('FREE','STARTER') THEN 'GROWTH' ELSE ss.plan::text END AS plan
+ FROM store_subscriptions ss JOIN stores s ON s.id=ss."storeId" LEFT JOIN launch_promotions lp ON lp."storeId"=ss."storeId"
+ WHERE ss."storeId"=ANY(${ids}::text[]) AND s.status::text='ACTIVE' AND ss.status::text IN ('ACTIVE','TRIAL','GRACE_PERIOD')
+ AND NOT (ss.status::text='ACTIVE' AND ss.plan::text <> 'FREE' AND ss."endDate" IS NOT NULL AND ss."endDate" <= ${now})
+ AND NOT (ss.status::text='TRIAL' AND ss."trialEndsAt" IS NOT NULL AND ss."trialEndsAt" <= ${now})
+ AND NOT (ss.status::text='GRACE_PERIOD' AND ss."gracePeriodEndsAt" IS NOT NULL AND ss."gracePeriodEndsAt" <= ${now})
+ )
+ SELECT e."storeId" FROM eligible e
+ LEFT JOIN platform_features f ON f.key='coupons'
+ LEFT JOIN plan_features r ON r."featureKey"=f.key AND r.plan::text=e.plan
+ LEFT JOIN store_feature_overrides o ON o."featureKey"=f.key AND o."storeId"=e."storeId" AND o."startsAt" <= ${now} AND (o."endsAt" IS NULL OR o."endsAt" > ${now})
+ LEFT JOIN subscription_plan_configs c ON c.plan::text=e.plan
+ WHERE COALESCE(f.enabled,true) AND COALESCE(o.enabled,r.enabled,c."hasDiscountCodes",e.plan IN ('STARTER','GROWTH','PRO'))
+ `;
+ const allowed=new Set(rows.map(r=>r.storeId));return ids.filter(id=>allowed.has(id));
+}

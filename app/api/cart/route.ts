@@ -8,7 +8,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
 import { readAttributionCookie, recordEvent } from "@/lib/analytics";
-import { getFeature } from "@/lib/entitlements";
+import { couponStores } from "@/lib/entitlements";
 import { z } from "zod";
 
 const addSchema = z.object({
@@ -41,9 +41,9 @@ export async function GET() {
     });
     timing.mark("items");
     const storeIds = [...new Set(items.map(item => item.product.store.id))];
-    const access = await Promise.all(storeIds.map(storeId => getFeature(storeId, "coupons")));
+    const allowedStores = await couponStores(storeIds);
     timing.mark("coupons");
-    return NextResponse.json({ items, couponStores: storeIds.filter((_, index) => access[index].allowed) },{headers:timing.headers()});
+    return NextResponse.json({ items, couponStores: allowedStores },{headers:timing.headers()});
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[GET /api/cart]", err);
