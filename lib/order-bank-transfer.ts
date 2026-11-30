@@ -7,7 +7,7 @@
 import crypto from "crypto";
 import sharp from "sharp";
 import { prisma } from "./prisma";
-import { getSupabaseAdminClient, PRODUCT_IMAGES_BUCKET } from "./supabase-admin";
+import { getSupabaseAdminClient } from "./supabase-admin";
 import { validateImageBuffer, ImageValidationError } from "./image-processing";
 
 export class OrderBankTransferError extends Error {
@@ -27,7 +27,7 @@ export async function submitOrderBankTransferProof(params: {
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, buyerId: true, paymentMethod: true, paymentStatus: true, storeId: true },
+    select: { id: true, buyerId: true, paymentMethod: true, paymentStatus: true, status: true, storeId: true },
   });
 
   if (!order || order.buyerId !== buyerId) {
@@ -36,7 +36,7 @@ export async function submitOrderBankTransferProof(params: {
   if (order.paymentMethod !== "BANK_TRANSFER") {
     throw new OrderBankTransferError("هذا الطلب ليس بطريقة تحويل بنكي", 422);
   }
-  if (order.paymentStatus === "PAID") {
+  if (order.paymentStatus !== "PENDING" || order.status !== "PENDING") {
     throw new OrderBankTransferError("تم تأكيد دفع هذا الطلب بالفعل", 409);
   }
 
@@ -53,23 +53,25 @@ export async function submitOrderBankTransferProof(params: {
     .webp({ quality: 85 })
     .toBuffer();
 
-  const path = `order-proofs/${order.storeId}/${orderId}-${crypto.randomUUID()}.webp`;
-  const supabase = getSupabaseAdminClient();
-  const { error } = await supabase.storage.from(PRODUCT_IMAGES_BUCKET).upload(path, processed, {
-    contentType: "image/webp",
-    upsert: false,
-  });
-  if (error) throw new OrderBankTransferError(`فشل رفع صورة الإثبات: ${error.message}`, 502);
+  const key = crypto.randomUUID();
+  const path = `${order.storeId}/${orderId}/${key}.webp`;
+  const bucket = getSupabaseAdminClient().storage.from("bastah-order-proofs");
+  const { error } = await bucket.upload(path, processed, { contentType: "image/webp", upsert: false });
+  if (error) throw new OrderBankTransferError("تعذّر حفظ الإيصال", 502);
 
-  const { data } = supabase.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path);
-
-  return prisma.order.update({
+  const proofUrl = "/api/orders/" + orderId + "/bank-transfer-proof?key=" + key;
+  try {
+    const update = await prisma.order.updateMany({
+      where: { id: orderId, buyerId, paymentMethod: "BANK_TRANSFER", status: "PENDING", paymentStatus: "PENDING", bankTransferSubmittedAt: null },
+      data: { bankTransferReference: referenceNumber, bankTransferProofUrl: proofUrl, bankTransferSubmittedAt: new Date() },
+    });
+    if (update.count !== 1) throw new OrderBankTransferError("سبق رفع الإيصال أو تغيّرت حالة الطلب", 409);
+  } catch (err) {
+    await bucket.remove([path]).catch(() => {});
+    throw err;
+  }
+  return prisma.order.findUniqueOrThrow({
     where: { id: orderId },
-    data: {
-      bankTransferReference: referenceNumber,
-      bankTransferProofUrl: data.publicUrl,
-      bankTransferSubmittedAt: new Date(),
-    },
     select: { id: true, status: true, paymentStatus: true, bankTransferProofUrl: true, bankTransferSubmittedAt: true },
   });
 }
