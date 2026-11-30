@@ -5,6 +5,7 @@
 // على هذا الطلب، راجع getOrderWithAccessCheck).
 
 import crypto from "crypto";
+import { ORDER_PROOF_BUCKET, registeredProofUrl } from "./order-proof-access";
 import sharp from "sharp";
 import { prisma } from "./prisma";
 import { getSupabaseAdminClient } from "./supabase-admin";
@@ -55,11 +56,11 @@ export async function submitOrderBankTransferProof(params: {
 
   const key = crypto.randomUUID();
   const path = `${order.storeId}/${orderId}/${key}.webp`;
-  const bucket = getSupabaseAdminClient().storage.from("bastah-order-proofs");
+  const bucket = getSupabaseAdminClient().storage.from(ORDER_PROOF_BUCKET);
   const { error } = await bucket.upload(path, processed, { contentType: "image/webp", upsert: false });
   if (error) throw new OrderBankTransferError("تعذّر حفظ الإيصال", 502);
 
-  const proofUrl = "/api/orders/" + orderId + "/bank-transfer-proof?key=" + key;
+  const proofUrl = registeredProofUrl(orderId, key);
   try {
     const update = await prisma.order.updateMany({
       where: { id: orderId, buyerId, paymentMethod: "BANK_TRANSFER", status: "PENDING", paymentStatus: "PENDING", bankTransferSubmittedAt: null },
