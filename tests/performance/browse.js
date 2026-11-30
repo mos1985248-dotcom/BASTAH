@@ -7,6 +7,7 @@ const base = "http://127.0.0.1:3000";
 const count = Number(__ENV.PERF_VUS || "10");
 if (![10,100,1000,5000].includes(count)) throw new Error("Invalid stage");
 const errors = new Rate("journey_errors");
+const routeErrors = Object.fromEntries(["home","catalog","store_catalog","product"].map(route => [route, new Rate("errors_"+route)]));
 export const options = {
   stages:count===5000 ? [
     {duration:"60s",target:1000},
@@ -30,6 +31,7 @@ function request(path,route,json=false){
   let ok=check(res,{"HTTP 200":r=>r.status===200});
   if(json&&ok) { try {const data=res.json();ok=route==="product"?Boolean(data.product?.id):Array.isArray(data.products)&&data.products.length>0;} catch {ok=false;} }
   errors.add(!ok);
+  routeErrors[route].add(!ok);
 }
 export default function(){
   const store=fixture.stores[Math.floor(Math.random()*fixture.stores.length)];
