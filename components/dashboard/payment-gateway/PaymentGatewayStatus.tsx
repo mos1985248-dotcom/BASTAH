@@ -1,49 +1,34 @@
-// components/dashboard/payment-gateway/PaymentGatewayStatus.tsx
-// عرض فقط — يعكس حرفياً ما يرجعه GET /api/stores/payment-gateway
-// (connected, publishableKey, connectedAt). السرّ لا يظهر هنا أبداً لأن
-// الـAPI نفسه لا يعيده إطلاقاً.
-import MoyasarVerificationCode from "./MoyasarVerificationCode";
-import { CreditCard, ShieldCheck } from "lucide-react";
-import { uiVars } from "@/components/ui/vars";
+"use client";
+import {useEffect,useState} from "react";
+import {api,ApiError} from "@/lib/api-client";
 import StatusBadge from "@/components/dashboard/ui/StatusBadge";
+import MoyasarVerificationCode from "./MoyasarVerificationCode";
+import type {GatewayStatus} from "./PaymentGatewayForm";
 import s from "../forms.module.css";
-
-export default function PaymentGatewayStatus({ publishableKey, connectedAt, webhookPath }: { publishableKey: string | null; connectedAt: string | null; webhookPath: string }) {
-  const webhookUrl = typeof window !== "undefined" ? window.location.origin + webhookPath : webhookPath;
-  return (
-    <section className={s.panel} style={uiVars} aria-labelledby="gw-status-title">
-      <div className={s.panelHead}>
-        <div className={s.itemLead}>
-          <span className={s.itemIcon} style={{ color: "var(--ui-green)" }}><CreditCard size={18} strokeWidth={1.7} aria-hidden="true" /></span>
-          <h2 id="gw-status-title" className={s.panelTitle}>Moyasar</h2>
-        </div>
-        <StatusBadge label="بوابة الدفع متصلة" tone="ok" />
-      </div>
-      <div className={s.panelBody}>
-        <div>
-          <p className={s.help}>المفتاح العلني</p>
-          <code dir="ltr" style={{ fontSize: 14, color: "var(--ui-ink)", wordBreak: "break-all" }}>{publishableKey ?? "—"}</code>
-        </div>
-        <div>
-          <p className={s.help}>تاريخ الربط</p>
-          <p className={s.itemName} style={{ fontWeight: 500 }}>
-            {connectedAt ? new Date(connectedAt).toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" }) : "—"}
-          </p>
-        </div>
-        <div className={s.formBox}>
-          <p className={s.help}>رابط التوثيق الخاص ببسطتك</p>
-          <div className={s.inline} style={{ alignItems: "center" }}>
-            <code dir="ltr" className={s.field} style={{overflowX:"auto",whiteSpace:"nowrap",fontSize:12}}>{webhookUrl}</code>
-            <button type="button" className={s.btnSm} onClick={() => navigator.clipboard?.writeText(webhookUrl)}>نسخ</button>
-          </div>
-          <p className={s.help}>استخدم هذا الرابط في ميسر بنفس السر المحفوظ وأعد إرسال رمز التوثيق. تحقق من ظهور الحالة موثّق في لوحة ميسر.</p>
-        </div>
-        <MoyasarVerificationCode endpoint="/api/stores/payment-gateway/verification-code"/>
-        <p className={s.note}>
-          <ShieldCheck size={15} strokeWidth={1.8} aria-hidden="true" />
-          المفتاح السري وسر الـ Webhook محفوظان ومشفَّران — لا يُعرَضان هنا لأي طرف بعد الحفظ.
-        </p>
-      </div>
-    </section>
-  );
+export default function PaymentGatewayStatus({status,onChange}:{status:GatewayStatus;onChange:(next:GatewayStatus)=>void}){
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ async function act(action:string){
+   setBusy(true);setMessage("");
+   try{onChange(await api.post<GatewayStatus>("/api/stores/payment-gateway",{action}));}
+   catch(err){setMessage(err instanceof ApiError?err.message:"تعذّر استكمال الربط");}
+   finally{setBusy(false);}
+ }
+ useEffect(()=>{
+   if(!status.pending||status.connected)return;
+   let stopped=false;
+   const timer=setTimeout(async()=>{try{const next=await api.post<GatewayStatus>("/api/stores/payment-gateway",{action:"refresh"});if(!stopped&&next.connected)onChange(next);}catch{/* manual refresh remains available */}},2500);
+   return()=>{stopped=true;clearTimeout(timer);};
+ },[status.pending,status.connected,onChange]);
+ return <section className={s.panel}><div className={s.panelHead}><h2 className={s.panelTitle}>ميسر</h2><StatusBadge label={status.connected?"متصل وموثّق":"بانتظار التوثيق"} tone={status.connected?"ok":"warning"}/></div><div className={s.panelBody}>
+ <p className={s.help}>{status.mode==="test"?"وضع الاختبار — لا تحصيل حقيقي":"وضع الإنتاج"}</p>
+ <code dir="ltr" style={{overflowWrap:"anywhere"}}>{status.publishableKey}</code>
+ {status.connected?<p className={s.note}>تم تأكيد توثيق الإشعار من ميسر.</p>:<>
+ <p className={s.help}>{status.message??"استكمل الربط التلقائي دون إدخال سر الإشعار."}</p>
+ <button type="button" className={s.cta} disabled={busy} onClick={()=>void act("resume")}>{busy?"جارٍ التحقق…":"استكمال الربط"}</button>
+ <button type="button" className={s.btnSm} disabled={busy} onClick={()=>void act("refresh")}>تحقق من الحالة</button>
+ <button type="button" className={s.btnSm} disabled={busy} onClick={()=>void act("resend")}>إعادة إرسال رمز التوثيق</button>
+ <MoyasarVerificationCode endpoint="/api/stores/payment-gateway/verification-code"/>
+ </>}
+ {message&&<p role="alert" className={s.err}>{message}</p>}
+ </div></section>;
 }

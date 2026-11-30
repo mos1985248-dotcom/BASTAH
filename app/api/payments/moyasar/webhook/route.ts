@@ -24,6 +24,7 @@ import { syncGuestInvoice } from "@/lib/guest-moyasar";
 
 import { parseMoyasarVerification, verifyMoyasarWebhook } from "@/lib/moyasar-webhook-verification";
 
+import { getPending, hookUrl } from "@/lib/merchant-moyasar-connect";
 import { retainVerificationCode } from "@/lib/moyasar-verification-code";
 
 interface MoyasarWebhookPayload {
@@ -60,13 +61,17 @@ export async function POST(req: NextRequest) {
         where: { storeId },
         select: { merchantGatewayWebhookSecret: true, merchantMoyasarSecretKeyEnc: true },
       });
-      if (!sub?.merchantGatewayWebhookSecret || !sub.merchantMoyasarSecretKeyEnc ||
-          !verifyMoyasarSecretToken(event.secretToken, decryptIfEncrypted(sub.merchantGatewayWebhookSecret))) {
+      const pending = await getPending(storeId).catch(() => null);
+      const binding = req.nextUrl.searchParams.get("binding");
+      const candidate = pending && binding === new URL(hookUrl(storeId,pending.webhookSecret)).searchParams.get("binding") ? pending : null;
+      const secret = candidate?.webhookSecret ?? (sub?.merchantGatewayWebhookSecret ? decryptIfEncrypted(sub.merchantGatewayWebhookSecret) : "");
+      const key = candidate?.secretKey ?? (sub?.merchantMoyasarSecretKeyEnc ? decryptIfEncrypted(sub.merchantMoyasarSecretKeyEnc) : "");
+      if (!secret || !key || !verifyMoyasarSecretToken(event.secretToken, secret)) {
         console.warn("[moyasar-merchant-verification] missing_configuration_or_secret_mismatch");
         return NextResponse.json({ error: "بيانات الربط غير مطابقة" }, { status: 401 });
       }
-      const verified = await verifyMoyasarWebhook(event, decryptIfEncrypted(sub.merchantMoyasarSecretKeyEnc));
-      const stored = !verified && await retainVerificationCode(`merchant:${storeId}`, decryptIfEncrypted(sub.merchantGatewayWebhookSecret), event.code, event.webhookId);
+      const verified = await verifyMoyasarWebhook(event, key);
+      const stored = !verified && await retainVerificationCode(`merchant:${storeId}`, secret, event.code, event.webhookId);
       console.info("[moyasar-merchant-verification]", { verified, stored });
       return NextResponse.json({ received: true, verified }, { status: verified || stored ? 200 : 502 });
     } catch {

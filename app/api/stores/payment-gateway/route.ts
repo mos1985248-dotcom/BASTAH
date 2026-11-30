@@ -1,96 +1,69 @@
-// app/api/stores/payment-gateway/route.ts
-// ربط حساب Moyasar الخاص بالتاجر — كل تاجر يملك مفاتيحه (قرار أحمد).
-// لا نخزّن المفتاح السري نصاً صريحاً أبداً، ونتحقق من صلاحيته فعلياً عند
-// Moyasar قبل القبول (لمنع حفظ مفتاح خاطئ يكتشفه التاجر بعد أول طلب فاشل).
-
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest,NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireActiveStore, AuthError } from "@/lib/auth";
+import { requireActiveStore,AuthError } from "@/lib/auth";
+import { encryptSecret,decryptSecret,decryptIfEncrypted } from "@/lib/crypto";
 import { validateMoyasarKey } from "@/lib/moyasar";
-import { encryptSecret, maskSecret } from "@/lib/crypto";
-import { connectGatewaySchema, formatZodError } from "@/lib/validation";
-import { logAudit, getClientIp } from "@/lib/audit-log";
-
-export async function POST(req: NextRequest) {
-  try {
-    const { user, storeId } = await requireActiveStore();
-
-    const body = await req.json();
-    const parsed = connectGatewaySchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
-    }
-    const { publishableKey, secretKey, webhookSecret } = parsed.data;
-
-    const isValid = await validateMoyasarKey(secretKey);
-    if (!isValid) {
-      return NextResponse.json(
-        { error: "المفتاح السري غير صحيح أو منتهي — تحققي منه في حساب Moyasar" },
-        { status: 422 }
-      );
-    }
-
-    const encryptedSecret = encryptSecret(secretKey);
-    // ⚠️ أمني: هذا السر يوثّق كل إشعارات الدفع الواردة من Moyasar لهذا
-    // المتجر — لو تسرّبت قاعدة البيانات نص صريح، يقدر أي حد يزوّر
-    // webhook ويعلّم طلبات كأنها مدفوعة بدون دفع فعلي. نشفّره بنفس
-    // طريقة secretKey بدل تخزينه نصاً صريحاً.
-    const encryptedWebhookSecret = encryptSecret(webhookSecret);
-
-    await prisma.storeSubscription.update({
-      where: { storeId },
-      data: {
-        merchantMoyasarPublishableKey: publishableKey,
-        merchantMoyasarSecretKeyEnc: encryptedSecret,
-        merchantGatewayWebhookSecret: encryptedWebhookSecret,
-        merchantGatewayConnectedAt: new Date(),
-      },
-    });
-
-    await logAudit({
-      actorId: user.id,
-      action: "SUBSCRIPTION_CHANGED",
-      targetType: "Store",
-      targetId: storeId,
-      metadata: { event: "payment_gateway_connected" },
-      ipAddress: getClientIp(req.headers),
-    });
-
-    return NextResponse.json({
-      connected: true,
-      publishableKey,
-      secretKeyPreview: maskSecret(secretKey),
-    });
-  } catch (err) {
-    if (err instanceof AuthError) {
-      return NextResponse.json({ error: err.message }, { status: err.status });
-    }
-    console.error("[POST /api/stores/payment-gateway]", err);
-    return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 });
-  }
+import { ConnectError,validPair,newCredentials,hookUrl,findHook,createHook,resendHook,verifiedHook,getPending,savePending,clearPending,withConnectLock,type Credentials } from "@/lib/merchant-moyasar-connect";
+export const dynamic="force-dynamic";
+export const maxDuration=60;
+const json=(body:object,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
+const select={merchantMoyasarPublishableKey:true,merchantMoyasarSecretKeyEnc:true,merchantGatewayWebhookSecret:true,merchantGatewayConnectedAt:true};
+type Stored={merchantMoyasarPublishableKey:string|null;merchantMoyasarSecretKeyEnc:string|null;merchantGatewayWebhookSecret:string|null;merchantGatewayConnectedAt:Date|null};
+function existing(s:Stored|null):Credentials|null{
+  return s?.merchantMoyasarPublishableKey&&s.merchantMoyasarSecretKeyEnc&&s.merchantGatewayWebhookSecret?{publishableKey:s.merchantMoyasarPublishableKey,secretKey:decryptSecret(s.merchantMoyasarSecretKeyEnc),webhookSecret:decryptIfEncrypted(s.merchantGatewayWebhookSecret)}:null;
 }
-
-// ── GET — حالة الربط الحالية (بدون كشف أي مفتاح حقيقي) ──
-export async function GET() {
-  try {
-    const { storeId } = await requireActiveStore();
-
-    const sub = await prisma.storeSubscription.findUnique({
-      where: { storeId },
-      select: { merchantMoyasarPublishableKey: true, merchantGatewayConnectedAt: true },
+function result(c:Credentials|null,connected:boolean,pending:boolean,hasHook:boolean,connectedAt:Date|null,message?:string){
+  return {connected,pending,hasHook,configured:!!c,publishableKey:c?.publishableKey??null,connectedAt,mode:c?.publishableKey.startsWith("pk_test_")?"test":"live",message};
+}
+function error(err:unknown){return json({error:err instanceof AuthError||err instanceof ConnectError?err.message:"تعذّر ربط ميسر. حاول مرة أخرى."},err instanceof AuthError||err instanceof ConnectError?err.status:503);}
+export async function GET(){
+  try{
+    const {storeId}=await requireActiveStore();
+    const sub=await prisma.storeSubscription.findUnique({where:{storeId},select});
+    const pending=await getPending(storeId), c=pending??existing(sub);
+    if(!c)return json(result(null,false,false,false,null));
+    if(pending)return json(result(c,false,true,false,null));
+    const h=await findHook(c,hookUrl(storeId,c.webhookSecret));
+    return json(result(c,verifiedHook(h,hookUrl(storeId,c.webhookSecret)),false,!!h,sub?.merchantGatewayConnectedAt??null));
+  }catch(err){return error(err);}
+}
+export async function POST(req:NextRequest){
+  try{
+    const {storeId}=await requireActiveStore();
+    const body=await req.json();
+    const action=body?.action??"connect";
+    if(!["connect","resume","refresh","resend"].includes(action))return json({error:"طلب غير صالح"},400);
+    return await withConnectLock(storeId,async()=>{
+      const sub=await prisma.storeSubscription.findUnique({where:{storeId},select});
+      if(!sub)throw new ConnectError("لا يوجد اشتراك لهذه البسطة",404);
+      const old=existing(sub);
+      let c=await getPending(storeId);
+      if(action==="connect"){
+        const pk=typeof body.publishableKey==="string"?body.publishableKey.trim():"", sk=typeof body.secretKey==="string"?body.secretKey.trim():"";
+        if(pk.length>512||sk.length>512||!validPair(pk,sk))throw new ConnectError("أدخل مفتاحين من نفس البيئة (اختبار أو إنتاج).",400);
+        if(old&&(old.publishableKey!==pk||old.secretKey!==sk))throw new ConnectError("لا يمكن تغيير مفاتيح حساب مرتبط من هذه الصفحة. تواصل مع الدعم.",409);
+        if(c&&(c.publishableKey!==pk||c.secretKey!==sk))throw new ConnectError("توجد محاولة ربط قائمة بمفاتيح أخرى. تواصل مع الدعم لإلغائها.",409);
+        if(!c&&!old){if(!await validateMoyasarKey(sk))throw new ConnectError("تعذّر التحقق من المفتاح السري لدى ميسر.",422);c=newCredentials(pk,sk);await savePending(storeId,c);}
+      }
+      c=c??old;
+      if(!c)throw new ConnectError("أدخل مفاتيح ميسر أولًا.",400);
+      const url=hookUrl(storeId,c.webhookSecret);
+      let h=await findHook(c,url);
+      if(!h&&(action==="connect"||action==="resume")){
+        if(c.attempted)throw new ConnectError("لم تظهر نتيجة إنشاء الإشعار السابق في ميسر. تحقق من حساب ميسر قبل إنشاء إشعار آخر.",409);
+        c={...c,attempted:true};
+        await savePending(storeId,c);
+        h=await createHook(c,url);
+      }
+      if(h&&action==="resend"&&!verifiedHook(h,url)){await resendHook(c,h);}
+      if(verifiedHook(h,url)){
+        // No unverified new credentials reach checkout; do not overwrite another account.
+        const updated=await prisma.storeSubscription.updateMany({where:{storeId,merchantMoyasarSecretKeyEnc:sub.merchantMoyasarSecretKeyEnc,merchantGatewayWebhookSecret:sub.merchantGatewayWebhookSecret},data:{merchantMoyasarPublishableKey:c.publishableKey,merchantMoyasarSecretKeyEnc:old?sub.merchantMoyasarSecretKeyEnc:encryptSecret(c.secretKey),merchantGatewayWebhookSecret:old?sub.merchantGatewayWebhookSecret:encryptSecret(c.webhookSecret),merchantGatewayConnectedAt:sub.merchantGatewayConnectedAt??new Date()}});
+        if(updated.count!==1)throw new ConnectError("تغيّرت بيانات الربط أثناء المعالجة. أعد التحقق.",409);
+        await clearPending(storeId).catch(()=>{});
+        return json(result(c,true,false,true,sub.merchantGatewayConnectedAt??new Date()));
+      }
+      return json(result(c,false,true,!!h,null,h?"تم تسجيل الإشعار. جارٍ انتظار توثيق ميسر.":"لم يُعثر على إشعار مطابق. اضغط استكمال الربط."));
     });
-
-    return NextResponse.json({
-      webhookPath: "/api/payments/moyasar/webhook?storeId=" + encodeURIComponent(storeId),
-      connected: !!sub?.merchantGatewayConnectedAt,
-      publishableKey: sub?.merchantMoyasarPublishableKey ?? null,
-      connectedAt: sub?.merchantGatewayConnectedAt ?? null,
-    });
-  } catch (err) {
-    if (err instanceof AuthError) {
-      return NextResponse.json({ error: err.message }, { status: err.status });
-    }
-    console.error("[GET /api/stores/payment-gateway]", err);
-    return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 });
-  }
+  }catch(err){return error(err);}
 }
