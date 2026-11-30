@@ -54,19 +54,69 @@ export function getProductDetail(id: string, publicOnly = false): Promise<Detail
   });
 }
 
-// Same view counter and event semantics in one atomic SQL statement, after
-// the response. No order, inventory or payment is modified.
-export async function recordProductView(productId:string,storeId:string,utm:Utm) {
-  const id="c"+randomBytes(12).toString("hex");
+// Batch best-effort view analytics in a warm process. Each accepted view
+// retains its own event and attribution; counters and events commit atomically.
+type View = { id:string; productId:string; storeId:string; utmSource:string|null; utmMedium:string|null; utmCampaign:string|null };
+type PendingView = { view:View; resolve:()=>void; reject:(error:unknown)=>void };
+const MAX_BATCH = 64;
+const MAX_PENDING = 2048;
+const pendingViews: PendingView[] = [];
+let flushing = false;
+let flushTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function writeViewBatch(views: View[]) {
   await prisma.$executeRaw`
-    WITH changed AS (
-      UPDATE products SET "viewCount"="viewCount"+1
-      WHERE id=${productId} AND "storeId"=${storeId}
-      RETURNING id,"storeId"
+    WITH input AS MATERIALIZED (
+      SELECT * FROM jsonb_to_recordset(${JSON.stringify(views)}::jsonb)
+      AS v(id text, "productId" text, "storeId" text, "utmSource" text, "utmMedium" text, "utmCampaign" text)
+    ), counts AS (
+      SELECT "productId", "storeId", count(*)::int AS n
+      FROM input GROUP BY "productId", "storeId"
+    ), locked AS MATERIALIZED (
+      SELECT p.id, p."storeId", c.n
+      FROM products p JOIN counts c ON p.id=c."productId" AND p."storeId"=c."storeId"
+      ORDER BY p.id FOR UPDATE OF p
+    ), changed AS (
+      UPDATE products p SET "viewCount"=p."viewCount"+locked.n
+      FROM locked WHERE p.id=locked.id AND p."storeId"=locked."storeId"
+      RETURNING p.id,p."storeId"
     )
     INSERT INTO analytics_events (id,type,"storeId","productId","utmSource","utmMedium","utmCampaign","createdAt")
-    SELECT ${id},'PRODUCT_VIEW',changed."storeId",changed.id,
-      ${utm.utmSource??null},${utm.utmMedium??null},${utm.utmCampaign??null},CURRENT_TIMESTAMP
-    FROM changed
+    SELECT input.id,'PRODUCT_VIEW',changed."storeId",changed.id,
+      input."utmSource",input."utmMedium",input."utmCampaign",CURRENT_TIMESTAMP
+    FROM input JOIN changed ON changed.id=input."productId" AND changed."storeId"=input."storeId"
   `;
+}
+function scheduleViewFlush() {
+  if (flushing || flushTimer || !pendingViews.length) return;
+  flushTimer=setTimeout(() => { flushTimer=undefined; void flushViews(); }, pendingViews.length>=MAX_BATCH?0:15);
+}
+async function flushViews() {
+  if(flushing || !pendingViews.length) return;
+  flushing=true;
+  try {
+    const batch=pendingViews.splice(0,MAX_BATCH);
+    try {
+      await writeViewBatch(batch.map(x=>x.view));
+      for(const x of batch) x.resolve();
+    } catch(error) {
+      for(const x of batch) x.reject(error);
+    }
+  } finally {
+    flushing=false;
+    scheduleViewFlush();
+  }
+}
+export function recordProductView(productId:string,storeId:string,utm:Utm): Promise<void> {
+  // Bound nonessential telemetry backlog under sustained overload. The caller
+  // already treats failures as best-effort and logs them; never fail a purchase.
+  if(pendingViews.length>=MAX_PENDING) return Promise.reject(new Error("Product-view telemetry queue full"));
+  return new Promise((resolve,reject)=>{
+    pendingViews.push({view:{id:"c"+randomBytes(12).toString("hex"),productId,storeId,
+      utmSource:utm.utmSource??null,utmMedium:utm.utmMedium??null,utmCampaign:utm.utmCampaign??null},resolve,reject});
+    if(!flushing && pendingViews.length>=MAX_BATCH && flushTimer){
+      clearTimeout(flushTimer); flushTimer=undefined;
+    }
+    scheduleViewFlush();
+  });
 }

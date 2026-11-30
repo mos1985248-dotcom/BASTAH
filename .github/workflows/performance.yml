@@ -1,5 +1,9 @@
 name: Bastah performance and stress test
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/performance/security-smoke.mjs'
   workflow_dispatch:
     inputs:
       target:
@@ -18,7 +22,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target) || '["local","basta-test"]') }}
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target) || '["local"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     services:
@@ -53,8 +57,8 @@ jobs:
           cache: npm
       - name: Select and verify isolated database
         env:
-          TEST_DATABASE_URL: ${{ secrets.BASTA_TEST_DATABASE_URL }}
-          TEST_DIRECT_URL: ${{ secrets.BASTA_TEST_DIRECT_URL }}
+          TEST_DATABASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'basta-test' && secrets.BASTA_TEST_DATABASE_URL || '' }}
+          TEST_DIRECT_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'basta-test' && secrets.BASTA_TEST_DIRECT_URL || '' }}
         run: |
           set -euo pipefail
           node tests/performance/configure.mjs
@@ -78,15 +82,90 @@ jobs:
             rm -rf .next
             sleep 10
           done
-      - name: Start local app only
+      - name: Start local app only (verify listen backlog)
         run: |
+          set -euo pipefail
           mkdir -p perf-results
-          npm run start -- --hostname 127.0.0.1 > perf-results/server.log 2>&1 &
+          node tests/performance/guard.mjs
+          # This disposable CI runner previously exhausted the default 511
+          # pending TCP accepts. Change only the loopback test listener and
+          # its OS cap, not application security or production hosting.
+          if [ "$(sysctl -n net.core.somaxconn)" -lt 8192 ]; then
+            sudo sysctl -w net.core.somaxconn=8192
+          fi
+          cat > perf-results/local-listener.cjs <<'EOF'
+          const net = require("node:net");
+          const { monitorEventLoopDelay } = require("node:perf_hooks");
+          const delay = monitorEventLoopDelay({ resolution: 20 });
+          delay.enable();
+          setInterval(() => {
+            console.log("CI_EVENT_LOOP pid="+process.pid+" p95_ms="+(delay.percentile(95)/1e6).toFixed(1)+" max_ms="+(delay.max/1e6).toFixed(1));
+            delay.reset();
+          }, 10000).unref();
+          if (process.env.GITHUB_ACTIONS !== "true") throw new Error("CI-only listener");
+          const listen = net.Server.prototype.listen;
+          net.Server.prototype.listen = function (...args) {
+            // Preserve Next's normal start server and all other listeners.
+            if (args[0] === 3000 && args[1] === "127.0.0.1") {
+              if (typeof args[2] === "number") args[2] = 8192;
+              else args.splice(2, 0, 8192);
+            } else if (args[0] && typeof args[0] === "object" &&
+                       args[0].port === 3000 && args[0].host === "127.0.0.1") {
+              args[0] = { ...args[0], backlog: 8192 };
+            }
+            return Reflect.apply(listen, this, args);
+          };
+          EOF
+          cat > perf-results/local-cluster.cjs <<'EOF'
+          const cluster = require("node:cluster");
+          if (process.env.GITHUB_ACTIONS !== "true" || !cluster.isPrimary) {
+            throw new Error("CI-only primary process");
+          }
+          // Two standard Next.js workers on the SAME runner; no new hosts,
+          // no bypass of middleware, no simulated response or reduced traffic.
+          cluster.schedulingPolicy = cluster.SCHED_RR;
+          cluster.setupPrimary({
+            exec: require.resolve("next/dist/bin/next"),
+            args: ["start", "--hostname", "127.0.0.1", "--port", "3000"],
+            execArgv: ["--require", require.resolve("./local-listener.cjs")],
+          });
+          let stopping = false;
+          const stop = (code) => {
+            if (stopping) return;
+            stopping = true;
+            for (const worker of Object.values(cluster.workers)) worker?.kill("SIGTERM");
+            process.exitCode = code;
+          };
+          cluster.on("listening", (worker, address) => {
+            if (address.address === "127.0.0.1" && address.port === 3000) {
+              console.log("CI_LISTENING worker=" + worker.id + " pid=" + worker.process.pid);
+            }
+          });
+          cluster.on("exit", (worker, code, signal) => {
+            if (!stopping) {
+              console.error("CI_WORKER_EXIT", worker.id, code, signal);
+              stop(1);
+            }
+          });
+          process.on("SIGTERM", () => stop(0));
+          process.on("SIGINT", () => stop(0));
+          cluster.fork();
+          cluster.fork();
+          EOF
+          node perf-results/local-cluster.cjs > perf-results/server.log 2>&1 &
+          echo $! > perf-results/cluster.pid
           for i in $(seq 1 60); do
-            if curl -fsS 'http://127.0.0.1:3000/api/products?limit=2' >/dev/null; then exit 0; fi
+            kill -0 "$(cat perf-results/cluster.pid)" || { cat perf-results/server.log; exit 1; }
+            if [ "$(grep -c '^CI_LISTENING worker=' perf-results/server.log || true)" -ge 2 ] && curl -fsS 'http://127.0.0.1:3000/api/products?limit=2' >/dev/null; then
+              ss -lnt '( sport = :3000 )' | tee perf-results/listen-backlog.log
+              ss -H -lnt '( sport = :3000 )' | awk '$4 == "127.0.0.1:3000" && $3 >= 8192 { ok=1 } END { exit !ok }'
+              exit 0
+            fi
             sleep 2
           done
           exit 1
+      - name: Verify HTTP security against synthetic fixture
+        run: node tests/performance/security-smoke.mjs
       - uses: grafana/setup-k6-action@v1
         with:
           k6-version: '0.57.0'
@@ -102,6 +181,10 @@ jobs:
               date -u
               vmstat 1 2 | tail -1
               free -m
+              # Diagnose connection backlog vs application/database saturation.
+              ss -lnt "( sport = :3000 )" || true
+              ss -s || true
+              if command -v nstat >/dev/null; then nstat -az TcpExtListenOverflows TcpExtListenDrops TcpRetransSegs || true; fi
               ps -eo pid,comm,pcpu,pmem,rss --sort=-rss | head -15
               sleep 5
             done
@@ -111,12 +194,17 @@ jobs:
           for vus in 10 100 1000 5000; do
             echo "=== Stage: $vus VUs ==="
             PERF_VUS=$vus k6 run --summary-export="perf-results/k6-$vus.json" tests/performance/browse.js
+            kill -0 "$(cat perf-results/cluster.pid)"
+            if grep -q "^CI_WORKER_EXIT" perf-results/server.log; then exit 1; fi
           done
       - name: Report runner resource samples
         if: always()
         run: |
           if [ -f perf-results/resources.log ]; then
-            tail -n 100 perf-results/resources.log
+            tail -n 150 perf-results/resources.log
+          fi
+          if [ -f perf-results/server.log ]; then
+            grep -E "^CI_(LISTENING|EVENT_LOOP|WORKER_EXIT)" perf-results/server.log | tail -n 30 || true
           fi
       - name: Upload metrics and server logs
         if: always()

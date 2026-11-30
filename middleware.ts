@@ -105,8 +105,6 @@ export async function middleware(request: NextRequest) {
   // فعلياً لكل من الطلب الحالي (request.cookies) واستجابة المتصفح
   // (response.cookies) معاً — هذا هو النمط الرسمي الموصى به من Supabase
   // لبيئة middleware تحديداً.
-  let response = NextResponse.next({ request: { headers: request.headers } });
-
   // حصانة ضد غياب إعدادات Supabase: عند توفّر المتغيّرات (الإنتاج/الإعداد
   // الصحيح) يبقى السلوك مطابقاً تماماً؛ وعند غيابها كلياً لا نُسقِط الموقع
   // بالكامل — الصفحات العامة تُعرض، والمسارات الخاصة تُحوَّل لتسجيل الدخول
@@ -129,7 +127,12 @@ export async function middleware(request: NextRequest) {
     /^\/api\/products\/[^/]+$/.test(pathname)
   );
   const skipAnonymousAuth = publicRead && !request.headers.has("cookie") && !request.headers.has("authorization");
-  if (supabaseUrl && supabaseKey && !skipAnonymousAuth && !skipDuplicateShoppingAuth(pathname,request.method)) {
+  // No session cookies need rewriting on these public reads. Preserve original
+  // request headers without serializing duplicate middleware override headers.
+  // Origin checks, custom-domain resolution and rate limiting have already run.
+  if (skipAnonymousAuth) return withSecurityHeaders(NextResponse.next());
+  let response = NextResponse.next({ request: { headers: request.headers } });
+  if (supabaseUrl && supabaseKey && !skipDuplicateShoppingAuth(pathname,request.method)) {
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {
