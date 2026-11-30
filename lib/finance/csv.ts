@@ -3,7 +3,7 @@ import { formatSar } from "./money";
 
 export type Cell = string | number | null | undefined | { sar: number };
 
-const FORMULA_START = /^[=+\-@\t\r]/;
+const FORMULA_START = /^(?:[\t\r\n]|[\s\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]*[=+\-@＝＋－＠])/u;
 
 /** النصوص التي تبدأ بمحرف معادلة تُسبق بفاصلة عليا فلا يُنفَّذها Excel/Sheets. الأرقام تُكتب كما هي. */
 export function csvCell(cell: Cell): string {
