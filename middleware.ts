@@ -116,6 +116,11 @@ export async function middleware(request: NextRequest) {
   // Seller view, mutations, private routes and any supplied credentials are unchanged.
   const publicRead = request.method === "GET" && (
     pathname === "/" ||
+    pathname === "/marketplace" ||
+    pathname === "/api/categories" ||
+    pathname === "/api/stores" ||
+    pathname === "/api/stores/cities" ||
+    pathname === "/api/subscription/plans" ||
     (pathname === "/api/products" && request.nextUrl.searchParams.get("view") !== "seller") ||
     /^\/api\/products\/[^/]+$/.test(pathname)
   );
