@@ -1,6 +1,7 @@
 // components/product/ProductDetailClient.tsx
 "use client";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
@@ -18,31 +19,37 @@ import ProductPolicyCards from "./ProductPolicyCards";
 import ProductReviewsSection from "./ProductReviewsSection";
 import RelatedProducts from "./RelatedProducts";
 import StickyBuyBar from "./StickyBuyBar";
-import GuestCheckoutForm from "./GuestCheckoutForm";
-import GuestCheckoutDialog from "./GuestCheckoutDialog";
+const GuestCheckoutForm = dynamic(() => import("./GuestCheckoutForm"), { ssr: false });
+const GuestCheckoutDialog = dynamic(() => import("./GuestCheckoutDialog"), { ssr: false });
 import { ProductError, ProductLoading } from "./ProductStates";
 import type { ProductDetail } from "./types";
 import s from "./product.module.css";
 
-export default function ProductDetailClient() {
+export default function ProductDetailClient({ initialProduct = null }: { initialProduct?: ProductDetail | null }) {
   const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<ProductDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [product, setProduct] = useState<ProductDetail | null>(initialProduct);
+  const [loading, setLoading] = useState(!initialProduct);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     (async () => {
       try {
         const { product } = await api.get<{ product: ProductDetail }>(
           `/api/products/${id}${typeof window !== "undefined" ? window.location.search : ""}`,
         );
-        setProduct(product);
+        if (active) { setProduct(product); setError(""); }
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "تعذّر تحميل المنتج");
+        if (active) {
+          // An authoritative rejection must hide the initial public snapshot.
+          setProduct(null);
+          setError(err instanceof ApiError ? err.message : "تعذّر تحميل المنتج");
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     })();
+    return () => { active = false; };
   }, [id]);
 
   const purchase = useProductPurchase(product, id);

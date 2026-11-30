@@ -1,13 +1,14 @@
 import { assertStoreFeature } from "@/lib/feature-access";
 // app/api/products/[id]/route.ts
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { getProductDetail, recordProductView } from "@/lib/product-detail-read";
 import { prisma } from "@/lib/prisma";
 import { pricingRecord, productPricingSchema } from "@/lib/pricing/storage";
 import { requireUser, getCurrentUser, AuthError } from "@/lib/auth";
 import { updateProductSchema, formatZodError } from "@/lib/validation";
 import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
-import { readUtmFromUrl, persistAttributionCookie, recordEvent } from "@/lib/analytics";
+import { readUtmFromUrl, persistAttributionCookie } from "@/lib/analytics";
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -20,23 +21,9 @@ interface Params {
 export async function GET(req: NextRequest, { params: routeParams }: Params) {
   const params = await routeParams;
   try {
-    const product = await prisma.product.findUnique({
-      where: { id: params.id },
-      include: {
-        store: {
-          select: {
-            id: true, nameAr: true, slug: true, city: true, whatsapp: true, isVerified: true,
-            logo: true, avgRating: true, totalReviews: true, totalFollowers: true,
-            userId: true,
-            publicInfo: true,
-            subscription: { select: { status: true } },
-          },
-        },
-        category: { select: { nameAr: true, slug: true } },
-        variants: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
-        productImages: { orderBy: { position: "asc" } },
-      },
-    });
+    const started = performance.now();
+    const product = await getProductDetail(params.id);
+    const readMs = performance.now() - started;
 
     if (!product || product.status === "ARCHIVED") {
       return NextResponse.json({ error: "المنتج غير موجود" }, { status: 404 });
@@ -72,7 +59,7 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
 
     // لا نُسرّب userId للاستجابة العامة — كان مطلوباً فقط للتحقق أعلاه
     const { userId: _omit, subscription, ...storePublic } = product.store;
-    const { costPrice: _privateCost, ...publicProduct } = product;
+    const { store: _privateStore, ...publicProduct } = product;
     const responseProduct = {
       ...publicProduct,
       store: { ...storePublic, isFollowing },
@@ -81,18 +68,17 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
         : {}),
     };
 
-    // عدّاد مشاهدات تقريبي — لا يحتاج دقة معاملاتية، increment بسيط يكفي
-    await prisma.product.update({
-      where: { id: params.id },
-      data: { viewCount: { increment: 1 } },
-    });
-
-    // ⚠️ تحليلات التسويق: وسم utm (إن وُجد برابط الزيارة) + حدث PRODUCT_VIEW.
-    // كوكي الإسناد أول لمسة فقط — راجع persistAttributionCookie بـlib/analytics.ts
     const utm = readUtmFromUrl(req.url);
-    const res = NextResponse.json({ product: responseProduct });
+    const res = NextResponse.json({ product: responseProduct }, {
+      headers: { "Cache-Control": "private, no-store", "Server-Timing": `product-read;dur=${readMs.toFixed(1)}` },
+    });
     persistAttributionCookie(req, res, utm, product.id);
-    await recordEvent({ type: "PRODUCT_VIEW", storeId: product.store.id, productId: product.id, ...utm });
+    // Next after() extends invocation lifetime; tracking is best-effort, not a
+    // prerequisite for displaying the product. Do not delay checkout or reads.
+    after(async () => {
+      try { await recordProductView(product.id, product.store.id, utm); }
+      catch (error) { console.error("[product-view]", error); }
+    });
     return res;
   } catch (err) {
     console.error("[GET /api/products/:id]", err);
