@@ -6,6 +6,7 @@ import "@fontsource/aref-ruqaa/400.css";
 import "@fontsource/aref-ruqaa/700.css";
 import { UserProvider } from "./providers";
 import PublicMobileNavigation from "@/components/layout/PublicMobileNavigation";
+import CloudflareAnalytics from "@/components/layout/CloudflareAnalytics";
 
 const readex = Readex_Pro({
   subsets: ["arabic", "latin"],
@@ -45,6 +46,7 @@ export default function RootLayout({
     <html lang="ar" dir="rtl" className={`${readex.variable} ${amiri.variable}`}>
       <body>
         <UserProvider><PublicMobileNavigation>{children}</PublicMobileNavigation></UserProvider>
+        <CloudflareAnalytics />
       </body>
     </html>
   );
