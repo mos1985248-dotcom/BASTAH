@@ -52,13 +52,22 @@ export type AuthedUser = PrismaUser & {
 /** يرجع المستخدم الحالي أو null — لا يرمي خطأ (للاستخدام في صفحات عامة) */
 export async function getCurrentUser(): Promise<AuthedUser | null> {
   const supabase = await getSupabaseServerClient();
+  const authStart = performance.now();
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
+  const identityMs = performance.now() - authStart;
+  if (error || !data.user) {
+    if (identityMs >= 500) console.warn("[auth-timing]", { identityMs: Math.round(identityMs), profileMs: null });
+    return null;
+  }
 
+  const profileStart = performance.now();
   let user = await prisma.user.findUnique({
     where: { supabaseId: data.user.id },
     include: { store: { select: { id: true, slug: true, status: true } } },
   });
+  const profileMs = performance.now() - profileStart;
+  // Durations only: no tokens, identifiers, profile data or connection URLs.
+  if (identityMs + profileMs >= 500) console.warn("[auth-timing]", { identityMs: Math.round(identityMs), profileMs: Math.round(profileMs) });
 
   // ⚠️ شفاء ذاتي: جلسة Supabase صالحة لكن لا صفّ مطابق بجدولنا — يحدث
   // فعلياً حين يُعيد رابط تأكيد البريد المستخدم لصفحة لا تستدعي
