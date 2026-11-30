@@ -13,7 +13,14 @@ function normalize(raw,key){
   if(key==="DIRECT_URL"&&u.port!=="5432"&&u.port!=="")throw Error("DIRECT_URL must use session/direct port 5432");
   u.searchParams.set("schema","bastah_perf_fixture");
   u.searchParams.set("sslmode","require");
-  if(key==="DATABASE_URL"&&u.port==="6543")u.searchParams.set("pgbouncer","true");
+  if(key==="DATABASE_URL"){
+    // Compare with the previous session-mode baseline. Only the verified test
+    // Supavisor host can be converted; never transform arbitrary/direct hosts.
+    if(!pooled)throw Error("Test runtime requires a verified Supavisor pooler URL");
+    u.port="6543";
+    u.searchParams.set("pgbouncer","true");
+    u.searchParams.set("connection_limit","10");
+  }
   if(key==="DATABASE_URL") {
     const current=u.searchParams.get("connection_limit");
     console.log("Test runtime pool limit:", current && /^\\d+$/.test(current) ? current : "Prisma default");
