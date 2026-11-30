@@ -11,6 +11,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { prisma } from "./prisma";
 import type { User as PrismaUser, UserRole } from "@prisma/client";
 import { normalizeSaudiMobile } from "./phone";
+import { canBootstrapAdmin } from "./access-security";
 
 export class AuthError extends Error {
   constructor(message: string, public status: number = 401) {
@@ -122,7 +123,7 @@ export async function getCurrentUser(): Promise<AuthedUser | null> {
   // لإنشاء أول حساب SUPER_ADMIN بالمشروع (لا seed، لا مسار API). نفس مبدأ
   // الشفاء الذاتي أعلاه: أي دخول بهذا البريد تحديداً يُرقّى تلقائياً،
   // idempotent (لا يُعاد التحديث لو الدور مطابق أصلاً).
-  if (process.env.ADMIN_EMAIL && user.email === process.env.ADMIN_EMAIL && user.role !== "SUPER_ADMIN") {
+  if (user.role !== "SUPER_ADMIN" && canBootstrapAdmin(process.env.ADMIN_EMAIL, user.email, data.user)) {
     user = await prisma.user.update({
       where: { id: user.id },
       data: { role: "SUPER_ADMIN" },
