@@ -28,7 +28,7 @@ export async function submitOrderBankTransferProof(params: {
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, buyerId: true, paymentMethod: true, paymentStatus: true, status: true, storeId: true },
+    select: { id: true, buyerId: true, paymentMethod: true, paymentStatus: true, status: true, storeId: true, bankTransferSubmittedAt: true },
   });
 
   if (!order || order.buyerId !== buyerId) {
@@ -40,6 +40,8 @@ export async function submitOrderBankTransferProof(params: {
   if (order.paymentStatus !== "PENDING" || order.status !== "PENDING") {
     throw new OrderBankTransferError("تم تأكيد دفع هذا الطلب بالفعل", 409);
   }
+
+  if (order.bankTransferSubmittedAt) throw new OrderBankTransferError("سبق رفع إيصال لهذا الطلب وهو بانتظار المراجعة", 409);
 
   try {
     await validateImageBuffer(proofImageBuffer);
@@ -61,15 +63,15 @@ export async function submitOrderBankTransferProof(params: {
   if (error) throw new OrderBankTransferError("تعذّر حفظ الإيصال", 502);
 
   const proofUrl = registeredProofUrl(orderId, key);
-  try {
-    const update = await prisma.order.updateMany({
-      where: { id: orderId, buyerId, paymentMethod: "BANK_TRANSFER", status: "PENDING", paymentStatus: "PENDING", bankTransferSubmittedAt: null },
-      data: { bankTransferReference: referenceNumber, bankTransferProofUrl: proofUrl, bankTransferSubmittedAt: new Date() },
-    });
-    if (update.count !== 1) throw new OrderBankTransferError("سبق رفع الإيصال أو تغيّرت حالة الطلب", 409);
-  } catch (err) {
+  // On an ambiguous database failure keep the private object: the update may
+  // have committed. Remove only when the guard definitively rejected the write.
+  const update = await prisma.order.updateMany({
+    where: { id: orderId, buyerId, paymentMethod: "BANK_TRANSFER", status: "PENDING", paymentStatus: "PENDING", bankTransferSubmittedAt: null },
+    data: { bankTransferReference: referenceNumber, bankTransferProofUrl: proofUrl, bankTransferSubmittedAt: new Date() },
+  });
+  if (update.count !== 1) {
     await bucket.remove([path]).catch(() => {});
-    throw err;
+    throw new OrderBankTransferError("سبق رفع الإيصال أو تغيّرت حالة الطلب", 409);
   }
   return prisma.order.findUniqueOrThrow({
     where: { id: orderId },
