@@ -2,7 +2,9 @@
 // المنطق (الجلب والكمية والحذف والمفضلة والتجميع حسب المتجر) كما كان حرفياً؛ التغيير في العرض فقط.
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { invalidateNavCounts } from "@/lib/nav-counts";
 import { ArrowLeft, Info, ShoppingCart } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { useCurrentUser } from "../providers";
@@ -71,6 +73,7 @@ export default function CartPage() {
     try {
       const qs = variantId ? `?variantId=${variantId}` : "";
       await api.delete(`/api/cart/${productId}${qs}`);
+      invalidateNavCounts();
     } catch {
       setItems(prev);
     } finally {
@@ -88,6 +91,7 @@ export default function CartPage() {
     try {
       if (isFav) await api.delete(`/api/wishlist/${productId}`);
       else await api.post("/api/wishlist", { productId });
+      invalidateNavCounts();
     } catch {
       setFavoriteIds((prev) => {
         const next = new Set(prev);
@@ -107,15 +111,12 @@ export default function CartPage() {
     </SiteShell>
   );
 
-  if (userLoading) return shell(<CartLoading />);
-  if (!user) return shell(guestCartEnabled ? <GuestCart /> : <CartLoginPrompt />);
-
-  const groups = items.reduce<Record<string, { storeName: string; storeSlug: string; items: CartItemData[] }>>((acc, item) => {
+  const groups = useMemo(()=>items.reduce<Record<string, { storeName: string; storeSlug: string; items: CartItemData[] }>>((acc, item) => {
     const sid = item.product.store.id;
     if (!acc[sid]) acc[sid] = { storeName: item.product.store.nameAr, storeSlug: item.product.store.slug, items: [] };
     acc[sid].items.push(item);
     return acc;
-  }, {});
+  }, {}),[items]);
   const storeIds = Object.keys(groups);
   // نفس شرط CartStoreGroup: منتج غير نشط أو نفدت كميته يمنع المتابعة (الشريط الثابت كان لا يلتزم به)
   const hasIssue = items.some(
@@ -126,6 +127,9 @@ export default function CartPage() {
   const subtotal = items.reduce((s, i) => s + (i.variant?.price ?? i.product.price) * i.quantity, 0);
   const totalDiscount = storeIds.reduce((sum, id) => sum + (discounts[id] ?? 0), 0);
   const grandTotal = Math.max(0, Math.round((subtotal - totalDiscount) * 100) / 100);
+
+  if (userLoading) return shell(<CartLoading />);
+  if (!user) return shell(guestCartEnabled ? <GuestCart /> : <CartLoginPrompt />);
 
   return (
     <SiteShell>
@@ -186,14 +190,13 @@ export default function CartPage() {
             <p className={c.stickyLabel}>قيمة المنتجات</p>
             <p className={c.stickyTotal}>{grandTotal} ر.س</p>
           </div>
-          <a
-            href={hasIssue ? undefined : `/checkout?store=${storeIds[0]}`}
-            aria-disabled={hasIssue}
+          {hasIssue?<span className={c.stickyBtn} aria-disabled="true">إتمام الطلب</span>:<Link prefetch={false}
+            href={`/checkout?store=${storeIds[0]}`}
             className={c.stickyBtn}
           >
             إتمام الطلب
             <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
-          </a>
+          </Link>}
         </div>
       )}
     </SiteShell>

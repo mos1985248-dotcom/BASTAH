@@ -3,7 +3,8 @@
 // راجع التعليق بالسكيما). لا يمس /api/checkout مباشرة؛ الواجهة تجمّع عناصر
 // السلة حسب storeId وتستدعي /api/checkout الحالي مرة لكل متجر.
 
-import { NextRequest, NextResponse } from "next/server";
+import { checkoutTiming } from "@/lib/checkout-performance";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
 import { readAttributionCookie, recordEvent } from "@/lib/analytics";
@@ -30,16 +31,19 @@ const CART_ITEM_SELECT = {
 } as const;
 
 export async function GET() {
+  const timing=checkoutTiming("cart-read");
   try {
-    const user = await requireUser();
+    const user = await requireUser();timing.mark("auth");
     const items = await prisma.cartItem.findMany({
       where: { userId: user.id },
       select: CART_ITEM_SELECT,
       orderBy: { createdAt: "desc" },
     });
+    timing.mark("items");
     const storeIds = [...new Set(items.map(item => item.product.store.id))];
     const access = await Promise.all(storeIds.map(storeId => getFeature(storeId, "coupons")));
-    return NextResponse.json({ items, couponStores: storeIds.filter((_, index) => access[index].allowed) });
+    timing.mark("coupons");
+    return NextResponse.json({ items, couponStores: storeIds.filter((_, index) => access[index].allowed) },{headers:timing.headers()});
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[GET /api/cart]", err);
@@ -48,8 +52,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const timing=checkoutTiming("cart-add");
   try {
-    const user = await requireUser();
+    const user = await requireUser();timing.mark("auth");
     const parsed = addSchema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: "بيانات غير صالحة" }, { status: 400 });
     const { productId, quantity } = parsed.data;
@@ -77,6 +82,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    timing.mark("product");
     // ⚠️ findUnique لا يقبل null لحقل ضمن @@unique مركّب (SQL لا يضمن
     // تفرّد NULL بقيود Unique) — يرفضه Prisma برسالة "must not be null"
     // بلا استثناء، بغض النظر عن أي إعداد. findFirst لا يحمل هذا القيد
@@ -100,13 +106,14 @@ export async function POST(req: NextRequest) {
           select: CART_ITEM_SELECT,
         });
 
+    timing.mark("write");
     const attribution = readAttributionCookie(req);
-    await recordEvent({
+    after(async()=>{await recordEvent({
       type: "ADD_TO_CART", storeId: product.storeId, productId: product.id,
       utmSource: attribution?.utmSource, utmMedium: attribution?.utmMedium, utmCampaign: attribution?.utmCampaign,
-    });
+    });});
 
-    return NextResponse.json({ item }, { status: 201 });
+    return NextResponse.json({ item }, { status: 201,headers:timing.headers() });
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[POST /api/cart]", err);

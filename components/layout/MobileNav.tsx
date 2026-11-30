@@ -1,5 +1,6 @@
 // قائمة الجوال والتابلت: الروابط الحالية مع تمييز قسم السوق النشط.
 "use client";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, ChevronLeft, Grid2X2, Heart, Home, Newspaper, ShoppingCart, Store, Tags } from "lucide-react";
 import { NAV_LINKS, isNavActive, useNavHash } from "./NavLinks";
@@ -46,9 +47,9 @@ export default function MobileNav({ onNavigate }: { onNavigate: () => void }) {
           <a href="/favorites" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/favorites") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/favorites") ? "page" : undefined}>
             <Heart size={18} strokeWidth={1.7} aria-hidden="true" />المفضلة
           </a>
-          <a href="/cart" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/cart") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/cart") ? "page" : undefined}>
+          <Link prefetch={false} href="/cart" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/cart") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/cart") ? "page" : undefined}>
             <ShoppingCart size={18} strokeWidth={1.7} aria-hidden="true" />سلة التسوق
-          </a>
+          </Link>
         </div>
       </nav>
     </div>

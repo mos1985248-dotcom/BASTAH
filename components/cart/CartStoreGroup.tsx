@@ -76,12 +76,12 @@ export default function CartStoreGroup({
     }
     let current = true;
     setPreviewLoading(true);
-    api.post<CheckoutPreview>("/api/checkout/preview", {
+    const timer=setTimeout(()=>{api.post<CheckoutPreview>("/api/checkout/preview", {
       storeId, items: orderItems, couponCode, addressId, paymentMethod: "CREDIT_CARD",
     }).then(data => { if (current) setPreview(data); })
       .catch(() => { if (current) setPreview(null); })
-      .finally(() => { if (current) setPreviewLoading(false); });
-    return () => { current = false; };
+      .finally(() => { if (current) setPreviewLoading(false); });},250);
+    return () => { current = false; clearTimeout(timer); };
   }, [storeId, addressId, hasIssue, orderItems, couponCode]);
 
   return (

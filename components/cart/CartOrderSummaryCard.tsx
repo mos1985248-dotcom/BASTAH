@@ -1,5 +1,6 @@
 // components/cart/CartOrderSummaryCard.tsx
 // عرض فقط: الحساب كله من /api/checkout/preview (CartStoreGroup) — لا حساب مستقل هنا.
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
 import { t } from "@/theme";
@@ -63,13 +64,7 @@ export default function CartOrderSummaryCard({
       {showPreview && preview.taxAmount > 0 && <p className={s.vatNote}>شامل ضريبة القيمة المضافة</p>}
 
       <div className={s.actions}>
-        <a
-          href={disabled ? undefined : `/checkout?store=${storeId}`}
-          aria-disabled={disabled}
-          className={s.checkout}
-        >
-          إتمام الطلب
-        </a>
+        {disabled?<span aria-disabled="true" className={s.checkout}>إتمام الطلب</span>:<Link prefetch={false} href={`/checkout?store=${storeId}`} className={s.checkout}>إتمام الطلب</Link>}
         {disabled && <p className={s.blocked}>أزل المنتجات غير المتاحة لمتابعة الطلب</p>}
         <a href="/marketplace" className={s.continue}>متابعة التسوّق</a>
       </div>

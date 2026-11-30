@@ -2,6 +2,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { invalidateNavCounts } from "@/lib/nav-counts";
 import { api, ApiError } from "@/lib/api-client";
 import { useCurrentUser } from "../providers";
 import { useCheckoutCoupon } from "@/hooks/useCheckoutCoupon";
@@ -135,6 +136,7 @@ function CheckoutContent() {
         return api.delete(`/api/cart/${product.id}${query}`).catch(() => {});
       }));
       coupon.clear();
+      if(!directProduct)invalidateNavCounts();
       window.location.href = result.paymentUrl ?? `/orders/${result.orderId}`;
     } catch (err) {
       setPlaceError(err instanceof ApiError ? err.message : "تعذّر إتمام الطلب");

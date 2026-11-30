@@ -11,6 +11,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { skipDuplicateShoppingAuth } from "@/lib/shopping-auth-paths";
 import { apiRateLimit, checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
@@ -20,6 +21,9 @@ const ADMIN_ONLY_PREFIXES = ["/admin"];
 const PLATFORM_HOSTS = new Set(
   [
     "localhost:3000",
+    "bastah-three.vercel.app",
+    "bastah-mos1985248-dotcom.vercel.app",
+    "bastah-git-main-mos1985248-dotcom.vercel.app",
     "basita.sa",
     "www.basita.sa",
     process.env.NEXT_PUBLIC_APP_HOST,
@@ -30,7 +34,7 @@ const PLATFORM_HOSTS = new Set(
 // ⚠️ نستدعي الـAPI الداخلي عبر دومين المنصة الثابت (NEXT_PUBLIC_APP_URL)
 // لا عبر دومين الزائر المخصص نفسه — الاعتماد على DNS/SSL دومين خارجي
 // (قد لا يكون مضبوطاً بعد) فقط لحل اسمه غير آمن ويُبطئ كل طلب بلا داعٍ.
-const INTERNAL_API_BASE = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const INTERNAL_API_BASE = process.env.VERCEL_ENV === "production" ? "https://bastah-three.vercel.app" : process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 function withSecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set("X-Content-Type-Options", "nosniff");
@@ -58,7 +62,7 @@ export async function middleware(request: NextRequest) {
     try {
       const resolveUrl = new URL("/api/internal/resolve-domain", INTERNAL_API_BASE);
       resolveUrl.searchParams.set("host", host);
-      const res = await fetch(resolveUrl);
+      const res = await fetch(resolveUrl, {signal:AbortSignal.timeout(1500)});
       const { slug } = (await res.json()) as { slug: string | null };
       if (slug) {
         const rewritten = request.nextUrl.clone();
@@ -116,7 +120,7 @@ export async function middleware(request: NextRequest) {
     /^\/api\/products\/[^/]+$/.test(pathname)
   );
   const skipAnonymousAuth = publicRead && !request.headers.has("cookie") && !request.headers.has("authorization");
-  if (supabaseUrl && supabaseKey && !skipAnonymousAuth) {
+  if (supabaseUrl && supabaseKey && !skipAnonymousAuth && !skipDuplicateShoppingAuth(pathname,request.method)) {
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {

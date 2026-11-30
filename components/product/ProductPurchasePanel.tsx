@@ -1,5 +1,6 @@
 // components/product/ProductPurchasePanel.tsx
 // عرض فقط: منطق الشراء كله في hooks/useProductPurchase (لم يتغيّر).
+import Link from "next/link";
 import { AlertTriangle, Check, Loader2, ShoppingBag } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import ProductTrustBar from "./ProductTrustBar";
@@ -92,9 +93,9 @@ export default function ProductPurchasePanel(p: Props) {
           </>
         )}
         {p.addedToCart && (
-          <a href="/cart" className={s.cartLink}>
+          <Link href="/cart" prefetch={false} className={s.cartLink}>
             الانتقال إلى السلة ←
-          </a>
+          </Link>
         )}
       </div>
 

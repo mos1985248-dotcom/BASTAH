@@ -1,3 +1,4 @@
+import { checkoutTiming } from "@/lib/checkout-performance";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -6,9 +7,10 @@ import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
 import { getFeature } from "@/lib/entitlements";
 
 export async function GET(req:NextRequest) {
-  const json = (body:unknown,status=200) => NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}});
+  const timing=checkoutTiming("direct-checkout-item");
+  const json = (body:unknown,status=200) => NextResponse.json(body,{status,headers:timing.headers()});
   try {
-    await requireUser();
+    await requireUser();timing.mark("auth");
     const q=req.nextUrl.searchParams;
     const parsed=z.object({storeId:z.string().cuid(),productId:z.string().cuid(),variantId:z.string().cuid().optional(),quantity:z.coerce.number().int().min(1).max(99)}).safeParse({storeId:q.get("storeId"),productId:q.get("productId"),variantId:q.get("variantId")??undefined,quantity:q.get("quantity")});
     if(!parsed.success)return json({error:"بيانات المنتج غير صالحة"},400);
@@ -19,7 +21,9 @@ export async function GET(req:NextRequest) {
     const variant=variantId?variants.find(v=>v.id===variantId):null;
     if((variantId&&!variant)||(!variantId&&variants.length))return json({error:"اختر خيار المنتج الصحيح"},400);
     if(quantity>Math.min(product.quantity,variant?.quantity??product.quantity))return json({error:"الكمية المتاحة غير كافية"},409);
+    timing.mark("product");
     const coupons=await getFeature(storeId,"coupons");
+    timing.mark("coupons");
     return json({items:[{id:"direct:"+productId,quantity,variantId:variant?.id??null,variant:variant??null,product:publicProduct}],couponStores:coupons.allowed?[storeId]:[]});
   }catch(e){if(e instanceof AuthError)return json({error:e.message},e.status);return json({error:"تعذّر تحميل المنتج"},503);}
 }
