@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, perf/product-detail-candidate]
     paths:
+      - 'app/layout.tsx'
       - '.github/workflows/performance.yml'
       - 'tests/performance/**'
       - 'lib/product-detail-read.ts'

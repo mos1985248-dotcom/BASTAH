@@ -10,7 +10,7 @@ import PublicMobileNavigation from "@/components/layout/PublicMobileNavigation";
 const readex = Readex_Pro({
   subsets: ["arabic", "latin"],
   // Readex Pro is variable: one font per script instead of five static weights.
-  weight: "300 700",
+  weight: "variable",
   display: "swap",
   variable: "--font-readex",
 });
