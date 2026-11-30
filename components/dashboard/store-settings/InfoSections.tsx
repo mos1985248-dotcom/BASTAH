@@ -52,6 +52,7 @@ export function ContactSection({ ctx }: { ctx: StoreSettingsCtx }) {
             dir="ltr"
             placeholder="https://youtube.com/..."
           />
+          <span className={s.note}>أضف رابط YouTube أو Vimeo أو ملف فيديو MP4 عبر HTTPS ليظهر بجوار قصة البسطة.</span>
         </div>
       </div>
     </Panel>

@@ -6,6 +6,8 @@ import { uiVars } from "@/components/ui/vars";
 import sec from "./sections.module.css";
 import type { StoreDetail } from "./types";
 import s from "./about.module.css";
+import StoreStoryVideo from "./StoreStoryVideo";
+import { resolveStoreVideo } from "@/lib/store-video";
 
 const PLATFORM_BADGES: { label: string; Icon: LucideIcon }[] = [
   { label: "منتج سعودي", Icon: Leaf },
@@ -16,6 +18,7 @@ const PLATFORM_BADGES: { label: string; Icon: LucideIcon }[] = [
 
 export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
   const image = store.bannerImages?.[0] ?? null;
+  const video = resolveStoreVideo(store.publicInfo?.videoUrl);
   const badges: { label: string; Icon: LucideIcon }[] = [
     ...(store.isVerified ? [{ label: "بسطة موثّقة", Icon: BadgeCheck }] : []),
     ...(store.publicInfo?.storyTags ?? []).map((label) => ({ label, Icon: Tag })),
@@ -28,7 +31,7 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
       className={sec.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
-      <div className={s.story}>
+      <div className={`${s.story} ${video ? s.storyHasVideo : s.storyFull}`}>
         <div className={s.storyCard}>
           {image && <div className={s.storyImage} role="img" aria-label={`صورة من ${store.nameAr}`} style={{ backgroundImage: `url(${image})` }} />}
           <div className={s.storyBody}>
@@ -43,6 +46,9 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
           </div>
         </div>
 
+        {video && <StoreStoryVideo key={video.href} video={video} />}
+      </div>
+
         <div className={s.trust}>
           <h2 className={s.trustTitle} style={{ fontFamily: t.typography.fontFamily.display }}>تسوّق من بسطتنا بثقة</h2>
           <ul className={s.badges}>
@@ -54,7 +60,6 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
             ))}
           </ul>
         </div>
-      </div>
     </section>
   );
 }

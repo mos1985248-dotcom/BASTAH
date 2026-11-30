@@ -185,3 +185,52 @@
   .storyText { font-size: 13px; line-height: 1.95; }
   .storySeal { margin-top: 12px; }
 }
+
+/* Trust strip uses the same compact green/gold visual language as metrics. */
+.storyFull { grid-template-columns: minmax(0, 1fr); }
+.storyHasVideo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.storyHasVideo .storyCard { display: flex; flex-direction: column; }
+.storyHasVideo .storyBody { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.storyFull .storyText { max-width: 800px; margin-inline: auto; }
+.trust {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--ui-green);
+  background: var(--ui-green-deep);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  text-align: center;
+}
+.trustTitle { margin: 0; font-size: 17px; font-weight: 500; color: var(--ui-gold); }
+.badges { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; }
+.badge {
+  flex: 1 1 auto; justify-content: center; min-height: 36px;
+  padding: 5px 10px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ui-card);
+  font-size: 13px; font-weight: 400; text-align: center;
+}
+.badge svg { color: var(--ui-gold); }
+.storyVideoCard {
+  display: flex; flex-direction: column; min-width: 0; justify-content: center;
+  overflow: hidden; border: 1px solid var(--ui-gold); border-radius: 24px;
+  background: var(--ui-green-deep); padding: 12px;
+}
+.storyVideoTitle { margin: 2px 0 10px; color: var(--ui-gold); font-size: 19px; font-weight: 500; text-align: center; }
+.storyVideoFrame { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; border-radius: 14px; background: #10251b; color: #fff; }
+.storyVideoFrame iframe, .storyVideoFrame video { width: 100%; height: 100%; border: 0; object-fit: contain; }
+.storyVideoPlay { display: flex; flex-direction: column; align-items: center; gap: 10px; border: 0; background: transparent; color: #fff; padding: 16px; font: inherit; font-size: 14px; cursor: pointer; text-align: center; text-decoration: none; }
+.storyVideoPlay svg { color: var(--ui-gold); }
+.storyVideoLink { margin-top: 8px; text-align: center; color: var(--ui-card); font-size: 12px; }
+@media (max-width: 900px) { .storyHasVideo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .trust { padding: 8px; gap: 3px; margin-top: 8px; }
+  .trustTitle { width: 100%; font-size: 15px; }
+  .badges { width: 100%; flex: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px; }
+  .badge { min-height: 30px; font-size: 11px; padding: 3px 4px; }
+  .storyVideoCard { padding: 8px; border-radius: 20px; }
+  .storyVideoTitle { font-size: 16px; }
+}

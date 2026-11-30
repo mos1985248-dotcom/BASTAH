@@ -9,6 +9,7 @@ import StoreInfoGrid from "./StoreInfoGrid";
 import StoreHeroActions from "./StoreHeroActions";
 import type { StoreDetail } from "./types";
 import s from "./hero.module.css";
+import { resolveStoreVideo } from "@/lib/store-video";
 
 export default function StoreHero({ store }: { store: StoreDetail }) {
   const { following, followers, busy, toggle } = useStoreFollow(
@@ -20,6 +21,7 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
   const years = yearsActiveFrom(store.createdAt);
   const initial = store.nameAr.trim().charAt(0);
   const info = store.publicInfo;
+  const video = resolveStoreVideo(info?.videoUrl);
 
   const stats: { value: string; label: string }[] = [
     { value: String(store.totalProducts), label: "منتج" },
@@ -59,8 +61,8 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
                 يشحن إلى {info?.shippingCoverage ?? "كل مناطق المملكة"}
               </span>
               {years > 0 && <span>نشط منذ {years} {years === 1 ? "سنة" : "سنوات"}</span>}
-              {info?.videoUrl && (
-                <a href={info.videoUrl} target="_blank" rel="noopener noreferrer" className={s.metaItem}>
+              {video && (
+                <a href="#store-story-video" className={s.metaItem}>
                   <Play size={14} strokeWidth={1.9} aria-hidden="true" />
                   جولة بالفيديو
                 </a>
