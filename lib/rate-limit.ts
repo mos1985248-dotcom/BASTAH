@@ -15,6 +15,7 @@
 // تلقائياً من غير أي تعديل إضافي. **هذا السلوك مقصود فقط للتطوير المحلي —
 // لا تنشري على الإنتاج بدون Upstash فعلي، لأن التحديد يكون معطّل بالكامل.**
 
+import { enforceCriticalLimit } from "./critical-rate-limit";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
@@ -76,17 +77,11 @@ export async function checkAiRateLimit(
     admin: aiAdminLimit,
   };
   const limiter = limiterMap[role] ?? aiGuestLimit;
-  if (process.env.NODE_ENV !== "production") return checkRateLimit(limiter, identifier);
-  const unavailable = { allowed: false, remaining: 0, resetAt: 0, unavailable: true };
-  if (!limiter) return unavailable;
-  try {
-    const result = await limiter.limit(identifier);
-    if ("reason" in result && result.reason === "timeout") return unavailable;
-    return { allowed: result.success, remaining: result.remaining, resetAt: result.reset };
-  } catch {
-    console.warn("[ai-rate-limit] unavailable");
-    return unavailable;
-  }
+  return checkCriticalRateLimit(limiter, identifier);
+}
+
+export function checkCriticalRateLimit(limiter: Ratelimit | null, key: string): Promise<RateLimitResult> {
+  return enforceCriticalLimit(limiter, key, process.env.NODE_ENV === "production");
 }
 
 interface RateLimitResult {
