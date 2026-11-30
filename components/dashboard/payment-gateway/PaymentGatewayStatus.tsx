@@ -2,6 +2,7 @@
 // عرض فقط — يعكس حرفياً ما يرجعه GET /api/stores/payment-gateway
 // (connected, publishableKey, connectedAt). السرّ لا يظهر هنا أبداً لأن
 // الـAPI نفسه لا يعيده إطلاقاً.
+import MoyasarVerificationCode from "./MoyasarVerificationCode";
 import { CreditCard, ShieldCheck } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import StatusBadge from "@/components/dashboard/ui/StatusBadge";
@@ -37,6 +38,7 @@ export default function PaymentGatewayStatus({ publishableKey, connectedAt, webh
           </div>
           <p className={s.help}>استخدم هذا الرابط في ميسر بنفس السر المحفوظ وأعد إرسال رمز التوثيق. تحقق من ظهور الحالة موثّق في لوحة ميسر.</p>
         </div>
+        <MoyasarVerificationCode endpoint="/api/stores/payment-gateway/verification-code"/>
         <p className={s.note}>
           <ShieldCheck size={15} strokeWidth={1.8} aria-hidden="true" />
           المفتاح السري وسر الـ Webhook محفوظان ومشفَّران — لا يُعرَضان هنا لأي طرف بعد الحفظ.

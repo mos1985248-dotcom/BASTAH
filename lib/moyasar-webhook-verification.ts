@@ -16,8 +16,8 @@ export async function verifyMoyasarWebhook(event: NonNullable<ReturnType<typeof 
       headers:{"Content-Type":"application/json",Authorization:"Basic " + Buffer.from(secretKey + ":").toString("base64")},
       body:JSON.stringify({code:event.code}),
     });
-    if (!response.ok) return false;
+    if (!response.ok) { console.warn("[moyasar-verification-provider]", { status: response.status }); return false; }
     const result = await response.json();
     return result.id === event.webhookId && result.verified === true;
-  } catch { return false; }
+  } catch { console.warn("[moyasar-verification-provider] unavailable"); return false; }
 }

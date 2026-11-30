@@ -13,6 +13,8 @@ import { applyMoyasarSubscriptionPaymentStatus } from "@/lib/subscription-paymen
 
 import { parseMoyasarVerification, verifyMoyasarWebhook } from "@/lib/moyasar-webhook-verification";
 
+import { retainVerificationCode } from "@/lib/moyasar-verification-code";
+
 interface MoyasarWebhookPayload {
   id: string;
   type?: string;
@@ -41,12 +43,13 @@ export async function POST(req: NextRequest) {
     const event = parseMoyasarVerification(payload);
     const secret = process.env.PLATFORM_MOYASAR_WEBHOOK_SECRET;
     const key = process.env.PLATFORM_MOYASAR_SECRET_KEY;
-    if (!event) return NextResponse.json({ error: "بيانات التوثيق غير صالحة" }, { status: 400 });
-    if (!secret || !key) return NextResponse.json({ error: "بوابة المنصة غير مهيأة" }, { status: 503 });
-    if (!verifyMoyasarSecretToken(event.secretToken, secret)) return NextResponse.json({ error: "سر التوثيق غير مطابق" }, { status: 401 });
+    if (!event) { console.warn("[moyasar-platform-verification] invalid_event"); return NextResponse.json({ error: "بيانات التوثيق غير صالحة" }, { status: 400 }); }
+    if (!secret || !key) { console.warn("[moyasar-platform-verification] missing_configuration"); return NextResponse.json({ error: "بوابة المنصة غير مهيأة" }, { status: 503 }); }
+    if (!verifyMoyasarSecretToken(event.secretToken, secret)) { console.warn("[moyasar-platform-verification] secret_mismatch"); return NextResponse.json({ error: "سر التوثيق غير مطابق" }, { status: 401 }); }
     const verified = await verifyMoyasarWebhook(event, key);
-    console.info("[moyasar-platform-verification]", { verified });
-    return NextResponse.json({ verified }, { status: verified ? 200 : 502 });
+    const stored = !verified && await retainVerificationCode("platform", secret, event.code, event.webhookId);
+    console.info("[moyasar-platform-verification]", { verified, stored });
+    return NextResponse.json({ received: true, verified }, { status: verified || stored ? 200 : 502 });
   }
 
   if (!payload?.data?.id) {

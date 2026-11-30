@@ -24,6 +24,8 @@ import { syncGuestInvoice } from "@/lib/guest-moyasar";
 
 import { parseMoyasarVerification, verifyMoyasarWebhook } from "@/lib/moyasar-webhook-verification";
 
+import { retainVerificationCode } from "@/lib/moyasar-verification-code";
+
 interface MoyasarWebhookPayload {
   id: string; // معرّف الحدث الفريد
   type?: string;
@@ -52,7 +54,7 @@ export async function POST(req: NextRequest) {
   if (payload?.type === "webhook_verification") {
     const event = parseMoyasarVerification(payload);
     const storeId = req.nextUrl.searchParams.get("storeId");
-    if (!event || !storeId || !/^[a-zA-Z0-9_-]{1,100}$/.test(storeId)) return NextResponse.json({ error: "استخدم رابط التوثيق الخاص ببسطتك من لوحة التاجر" }, { status: 400 });
+    if (!event || !storeId || !/^[a-zA-Z0-9_-]{1,100}$/.test(storeId)) { console.warn("[moyasar-merchant-verification] invalid_event_or_store"); return NextResponse.json({ error: "استخدم رابط التوثيق الخاص ببسطتك من لوحة التاجر" }, { status: 400 }); }
     try {
       const sub = await prisma.storeSubscription.findUnique({
         where: { storeId },
@@ -60,12 +62,15 @@ export async function POST(req: NextRequest) {
       });
       if (!sub?.merchantGatewayWebhookSecret || !sub.merchantMoyasarSecretKeyEnc ||
           !verifyMoyasarSecretToken(event.secretToken, decryptIfEncrypted(sub.merchantGatewayWebhookSecret))) {
+        console.warn("[moyasar-merchant-verification] missing_configuration_or_secret_mismatch");
         return NextResponse.json({ error: "بيانات الربط غير مطابقة" }, { status: 401 });
       }
       const verified = await verifyMoyasarWebhook(event, decryptIfEncrypted(sub.merchantMoyasarSecretKeyEnc));
-      console.info("[moyasar-merchant-verification]", { verified });
-      return NextResponse.json({ verified }, { status: verified ? 200 : 502 });
+      const stored = !verified && await retainVerificationCode(`merchant:${storeId}`, decryptIfEncrypted(sub.merchantGatewayWebhookSecret), event.code, event.webhookId);
+      console.info("[moyasar-merchant-verification]", { verified, stored });
+      return NextResponse.json({ received: true, verified }, { status: verified || stored ? 200 : 502 });
     } catch {
+      console.warn("[moyasar-merchant-verification] unavailable");
       return NextResponse.json({ error: "تعذّر توثيق الرابط" }, { status: 503 });
     }
   }
