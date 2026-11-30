@@ -133,3 +133,55 @@
 @media (max-width: 767px) {
   .storyTitle, .trustTitle { font-size: 20px; font-weight: 500; } .storyText { font-size: 14px; font-weight: 400; } .infoValue, .badge { font-weight: 500; }
 }
+
+/* A heritage manuscript frame: CSS-only ornament, no extra media downloads. */
+.storyCard {
+  position: relative;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--ui-gold);
+  background: var(--ui-green-deep);
+  box-shadow: 0 3px 14px rgb(41 51 31 / 8%);
+}
+.storyImage {
+  border-radius: 21px 21px 0 0;
+  border-bottom: 3px double var(--ui-gold);
+}
+.storyBody {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  margin: 0;
+  padding: 26px 32px 24px;
+  border: 3px double #c3a06a;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at center, #faf4e6 0%, #f2e5c9 100%);
+  text-align: center;
+}
+.storyImage + .storyBody { border-top: 0; border-radius: 0 0 20px 20px; }
+.storyCorner, .storyCornerEnd {
+  position: absolute;
+  inset-block-start: 8px;
+  width: 22px;
+  height: 22px;
+  border-block-start: 1px solid #ac8043;
+  pointer-events: none;
+}
+.storyCorner { inset-inline-start: 8px; border-inline-start: 1px solid #ac8043; border-start-start-radius: 10px; }
+.storyCornerEnd { inset-inline-end: 8px; border-inline-end: 1px solid #ac8043; border-start-end-radius: 10px; }
+.storyOrnament, .storySeal { display: flex; align-items: center; justify-content: center; gap: 9px; color: #ab8044; }
+.storyOrnament { margin: 0 auto 8px; }
+.storySeal { margin: 17px auto 0; opacity: .85; }
+.storyOrnament span, .storySeal span { width: 42px; height: 1px; background: currentColor; }
+.storyOrnament i, .storySeal i { width: 8px; height: 8px; border: 1px solid currentColor; transform: rotate(45deg); }
+.storyTitle { font-family: var(--font-amiri), serif; font-size: 32px; font-weight: 700; line-height: 1.5; margin: 0 0 10px; }
+.storyText { font-family: var(--font-readex), sans-serif; color: #4b3c29; text-align: center; font-weight: 400; font-size: 15px; line-height: 2; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .storyCard { padding: 4px; }
+  .storyBody { padding: 18px 16px 16px; border-radius: 18px; }
+  .storyImage { border-radius: 18px 18px 0 0; }
+  .storyImage + .storyBody { border-radius: 0 0 18px 18px; }
+  .storyTitle { font-size: 25px; line-height: 1.5; }
+  .storyText { font-size: 13px; line-height: 1.95; }
+  .storySeal { margin-top: 12px; }
+}

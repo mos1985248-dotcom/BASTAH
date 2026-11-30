@@ -32,10 +32,14 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
         <div className={s.storyCard}>
           {image && <div className={s.storyImage} role="img" aria-label={`صورة من ${store.nameAr}`} style={{ backgroundImage: `url(${image})` }} />}
           <div className={s.storyBody}>
-            <h2 className={s.storyTitle} style={{ fontFamily: t.typography.fontFamily.display }}>حكاية أهل البسطة</h2>
+            <span className={s.storyCorner} aria-hidden="true" />
+            <span className={s.storyCornerEnd} aria-hidden="true" />
+            <div className={s.storyOrnament} aria-hidden="true"><span /><i /><span /></div>
+            <h2 className={s.storyTitle}>حكاية أهل البسطة</h2>
             <p className={s.storyText}>
               {store.publicInfo?.storyAr || "أهل البسطة لم يرووا حكايتهم بعد."}
             </p>
+            <div className={s.storySeal} aria-hidden="true"><span /><i /><span /></div>
           </div>
         </div>
 
