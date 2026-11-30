@@ -1,6 +1,7 @@
 // components/marketplace/ProductCard.tsx
 // بطاقة المنتج المشتركة: السوق، المتجر، المفضلة، المنتجات المشابهة، السلة.
 "use client";
+import Link from "next/link";
 import { Heart, ShoppingBag, Star } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import s from "./card.module.css";
@@ -33,12 +34,17 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
 
   return (
     <div className={s.wrap} style={uiVars}>
-      <a href={`/products/${product.id}`} className={s.card}>
+      <Link href={`/products/${product.id}`} prefetch={false} className={s.card}>
         <span
           className={s.media}
-          style={product.mainImage ? { backgroundImage: `url(${product.mainImage})` } : undefined}
         >
-          {!product.mainImage && <ShoppingBag size={40} strokeWidth={1.3} aria-hidden="true" />}
+          <ShoppingBag size={40} strokeWidth={1.3} aria-hidden="true" />
+          {product.mainImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={product.mainImage} src={product.mainImage} alt="" loading="lazy" decoding="async"
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+              onError={event => { event.currentTarget.style.display = "none"; }} />
+          )}
           {(badge || discount > 0) && (
             <span className={s.tags}>
               {badge && <span className={s.tag}>{badge}</span>}
@@ -69,7 +75,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
             )}
           </span>
         </span>
-      </a>
+      </Link>
 
       {onToggleFavorite && (
         <button
