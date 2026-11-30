@@ -13,5 +13,8 @@
       "path": "/api/cron/guest-payments",
       "schedule": "0 5 * * *"
     }
+  ],
+  "regions": [
+    "bom1"
   ]
 }
