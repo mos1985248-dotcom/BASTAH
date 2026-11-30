@@ -155,13 +155,16 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       try {
         const secretKey = decryptSecret(secretKeyEnc);
         const invoice = await fetchMoyasarInvoice(secretKey, order.moyasarTxnId, AbortSignal.timeout(10000));
-        if (!matchesOrderInvoice(invoice, order) || verifiedInvoiceOutcome(invoice) !== "paid") return NextResponse.json({ error: "الفاتورة غير مطابقة أو الدفع غير مؤكد" }, { status: 409 });
-        const paidPayment = invoice.payments?.find((p) => ["paid", "captured"].includes(p.status) && p.invoice_id === invoice.id && p.amount === invoice.amount && p.currency === "SAR");
-        if (!paidPayment) {
-          return NextResponse.json({ error: "لا توجد عملية دفع مكتملة على هذه الفاتورة لاستردادها" }, { status: 422 });
+        if (!matchesOrderInvoice(invoice, order)) return NextResponse.json({ error: "الفاتورة غير مطابقة" }, { status: 409 });
+        const outcome = verifiedInvoiceOutcome(invoice);
+        // Reconcile a completed refund on retry without sending a second refund.
+        if (outcome !== "refunded") {
+          if (outcome !== "paid") return NextResponse.json({ error: "الدفع غير مؤكد" }, { status: 409 });
+          const paidPayment = invoice.payments?.find((p) => ["paid", "captured"].includes(p.status) && p.invoice_id === invoice.id && p.amount === invoice.amount && p.currency === "SAR" && p.refunded === 0);
+          if (!paidPayment) return NextResponse.json({ error: "لا توجد عملية دفع مكتملة قابلة للاسترداد الكامل" }, { status: 422 });
+          const refunded = await refundMoyasarPayment(secretKey, paidPayment.id, toHalalas(order.total));
+          if (refunded.id !== paidPayment.id || refunded.invoice_id !== invoice.id || refunded.currency !== "SAR" || refunded.refunded !== invoice.amount || refunded.status !== "refunded") return NextResponse.json({ error: "الاسترداد قيد التحقق من ميسر" }, { status: 409 });
         }
-        const refunded = await refundMoyasarPayment(secretKey, paidPayment.id, toHalalas(order.total));
-        if (refunded.id !== paidPayment.id || refunded.invoice_id !== invoice.id || refunded.currency !== "SAR" || refunded.refunded !== invoice.amount || refunded.status !== "refunded") return NextResponse.json({ error: "الاسترداد قيد التحقق من ميسر" }, { status: 409 });
       } catch (refundErr) {
         console.error("[order-refund-failed]", refundErr);
         const message = refundErr instanceof MoyasarError ? "فشل الاسترداد عبر Moyasar — حاولي مجدداً" : "حدث خطأ غير متوقع أثناء الاسترداد";
@@ -225,9 +228,13 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
           select: { id: true, status: true, paymentStatus: true },
         });
       } else {
-        newOrder = await tx.order.update({
-          where: { id: order.id },
+        const guard = await tx.order.updateMany({
+          where: { id: order.id, status: order.status, paymentStatus: order.paymentStatus },
           data: { status, sellerNotes: sellerNotes ?? order.sellerNotes, ...dateFieldUpdate, ...extraData },
+        });
+        if (guard.count !== 1) throw new ConcurrentOrderStateError();
+        newOrder = await tx.order.findUniqueOrThrow({
+          where: { id: order.id },
           select: { id: true, status: true, paymentStatus: true },
         });
       }
