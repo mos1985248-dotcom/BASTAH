@@ -1,7 +1,13 @@
 name: Public Munira validation
 on:
   push:
-    branches: [feat/munira-public-knowledge]
+    branches: [main, feat/munira-public-knowledge]
+    paths:
+      - 'lib/munira/**'
+      - 'app/api/public/munira/**'
+      - 'components/munira/**'
+      - 'tests/munira/**'
+      - '.github/workflows/munira-public.yml'
   pull_request:
     branches: [main]
     paths:
@@ -30,5 +36,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma validate
-      - run: npx tsx --test tests/munira/public-guide.test.ts tests/munira/public-plans.test.ts tests/munira/public-gap.test.ts tests/munira/public-regression.test.ts tests/munira/public-simulation.test.ts
+      - run: npx tsx --test tests/munira/public-guide.test.ts tests/munira/public-plans.test.ts tests/munira/public-gap.test.ts tests/munira/public-regression.test.ts tests/munira/public-simulation.test.ts tests/munira/public-conversation.test.ts tests/munira/free-provider.test.ts
       - run: npx tsc --noEmit

@@ -36,6 +36,7 @@ export default function PublicMunira() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [lastQuestion, setLastQuestion] = useState("");
+  const [history, setHistory] = useState<{ question: string; text: string }[]>([]);
   const [email, setEmail] = useState("");
   const [issue, setIssue] = useState("");
   const [consent, setConsent] = useState(false);
@@ -48,6 +49,7 @@ export default function PublicMunira() {
     setError("");
     if (next === "support" && !issue) setIssue(lastQuestion || question);
     if (next !== "support" && next !== mode) {
+      setHistory([]);
       setPreviousProduct(undefined);
       setContext(undefined);
       setPreviousTopic(undefined);
@@ -75,10 +77,12 @@ export default function PublicMunira() {
           message: question, mode, previousProduct: mode === "ask" ? previousProduct : undefined,
           context: mode === "ask" ? context : undefined,
           previousTopic: mode === "ask" ? previousTopic : undefined,
+          history: mode === "ask" ? history.slice(-3).map(turn => turn.question.slice(0, 400)) : undefined,
         });
         setPreviousProduct(result.searchProduct);
         setContext(result.context);
         setPreviousTopic(result.previousTopic);
+        if (mode === "ask") setHistory(turns => [...turns, { question, text: result.text }].slice(-4));
         setAnswer(result);
         setQuestion("");
       }
@@ -110,6 +114,12 @@ export default function PublicMunira() {
               <button type="button" key={value} aria-pressed={mode === value} disabled={busy} onClick={() => switchMode(value)}>{label}</button>
             ))}
           </div>
+          {mode === "ask" && history.length > 1 && <div className={s.history} aria-label="المحادثة السابقة">
+            {history.slice(0, -1).map((turn, i) => <div key={i} className={s.historyTurn}>
+              <p className={s.userBubble}>{turn.question}</p>
+              <div className={s.reply}><Portrait size={26}/><p className={s.historyReply}>{turn.text}</p></div>
+            </div>)}
+          </div>}
           {mode === "support" && ticket ? (
             <p className={s.answer} role="status">أُرسلت التذكرة إلى فريق الدعم. رقمها <bdi>{ticket}</bdi>.</p>
           ) : (
@@ -121,7 +131,7 @@ export default function PublicMunira() {
               </> : <label>
                 {mode === "draft" ? "اسم البسطة، وش تبيع، وإيش يميّز شغلك؟" : "سؤالك"}
                 <textarea required minLength={2} maxLength={800} rows={3} value={question} onChange={(event) => setQuestion(event.target.value)}
-                  placeholder={mode === "ask" ? (previousProduct ? "مثال: طيب في بريدة؟" : "أبغى بسطة في حائل تبيع تمر") : "مثال: تمور القصيم، نبيع التمر السكري ونعبّئه للهدايا"} />
+                  placeholder={mode === "ask" ? (previousProduct ? "مثال: طيب في بريدة؟" : "اكتب لي أي سؤال عن التسوق أو بسطتك…") : "مثال: تمور القصيم، نبيع التمر السكري ونعبّئه للهدايا"} />
               </label>}
               <button type="submit" className={s.send} disabled={busy}>{busy ? "جارٍ التنفيذ…" : mode === "support" ? "إرسال التذكرة" : "إرسال إلى منيرة"}</button>
             </form>
@@ -133,6 +143,7 @@ export default function PublicMunira() {
           }</p>}
           {error && <p role="alert" className={s.error}>{error}</p>}
           {answer && mode !== "support" && <div className={s.answer} aria-live="polite">
+            {mode === "ask" && lastQuestion && <p className={s.userBubble}>{lastQuestion}</p>}
             <div className={s.reply}><Portrait size={32} /><p>{answer.text}</p></div>
             {!!answer.stores?.length && <ul className={s.results}>
               {answer.stores.map(store => <li key={store.href} className={s.result}>
