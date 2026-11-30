@@ -5,6 +5,7 @@
 import Image from "next/image";
 import { uiVars } from "@/components/ui/vars";
 import s from "./auth.module.css";
+import ReturnToBastah from "./ReturnToBastah";
 
 const SCENES = {
   heritage: {
@@ -46,6 +47,7 @@ export default function AuthShell({
     <div className={`${s.root}${compact ? ` ${s.compactRegister}` : ""}`} style={uiVars}>
       <main className={s.main}>
         <div className={s.panel}>
+          <ReturnToBastah />
           {title && <h1 className={s.title}>{title}</h1>}
           {subtitle && <p className={s.sub}>{subtitle}</p>}
           <div className={s.card}>{children}</div>

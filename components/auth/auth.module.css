@@ -196,3 +196,8 @@
   .compactRegister .foot a { min-height: 28px; }
   .compactRegister .err { padding: 6px 8px; }
 }
+
+.returnHome { display: inline-flex; min-height: 40px; box-sizing: border-box; align-items: center; justify-content: center; gap: 8px; padding: 5px 14px; margin: 0 0 12px; border-radius: 12px; background: var(--ui-green-deep, #254c37); color: #fff; font-family: var(--font-readex), sans-serif; font-size: 13px; font-weight: 500; text-decoration: none; }
+.returnHome img { border-radius: 7px; background: #fff; padding: 2px; }
+.returnHome:focus-visible { outline: 2px solid var(--ui-gold, #bd9146); outline-offset: 2px; }
+@media (max-width: 767px) { .returnHome { margin-bottom: 8px; min-height: 38px; font-size: 12px; } }

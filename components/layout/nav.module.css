@@ -394,3 +394,13 @@
   .header .drawer { max-height: calc(100dvh - 158px - var(--home-bottom-nav-space, 0px)); }
   .header .mobileSearch + .drawer { max-height: calc(100dvh - 220px - var(--home-bottom-nav-space, 0px)); }
 }
+
+.bottomAccount { min-width: 0; }
+.bottomAccount > .bottomLink { width: 100%; border: 0; background: transparent; cursor: pointer; }
+.bottomAccountMenu { position: absolute; inset-inline-end: 8px; bottom: calc(100% + 8px); width: min(250px, calc(100vw - 16px)); box-sizing: border-box; padding: 8px; border: 1px solid var(--ui-border); border-radius: 16px; background: var(--ui-card); box-shadow: 0 8px 30px rgb(0 0 0 / 17%); color: var(--ui-green-deep); font-family: var(--font-readex), sans-serif; }
+.bottomAccountHead { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font-size: 14px; }
+.bottomAccountHead button { border: 0; background: transparent; color: inherit; padding: 8px; cursor: pointer; }
+.bottomAccountItem { display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 10px; padding: 10px 12px; min-height: 44px; text-align: start; color: var(--ui-green-deep); background: transparent; border: 0; border-radius: 10px; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
+.bottomAccountItem:hover, .bottomAccountItem:focus-visible { background: var(--ui-sand); }
+.bottomAccountLogout, .bottomAccountError { color: #a32d2d; }
+.bottomAccountError { font-size: 12px; padding: 4px 10px; }

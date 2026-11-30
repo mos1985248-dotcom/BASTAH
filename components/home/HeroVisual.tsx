@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Play, Pause } from "lucide-react";
 import s from "./hero.module.css";
 
 const POSTER = "/images/bastah-heritage-premium-poster.webp";
@@ -17,12 +16,8 @@ export default function HeroVisual() {
   const [inView, setInView] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [pausedByUser, setPausedByUser] = useState(false);
-  const [manual, setManual] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const enableVideo = (manual || (motionAllowed && pageSettled && hasEntered)) && !failed;
+  const enableVideo = motionAllowed && pageSettled && hasEntered && !failed;
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -66,8 +61,8 @@ export default function HeroVisual() {
     video.defaultMuted = true;
     video.muted = true;
     const syncPlayback = () => {
-      if (inView && !document.hidden && !pausedByUser) {
-        void video.play().catch(() => { setPlaying(false); });
+      if (inView && !document.hidden) {
+        void video.play().catch(() => { /* Keep the poster if the browser blocks autoplay. */ });
       } else video.pause();
     };
     syncPlayback();
@@ -76,23 +71,7 @@ export default function HeroVisual() {
       document.removeEventListener("visibilitychange", syncPlayback);
       video.pause();
     };
-  }, [enableVideo, inView, pausedByUser, retry]);
-
-  function togglePlayback() {
-    const video = videoRef.current;
-    if (playing && video) {
-      setPausedByUser(true);
-      video.pause();
-      return;
-    }
-    setPausedByUser(false);
-    setManual(true);
-    if (failed) { setFailed(false); setVideoReady(false); setRetry(n => n + 1); }
-    if (video) {
-      video.muted = true;
-      void video.play().catch(() => setPlaying(false));
-    }
-  }
+  }, [enableVideo, inView]);
 
   return (
     <div ref={visualRef} className={s.visual}>
@@ -105,10 +84,10 @@ export default function HeroVisual() {
         className={s.image}
       />
       {enableVideo && <video
-        key={retry}
         ref={videoRef}
         src={VIDEO}
         className={`${s.video} ${videoReady ? s.videoReady : ""}`}
+        autoPlay
         muted
         loop
         playsInline
@@ -116,15 +95,10 @@ export default function HeroVisual() {
         disablePictureInPicture
         aria-hidden="true"
         tabIndex={-1}
-        onPlaying={() => { setVideoReady(true); setPlaying(true); }}
-        onPause={() => setPlaying(false)}
-        onError={() => { setFailed(true); setVideoReady(false); setPlaying(false); }}
+        onPlaying={() => setVideoReady(true)}
+        onError={() => { setFailed(true); setVideoReady(false); }}
       />}
-      {pageSettled && <button type="button" className={s.videoControl} onClick={togglePlayback}
-        aria-label={playing ? "إيقاف فيديو بسطة مارت مؤقتًا" : "تشغيل فيديو بسطة مارت"}>
-        {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-        {playing ? "إيقاف مؤقت" : "تشغيل الفيديو"}
-      </button>}
+
     </div>
   );
 }

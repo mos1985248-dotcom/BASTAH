@@ -7,6 +7,7 @@ import { AlertTriangle, Store } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { useCurrentUser } from "../../providers";
 import { DashboardField } from "@/components/dashboard/DashboardField";
+import ReturnToBastah from "@/components/auth/ReturnToBastah";
 import f from "@/components/dashboard/forms.module.css";
 import s from "@/components/dashboard/create-store.module.css";
 
@@ -53,6 +54,7 @@ export default function CreateStorePage() {
     <div className={s.wrap}>
       <section className={`${f.panel} ${s.card}`}>
         <header className={s.head}>
+          <ReturnToBastah />
           <span className={s.icon}>
             <Store size={24} strokeWidth={1.7} aria-hidden="true" />
           </span>
