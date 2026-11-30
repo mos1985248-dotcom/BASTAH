@@ -33,12 +33,11 @@ export default function ProductGallery({ images, mainImage, videoUrl, nameAr, is
         className={s.main}
         role="img"
         aria-label={nameAr}
-        style={src ? { backgroundImage: `url(${src})` } : undefined}
       >
         {active === "video" && videoUrl ? (
           <video src={videoUrl} className={s.video} autoPlay muted loop playsInline controls />
         ) : (
-          !src && <ShoppingBag size={64} strokeWidth={1.2} aria-hidden="true" />
+          src ? <img src={src} alt="" className={s.mainImage} loading="eager" fetchPriority="high" decoding="async" /> : <ShoppingBag size={64} strokeWidth={1.2} aria-hidden="true" />
         )}
 
         {isFeatured && active !== "video" && (
@@ -64,7 +63,7 @@ export default function ProductGallery({ images, mainImage, videoUrl, nameAr, is
               key={url + i}
               type="button"
               className={`${s.thumb} ${active === i ? s.thumbOn : ""}`}
-              style={{ backgroundImage: `url(${url})` }}
+              style={{ backgroundImage: `url(${images[i]?.thumbnailUrl || url})` }}
               onClick={() => setActive(i)}
               aria-label={`صورة ${i + 1}`}
               aria-current={active === i ? "true" : undefined}

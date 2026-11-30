@@ -99,7 +99,6 @@ export default function HeroVisual() {
       <video
         ref={videoRef}
         src={enableVideo ? VIDEO : undefined}
-        poster={POSTER}
         className={`${s.video} ${enableVideo && videoReady ? s.videoReady : ""}`}
         autoPlay={enableVideo}
         muted

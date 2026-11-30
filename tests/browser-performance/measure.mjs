@@ -32,6 +32,14 @@ for(const [name,path] of routes){
     console.log(JSON.stringify({page:name,sample:i,...samples[samples.length-1]}));
     const resources=r.audits["resource-summary"]?.details?.items??[];
     const lcp=r.audits["largest-contentful-paint-element"]?.details?.items??[];
+    const insights=["lcp-breakdown-insight","lcp-discovery-insight","render-blocking-insight","image-delivery-insight","third-parties-insight"];
+    const summarize=(v,depth=0)=>{
+      if(depth>5||v==null)return undefined;
+      if(Array.isArray(v))return v.slice(0,8).map(x=>summarize(x,depth+1));
+      if(typeof v!=="object")return typeof v==="string"?v.slice(0,200):v;
+      return Object.fromEntries(Object.entries(v).filter(([k])=>!["snippet","path","html","screenshot","data"].includes(k)).slice(0,16).map(([k,x])=>[k,summarize(x,depth+1)]));
+    };
+    if(i===1)console.log(JSON.stringify({page:name,insights:insights.map(key=>({key,details:summarize(r.audits[key]?.details)}))}));
     console.log(JSON.stringify({page:name,sample:i,resources:resources.map(x=>({type:x.resourceType,count:x.requestCount,bytes:x.transferSize})),lcpElement:lcp[0]?.node?.selector??null}));
 
   }
