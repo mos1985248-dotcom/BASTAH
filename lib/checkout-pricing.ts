@@ -8,7 +8,7 @@
 
 import { prisma } from "./prisma";
 import { ShippingService, resolveStoreShipping } from "./shipping/service";
-import { findBastahCity, normalizeCity } from "./shipping/bastah-cities";
+import { readBastahCoverage, normalizeCity } from "./shipping/bastah-cities";
 import { getBasitaShippingFee } from "./platform-settings";
 
 export interface ResolvedCheckoutItem {
@@ -112,7 +112,8 @@ export async function computeShippingCost(
   resolved: ResolvedCheckoutItem[],
   address: { city: string; region: string },
   subtotal: number,
-  knownStoreCity?: string | null
+  knownStoreCity?: string | null,
+  previewOnly = false
 ): Promise<ShippingResult> {
   const needsShipping = resolved.some((i) => i.requiresShipping);
   if (!needsShipping) return { shippingCost: 0, shippingRateLogId: null };
@@ -139,10 +140,9 @@ export async function computeShippingCost(
       const local = credentials.bastahLocal === "true";
       if (local) {
         if (!actualStoreCity || normalizeCity(actualStoreCity) !== normalizeCity(address.city)) throw new ShippingCalcError("بسطة للشحن متاحة للتوصيل داخل المدينة فقط", 422);
-        const city = await findBastahCity(address.city);
+        const {city,hasCourier}=await readBastahCoverage(address.city);
         if (!city?.isActive) throw new ShippingCalcError("بسطة للشحن غير متاحة في هذه المدينة حالياً", 422);
-        const activeCouriers = await prisma.cityCourier.findMany({where:{isActive:true},select:{city:true}});
-        if (!activeCouriers.some(c=>normalizeCity(c.city)===normalizeCity(city.name))) throw new ShippingCalcError("لا يوجد مندوب نشط في هذه المدينة حالياً", 422);
+        if (!hasCourier) throw new ShippingCalcError("لا يوجد مندوب نشط في هذه المدينة حالياً", 422);
         credentials.flatFee = String(city.flatFee);
         credentials.perKgFee = String(city.perKgFee);
       }
@@ -151,6 +151,9 @@ export async function computeShippingCost(
       const rate = await ShippingService.calculateRate(carrier as any, credentials, { originCity: storeCity, destCity: address.city, weightKg: totalWeightKg });
       const shippingCost = rate.carrierRate + basitaFee;
 
+      // Local fixed pricing is recalculated and logged when the order is actually placed.
+      // Preserve external carrier quote logs and all final order financial snapshots.
+      if(local && previewOnly) return {shippingCost,shippingRateLogId:null};
       const logged = await prisma.shippingRate.create({
         data: {
           storeId, carrier: carrier as any, destCity: address.city, weightKg: totalWeightKg,

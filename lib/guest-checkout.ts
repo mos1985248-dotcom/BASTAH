@@ -16,10 +16,10 @@ export const guestQuoteSchema = checkoutBaseSchema.pick({storeId:true,items:true
   paymentMethod: z.enum(["CASH_ON_DELIVERY", "BANK_TRANSFER", "CREDIT_CARD"]),
 });
 
-export async function guestQuote(data: z.infer<typeof guestQuoteSchema>) {
+export async function guestQuote(data: z.infer<typeof guestQuoteSchema>,previewOnly=false) {
   const sub = await prisma.storeSubscription.findUnique({
     where: { storeId: data.storeId },
-    select: { status: true, hasTaxNumber: true, bankTransferEnabled: true, bankTransferIban: true, bankTransferAccountHolder: true, bankTransferBankName: true, merchantMoyasarSecretKeyEnc: true, merchantGatewayWebhookSecret: true, store: { select: { status: true } } },
+    select: { status: true, hasTaxNumber: true, bankTransferEnabled: true, bankTransferIban: true, bankTransferAccountHolder: true, bankTransferBankName: true, merchantMoyasarSecretKeyEnc: true, merchantGatewayWebhookSecret: true, store: { select: { status: true, city: true } } },
   });
   if (!sub || sub.store.status !== "ACTIVE" || !isSubscriptionInGoodStanding(sub.status)) {
     throw new CheckoutItemError("المتجر غير متاح حالياً", 422);
@@ -34,7 +34,7 @@ export async function guestQuote(data: z.infer<typeof guestQuoteSchema>) {
   }
   const { resolved, productNames } = await resolveCheckoutItems(data.storeId, data.items);
   const subtotal = resolved.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  const { shippingCost, shippingRateLogId } = await computeShippingCost(data.storeId, resolved, data, subtotal);
+  const { shippingCost, shippingRateLogId } = await computeShippingCost(data.storeId, resolved, data, subtotal, sub.store.city,previewOnly);
   const codFee = await getCodFee(data.paymentMethod);
   const totals = checkoutTotals(subtotal, 0, shippingCost, codFee, sub.hasTaxNumber, data.paymentMethod);
   if (data.paymentMethod === "CREDIT_CARD" && Math.round(totals.total * 100) < 100) throw new CheckoutItemError("الحد الأدنى للدفع الإلكتروني ريال واحد", 422);

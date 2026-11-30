@@ -50,13 +50,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "عنوان الشحن غير صالح" }, { status: 400 });
     }
 
+    timing.mark("account");
     const { resolved } = await resolveCheckoutItems(storeId, items);
+    timing.mark("items");
     const subtotal = resolved.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    const shippingCost = isPickup ? 0 : (await computeShippingCost(storeId, resolved, address!, subtotal, subscription.store.city)).shippingCost;
+    const shippingCost = isPickup ? 0 : (await computeShippingCost(storeId, resolved, address!, subtotal, subscription.store.city, true)).shippingCost;
 
+    timing.mark("shipping");
     const { discountAmount } = await checkoutCoupon(prisma, storeId, couponCode, subtotal);
     const codFee = await getCodFee(paymentMethod);
-    timing.mark("pricing");
+    timing.mark("fees");
     return NextResponse.json(checkoutTotals(subtotal, discountAmount, shippingCost, codFee, subscription.hasTaxNumber, paymentMethod),{headers:timing.headers()});
   } catch (err) {
     if (err instanceof AuthError || err instanceof CouponError) return NextResponse.json({ error: err.message }, { status: err.status });

@@ -7,6 +7,8 @@ import { POST as confirm } from "../../app/api/guest-checkout/confirm/route";
 import { GET as track } from "../../app/api/guest-checkout/status/route";
 import { apiRateLimit, authRateLimit } from "../../lib/rate-limit";
 import { prisma } from "../../lib/prisma";
+import {computeShippingCost} from "../../lib/checkout-pricing";
+import {readBastahCoverage} from "../../lib/shipping/bastah-cities";
 
 const db = new URL(process.env.DATABASE_URL ?? "postgres://localhost");
 assert.ok(["127.0.0.1", "localhost"].includes(db.hostname) && db.searchParams.get("schema") === "guest_fixture",
@@ -46,6 +48,34 @@ test("guest checkout against isolated PostgreSQL (limiter transport simulated)",
   };
 
   try {
+    await t.test("local shipping reads live coverage and skips only preview writes",async()=>{
+      const cityKey="bastah_shipping_city_fixture_"+randomUUID();
+      const provider=await prisma.shippingProviderConfig.create({data:{carrierKey:"BASTHA",displayNameAr:"Fixture local",providerType:"MANUAL",flatFee:0,perKgFee:0}});
+      const link=await prisma.storeShipping.create({data:{storeId:store.id,carrier:"CUSTOM",credentialsEnc:"fixture",customProviderId:provider.id}});
+      const courier=await prisma.cityCourier.create({data:{city:"الرياض",name:"fixture",phone:"0000000000",isActive:false}});
+      const setting=await prisma.platformSetting.create({data:{key:cityKey,type:"json",value:JSON.stringify({name:"الرياض",isActive:true,flatFee:10,perKgFee:4})}});
+      try{
+        const lines=[{productId:product.id,variantId:variant.id,nameAr:"fixture",unitPrice:50,quantity:2,requiresShipping:true,weight:0.5}];
+        const address={city:"الرياض",region:"الرياض"};
+        assert.equal((await readBastahCoverage("الرياض")).hasCourier,false);
+        await assert.rejects(()=>computeShippingCost(store.id,lines,address,100,"الرياض",true),/لا يوجد مندوب/);
+        await prisma.cityCourier.update({where:{id:courier.id},data:{isActive:true}});
+        const before=await prisma.shippingRate.count({where:{storeId:store.id}});
+        assert.deepEqual(await computeShippingCost(store.id,lines,address,100,"الرياض",true),{shippingCost:14,shippingRateLogId:null});
+        assert.equal(await prisma.shippingRate.count({where:{storeId:store.id}}),before);
+        const final=await computeShippingCost(store.id,lines,address,100,"الرياض");
+        assert.equal(final.shippingCost,14);assert.ok(final.shippingRateLogId);
+        await prisma.shippingRate.delete({where:{id:final.shippingRateLogId!}});
+        await prisma.cityCourier.update({where:{id:courier.id},data:{isActive:false}});
+        await assert.rejects(()=>computeShippingCost(store.id,lines,address,100,"الرياض",true),/لا يوجد مندوب/);
+      }finally{
+        await prisma.storeShipping.delete({where:{id:link.id}});
+        await prisma.shippingProviderConfig.delete({where:{id:provider.id}});
+        await prisma.cityCourier.delete({where:{id:courier.id}});
+        await prisma.platformSetting.delete({where:{id:setting.id}});
+      }
+    });
+
     const preview = await quote(request("quote", payload));
     assert.equal(preview.status, 200, await preview.clone().text());
     const expected = await preview.json();
