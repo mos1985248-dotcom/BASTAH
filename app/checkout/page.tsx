@@ -1,6 +1,6 @@
 // app/checkout/page.tsx
 "use client";
-import { useEffect, useMemo, useState, Suspense } from "react";
+import { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api-client";
 import { useCurrentUser } from "../providers";
@@ -46,6 +46,7 @@ function CheckoutContent() {
   const [fulfillmentMethod, setFulfillmentMethod] = useState<"SHIPPING" | "PICKUP">("SHIPPING");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [placing, setPlacing] = useState(false);
+  const submitting=useRef(false);
   const [placeError, setPlaceError] = useState("");
 
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
@@ -100,7 +101,7 @@ function CheckoutContent() {
   }, [storeId, orderItems, couponCode, addressBook.selectedAddressId, paymentMethod, fulfillmentMethod, isPickup]);
 
   const handleConfirm = async () => {
-    if (!storeId || items.length === 0) return;
+    if (submitting.current || !storeId || items.length === 0) return;
     if (!isPickup && !addressBook.selectedAddressId) {
       setPlaceError("اختر عنوان شحن أولاً");
       return;
@@ -115,19 +116,21 @@ function CheckoutContent() {
       setPlaceError("انتظري معاينة سعر الكوبون أو أزيليه قبل إتمام الطلب.");
       return;
     }
+    submitting.current=true;
     setPlacing(true);
     setPlaceError("");
     try {
-      const result = await api.post<{ orderId: string; paymentUrl: string | null }>("/api/checkout", {
+      const result = await api.post<{ orderId: string; paymentUrl: string | null; cartCleanupHandled?: boolean }>("/api/checkout", {
         storeId,
         items: orderItems,
         couponCode,
         addressId: isPickup ? undefined : addressBook.selectedAddressId,
         paymentMethod,
         fulfillmentMethod,
+        cartCheckout: !directProduct,
       });
       // الطلب أُنشئ فعلياً في هذه اللحظة — نُفرّغ هذه العناصر من السلة
-      if (!directProduct) await Promise.all(items.map(({ product, variantId }) => {
+      if (!directProduct && !result.cartCleanupHandled) await Promise.all(items.map(({ product, variantId }) => {
         const query = variantId ? `?variantId=${encodeURIComponent(variantId)}` : "";
         return api.delete(`/api/cart/${product.id}${query}`).catch(() => {});
       }));
@@ -136,6 +139,7 @@ function CheckoutContent() {
     } catch (err) {
       setPlaceError(err instanceof ApiError ? err.message : "تعذّر إتمام الطلب");
     } finally {
+      submitting.current=false;
       setPlacing(false);
     }
   };

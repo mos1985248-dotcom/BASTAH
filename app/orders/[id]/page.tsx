@@ -33,7 +33,7 @@ export default function BuyerOrderDetailPage() {
 
   const load = useCallback(() =>
     api
-      .get<{ order: OrderDetail }>(`/api/orders/${id}`)
+      .get<{ order: OrderDetail }>(`/api/orders/${id}?view=receipt`)
       .then(({ order }) => {setOrder(order);setError("");})
       .catch((err) => setError(err instanceof ApiError ? err.message : "تعذّر تحميل الطلب")), [id]);
 
@@ -43,10 +43,10 @@ export default function BuyerOrderDetailPage() {
 
   const verifyPayment=useCallback(async()=>{
     setVerifying(true);setVerifyError("");
-    try { await api.post(`/api/orders/${id}/verify-payment`,{}); await load(); }
+    try { const result=await api.post<{paymentStatus:string;orderStatus:string}>(`/api/orders/${id}/verify-payment`,{}); setOrder(current=>current?{...current,paymentStatus:result.paymentStatus,status:result.orderStatus}:current); }
     catch {setVerifyError("تعذّر التحقق الآن. تحقق مرة أخرى دون دفع جديد.");}
     finally{setVerifying(false);}
-  },[id,load]);
+  },[id]);
   useEffect(() => {
     if (!justPaid || !order || attemptedVerify.current || order.paymentMethod !== "CREDIT_CARD" || order.paymentStatus !== "PENDING") return;
     attemptedVerify.current = true;

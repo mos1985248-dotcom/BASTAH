@@ -19,7 +19,8 @@
 //    subtotal + shippingCost + codFee - discountAmount + taxAmount = total
 
 import { merchantReturnUrls } from "@/lib/merchant-payment-return";
-import { NextRequest, NextResponse } from "next/server";
+import { checkoutTiming, purchasedCartFilter } from "@/lib/checkout-performance";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { snapshotDaftariCosts } from "@/lib/daftari/snapshot";
 import { snapshotCodShare } from "@/lib/finance/snapshots";
@@ -46,10 +47,12 @@ interface ReservedItem {
 }
 
 export async function POST(req: NextRequest) {
+  const timing=checkoutTiming("checkout");
   let reservedItems: ReservedItem[] | null = null;
 
   try {
     const user = await requireUser();
+    timing.mark("auth");
 
     const body = await req.json();
     const parsed = checkoutSchema.safeParse(body);
@@ -57,6 +60,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
     }
     const { storeId, items, addressId, paymentMethod, fulfillmentMethod, buyerNotes, couponCode } = parsed.data;
+    const cartCheckout=body?.cartCheckout===true;
     const isCod = paymentMethod === "CASH_ON_DELIVERY";
     const isBankTransfer = paymentMethod === "BANK_TRANSFER";
     const isPickup = fulfillmentMethod === "PICKUP";
@@ -103,6 +107,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "عنوان الشحن غير صالح" }, { status: 400 });
     }
 
+    timing.mark("account");
     // ── تحقق المنتجات/المتغيّرات + حساب الشحن (من القاعدة فقط) ──
     let resolved, productNames, shippingCost, shippingRateLogId;
     try {
@@ -113,7 +118,7 @@ export async function POST(req: NextRequest) {
         shippingRateLogId = null;
       } else {
         const subtotalForShipping = resolved.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-        ({ shippingCost, shippingRateLogId } = await computeShippingCost(storeId, resolved, address!, subtotalForShipping));
+        ({ shippingCost, shippingRateLogId } = await computeShippingCost(storeId, resolved, address!, subtotalForShipping, subscription.store.city));
       }
     } catch (e) {
       if (e instanceof CheckoutItemError || e instanceof ShippingCalcError) {
@@ -125,6 +130,7 @@ export async function POST(req: NextRequest) {
     const subtotal = resolved.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
     const codFee = await getCodFee(paymentMethod);
+    timing.mark("pricing");
 
     const orderNumber = generateOrderNumber();
     reservedItems = resolved.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity }));
@@ -192,15 +198,21 @@ export async function POST(req: NextRequest) {
       if (shippingRateLogId) {
         await tx.shippingRate.update({ where: { id: shippingRateLogId }, data: { orderId: newOrder.id } });
         // المركز المالي: تثبيت حصة الناقل من رسم COD وقت الطلب بحسب شروطه السارية (لا يتأثر القديم بتعديل الإعدادات)
-        const chosenRate = await tx.shippingRate.findUnique({ where: { id: shippingRateLogId }, select: { carrier: true } });
-        if (chosenRate && codFee > 0) {
-          await snapshotCodShare(tx, newOrder.id, String(chosenRate.carrier));
+        if (codFee > 0) {
+          const chosenRate = await tx.shippingRate.findUnique({ where: { id: shippingRateLogId }, select: { carrier: true } });
+          if (chosenRate) await snapshotCodShare(tx, newOrder.id, String(chosenRate.carrier));
         }
       }
 
       return newOrder;
     });
 
+    timing.mark("order");
+    const cleanupCart=async()=>{
+      if(!cartCheckout) return;
+      try { await prisma.cartItem.deleteMany({where:purchasedCartFilter(user.id,storeId,resolved)}); }
+      catch { console.warn("[checkout-cart-cleanup] failed"); }
+    };
     // ⚠️ تحليلات التسويق: نفس وسم utm المحفوظ أول لمسة (راجع lib/analytics.ts)
     // يُنسَب له هذا الطلب — مرة واحدة فقط هنا بغض النظر عن طريقة الدفع،
     // لأن المسارات الثلاثة أدناه (COD/تحويل بنكي/Moyasar) كلها تمر من هنا أولاً.
@@ -209,10 +221,11 @@ export async function POST(req: NextRequest) {
     // اكتماله فعلياً، فكل القسم داخل try/catch صامت.
     try {
       const attribution = readAttributionCookie(req);
-      await recordEvent({
+      // Persist attribution before a payment webhook can arrive. The noncritical event write runs after the response.
+      after(async()=>{await recordEvent({
         type: "ORDER_CREATED", storeId, orderId: order.id, amount: order.total,
         utmSource: attribution?.utmSource, utmMedium: attribution?.utmMedium, utmCampaign: attribution?.utmCampaign,
-      });
+      });});
       if (attribution?.utmSource) {
         await prisma.orderAttribution.create({
           data: {
@@ -228,17 +241,20 @@ export async function POST(req: NextRequest) {
       console.error("[POST /api/checkout] attribution", analyticsErr);
     }
 
+    timing.mark("attribution");
     // ── الدفع عند الاستلام: لا Moyasar إطلاقاً — الطلب جاهز فوراً ──
     if (isCod) {
+      await cleanupCart(); timing.mark("cart");
       return NextResponse.json(
-        { orderId: order.id, orderNumber: order.orderNumber, total: order.total, paymentUrl: null, paymentMethod: "CASH_ON_DELIVERY" },
-        { status: 201 }
+        { orderId: order.id, orderNumber: order.orderNumber, total: order.total, paymentUrl: null, paymentMethod: "CASH_ON_DELIVERY", cartCleanupHandled: cartCheckout },
+        { status: 201, headers: timing.headers() }
       );
     }
 
     // ── تحويل بنكي: لا Moyasar — نرجع بيانات حساب التاجر ليحوّل عليها
     // المشتري، ثم يرفع الإثبات عبر POST /api/orders/[id]/bank-transfer-proof ──
     if (isBankTransfer) {
+      await cleanupCart(); timing.mark("cart");
       return NextResponse.json(
         {
           orderId: order.id,
@@ -246,6 +262,7 @@ export async function POST(req: NextRequest) {
           total: order.total,
           paymentUrl: null,
           paymentMethod: "BANK_TRANSFER",
+          cartCleanupHandled: cartCheckout,
           fulfillmentMethod,
           bankAccount: {
             iban: subscription.bankTransferIban,
@@ -264,7 +281,7 @@ export async function POST(req: NextRequest) {
               }
             : undefined,
         },
-        { status: 201 }
+        { status: 201, headers: timing.headers() }
       );
     }
 
@@ -280,13 +297,16 @@ export async function POST(req: NextRequest) {
         metadata: { orderId: order.id, storeId },
       });
 
+      timing.mark("gateway");
       await prisma.order.update({ where: { id: order.id }, data: { moyasarTxnId: invoice.id } });
+      timing.mark("invoiceSave");
       if (invoice.success_url !== returnUrls.successUrl) console.warn("[checkout-payment-return] provider_return_mismatch", { returned: Boolean(invoice.success_url) });
       else console.info("[checkout-payment-return] provider_return_confirmed");
 
+      await cleanupCart(); timing.mark("cart");
       return NextResponse.json(
-        { orderId: order.id, orderNumber: order.orderNumber, total: order.total, paymentUrl: invoice.url },
-        { status: 201 }
+        { orderId: order.id, orderNumber: order.orderNumber, total: order.total, paymentUrl: invoice.url, cartCleanupHandled: cartCheckout },
+        { status: 201, headers: timing.headers() }
       );
     } catch (paymentErr) {
       // ── تعويض: فشل إنشاء الفاتورة بعد نجاح الطلب محلياً → نُلغي ونُرجع المخزون ──

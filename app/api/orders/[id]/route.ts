@@ -1,5 +1,6 @@
 // app/api/orders/[id]/route.ts
 
+import { checkoutTiming } from "@/lib/checkout-performance";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
@@ -40,10 +41,22 @@ async function getOrderWithAccessCheck(orderId: string, userId: string, userRole
 }
 
 // ── GET /api/orders/[id] — تفاصيل الطلب (المشتري أو البائع أو الإدارة) ──
-export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+export async function GET(req: NextRequest, { params: routeParams }: Params) {
+  const timing=checkoutTiming("order-receipt");
   const params = await routeParams;
   try {
-    const user = await requireUser();
+    const user = await requireUser(); timing.mark("auth");
+    if(req.nextUrl.searchParams.get("view")==="receipt") {
+      const isAdmin=user.role==="ADMIN"||user.role==="SUPER_ADMIN";
+      const order=await prisma.order.findFirst({where:{id:params.id,...(isAdmin?{}:{OR:[{buyerId:user.id},{store:{userId:user.id}}]})},select:{buyerId:true,orderNumber:true,status:true,paymentStatus:true,paymentMethod:true,fulfillmentMethod:true,subtotal:true,shippingCost:true,codFee:true,discountAmount:true,taxAmount:true,total:true,shippingCity:true,shippingAddress:true,bankTransferSubmittedAt:true,items:{select:{nameAr:true,quantity:true,total:true,image:true}},store:{select:{nameAr:true,slug:true,city:true,region:true,latitude:true,longitude:true,subscription:{select:{bankTransferIban:true,bankTransferAccountHolder:true,bankTransferBankName:true}}}}}});
+      if(!order)return NextResponse.json({error:"الطلب غير موجود"},{status:404});
+      const {buyerId,store,fulfillmentMethod,...receipt}=order;
+      const buyer=buyerId===user.id;
+      const bankAccount=buyer&&order.paymentMethod==="BANK_TRANSFER"&&order.paymentStatus==="PENDING"?{iban:store.subscription?.bankTransferIban??null,accountHolder:store.subscription?.bankTransferAccountHolder??null,bankName:store.subscription?.bankTransferBankName??null}:undefined;
+      const pickupInfo=buyer&&fulfillmentMethod==="PICKUP"?{city:store.city,region:store.region,latitude:store.latitude,longitude:store.longitude}:undefined;
+      timing.mark("receipt");
+      return NextResponse.json({order:{...receipt,store:{nameAr:store.nameAr,slug:store.slug},bankAccount,pickupInfo}},{headers:timing.headers()});
+    }
     const { order, isOwnerBuyer, isOwnerSeller } = await getOrderWithAccessCheck(params.id, user.id, user.role);
     if (!order) return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
     if (!isOwnerBuyer && !isOwnerSeller) {

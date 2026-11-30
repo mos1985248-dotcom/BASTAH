@@ -1,0 +1,3 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {checkoutTiming,purchasedCartFilter} from "../../lib/checkout-performance";
+test("cart cleanup is owner, store, exact variant and quantity scoped",()=>{assert.deepEqual(purchasedCartFilter("buyer","store",[{productId:"p",quantity:2},{productId:"p",variantId:"v",quantity:1}]),{userId:"buyer",product:{storeId:"store"},OR:[{productId:"p",variantId:null,quantity:2},{productId:"p",variantId:"v",quantity:1}]});});
+test("timing header carries only request durations and no-store",()=>{const t=checkoutTiming("fixture");t.mark("auth");const h=t.headers();assert.equal(h["Cache-Control"],"private, no-store");assert.match(h["Server-Timing"],/^auth;dur=\d+\.\d, total;dur=\d+\.\d$/);});

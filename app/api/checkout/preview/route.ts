@@ -8,6 +8,7 @@
 // معاينة (orderId فارغ) — تماماً نفس سلوك /api/shipping/rates الموجود
 // مسبقاً لهذا الغرض، وليس شيئاً جديداً أُدخل هنا.
 
+import { checkoutTiming } from "@/lib/checkout-performance";
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -21,8 +22,9 @@ const quoteSchema = checkoutBaseSchema.pick({ storeId: true, items: true, coupon
 const previewSchema = applyCheckoutRefinements(checkoutBaseSchema.omit({ buyerNotes: true }));
 
 export async function POST(req: NextRequest) {
+  const timing=checkoutTiming("checkout-preview");
   try {
-    const user = await requireUser();
+    const user = await requireUser(); timing.mark("auth");
 
     const body = await req.json();
     if (body?.couponOnly === true) {
@@ -39,7 +41,7 @@ export async function POST(req: NextRequest) {
     const { storeId, items, addressId, paymentMethod, fulfillmentMethod, couponCode } = parsed.data;
     const isPickup = fulfillmentMethod === "PICKUP";
 
-    const subscription = await prisma.storeSubscription.findUnique({ where: { storeId } });
+    const subscription = await prisma.storeSubscription.findUnique({ where: { storeId }, select:{hasTaxNumber:true,store:{select:{city:true}}} });
     if (!subscription) return NextResponse.json({ error: "المتجر غير متاح حالياً" }, { status: 404 });
 
     // ⚠️ نفس فرع PICKUP بـ/api/checkout بالضبط — لا عنوان، لا شحن إطلاقاً
@@ -50,11 +52,12 @@ export async function POST(req: NextRequest) {
 
     const { resolved } = await resolveCheckoutItems(storeId, items);
     const subtotal = resolved.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    const shippingCost = isPickup ? 0 : (await computeShippingCost(storeId, resolved, address!, subtotal)).shippingCost;
+    const shippingCost = isPickup ? 0 : (await computeShippingCost(storeId, resolved, address!, subtotal, subscription.store.city)).shippingCost;
 
     const { discountAmount } = await checkoutCoupon(prisma, storeId, couponCode, subtotal);
     const codFee = await getCodFee(paymentMethod);
-    return NextResponse.json(checkoutTotals(subtotal, discountAmount, shippingCost, codFee, subscription.hasTaxNumber, paymentMethod));
+    timing.mark("pricing");
+    return NextResponse.json(checkoutTotals(subtotal, discountAmount, shippingCost, codFee, subscription.hasTaxNumber, paymentMethod),{headers:timing.headers()});
   } catch (err) {
     if (err instanceof AuthError || err instanceof CouponError) return NextResponse.json({ error: err.message }, { status: err.status });
     if (err instanceof CheckoutItemError || err instanceof ShippingCalcError) {

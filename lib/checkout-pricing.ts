@@ -111,7 +111,8 @@ export async function computeShippingCost(
   storeId: string,
   resolved: ResolvedCheckoutItem[],
   address: { city: string; region: string },
-  subtotal: number
+  subtotal: number,
+  knownStoreCity?: string | null
 ): Promise<ShippingResult> {
   const needsShipping = resolved.some((i) => i.requiresShipping);
   if (!needsShipping) return { shippingCost: 0, shippingRateLogId: null };
@@ -133,7 +134,7 @@ export async function computeShippingCost(
   if (carrierLink) {
     try {
       const { carrier, credentials } = carrierLink;
-      const actualStoreCity = (await prisma.store.findUnique({ where: { id: storeId }, select: { city: true } }))?.city;
+      const actualStoreCity = knownStoreCity !== undefined ? knownStoreCity : (await prisma.store.findUnique({ where: { id: storeId }, select: { city: true } }))?.city;
       const storeCity = actualStoreCity ?? address.city;
       const local = credentials.bastahLocal === "true";
       if (local) {
