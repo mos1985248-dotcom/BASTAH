@@ -7,6 +7,8 @@ on:
       - '.github/workflows/performance.yml'
       - 'tests/performance/**'
       - 'lib/product-detail-read.ts'
+      - 'lib/store-catalog-read.ts'
+      - 'app/api/products/route.ts'
       - 'app/api/products/[id]/route.ts'
   workflow_dispatch:
     inputs:
@@ -74,7 +76,7 @@ jobs:
           node tests/performance/guard.mjs
           npx prisma db push --skip-generate
           node tests/performance/seed.mjs
-          npx tsx --test tests/performance/product-detail.test.ts
+          npx tsx --test tests/performance/product-detail.test.ts tests/performance/store-catalog.test.ts
       - name: Build application (retry transient next/font failure only)
         run: |
           set -euo pipefail
@@ -106,10 +108,15 @@ jobs:
             nproc
             free -m
             df -h .
+            ulimit -n
+            cat /proc/sys/net/ipv4/ip_local_port_range
+            cat /proc/sys/net/core/somaxconn
             while true; do
               date -u
               vmstat 1 2 | tail -1
               free -m
+              ss -s
+              cat /proc/net/sockstat
               ps -eo pid,comm,pcpu,pmem,rss --sort=-rss | head -15
               sleep 5
             done

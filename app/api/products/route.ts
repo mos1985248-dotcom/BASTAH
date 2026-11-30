@@ -4,6 +4,7 @@ import { assertStoreFeature } from "@/lib/feature-access";
 import { NextRequest, NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { SingleFlight } from "@/lib/single-flight";
+import { readStoreCatalog } from "@/lib/store-catalog-read";
 import { prisma } from "@/lib/prisma";
 import { pricingRecord, productPricingSchema } from "@/lib/pricing/storage";
 import { requireActiveStore, requireUser, AuthError } from "@/lib/auth";
@@ -126,8 +127,10 @@ export async function GET(req: NextRequest) {
     const firstPublicPage = page === 1 && !storeId && !category && !city && !search &&
       minPrice === undefined && maxPrice === undefined && !view;
     const key = JSON.stringify([firstPublicPage, where, sort, page, limit]);
+    const simpleStore = storeId && !storeSectionId && !category && !city && !search && minPrice === undefined && maxPrice === undefined;
     const { products, total } = await publicReads.run(key, () => firstPublicPage
       ? readPublicCatalog(where, sort, page, limit)
+      : simpleStore ? readStoreCatalog(storeId,sort,page,limit)
       : listPublicProducts(where, sort, page, limit));
     const timing = `catalog;dur=${(performance.now() - started).toFixed(1)}`;
 

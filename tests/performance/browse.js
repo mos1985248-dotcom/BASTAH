@@ -20,7 +20,14 @@ export const options = {
     journey_errors:[{threshold:"rate<0.01",abortOnFail:true,delayAbortEval:"20s"}],
     http_req_duration:[{threshold:"p(95)<5000",abortOnFail:true,delayAbortEval:"45s"}],
     "http_req_duration{route:catalog}":["p(95)<3000"],
-    "http_req_duration{route:product}":["p(95)<3000"]
+    "http_req_duration{route:product}":["p(95)<3000"],
+    // Report route breakdowns without weakening any original global gate.
+    "http_req_duration{route:home}":["p(95)<5000"],
+    "http_req_duration{route:store_catalog}":["p(95)<3000"],
+    "http_req_failed{route:home}":["rate<0.01"],
+    "http_req_failed{route:catalog}":["rate<0.01"],
+    "http_req_failed{route:store_catalog}":["rate<0.01"],
+    "http_req_failed{route:product}":["rate<0.01"]
   },
   summaryTrendStats:["avg","med","p(90)","p(95)","p(99)","max"],
   discardResponseBodies:true
