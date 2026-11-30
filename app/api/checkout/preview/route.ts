@@ -8,6 +8,7 @@
 // معاينة (orderId فارغ) — تماماً نفس سلوك /api/shipping/rates الموجود
 // مسبقاً لهذا الغرض، وليس شيئاً جديداً أُدخل هنا.
 
+import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
 import { checkoutTiming } from "@/lib/checkout-performance";
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
@@ -41,8 +42,8 @@ export async function POST(req: NextRequest) {
     const { storeId, items, addressId, paymentMethod, fulfillmentMethod, couponCode } = parsed.data;
     const isPickup = fulfillmentMethod === "PICKUP";
 
-    const subscription = await prisma.storeSubscription.findUnique({ where: { storeId }, select:{hasTaxNumber:true,store:{select:{city:true}}} });
-    if (!subscription) return NextResponse.json({ error: "المتجر غير متاح حالياً" }, { status: 404 });
+    const subscription = await prisma.storeSubscription.findUnique({ where: { storeId }, select:{hasTaxNumber:true,status:true,store:{select:{city:true,status:true}}} });
+    if (!subscription || subscription.store.status !== "ACTIVE" || !isSubscriptionInGoodStanding(subscription.status)) return NextResponse.json({ error: "المتجر غير متاح حالياً" }, { status: 404 });
 
     // ⚠️ نفس فرع PICKUP بـ/api/checkout بالضبط — لا عنوان، لا شحن إطلاقاً
     const address = isPickup ? null : await prisma.address.findUnique({ where: { id: addressId! } });

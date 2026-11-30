@@ -23,7 +23,7 @@ import type { WebhookSource } from "@prisma/client";
  * السلاسل العادية تكشف معلومات توقيتية عن مدى تطابق الأحرف.
  */
 export function verifyMoyasarSecretToken(receivedToken: string | undefined | null, expectedSecret: string): boolean {
-  if (!receivedToken || !expectedSecret) return false;
+  if (typeof receivedToken !== "string" || !receivedToken || !expectedSecret) return false;
 
   const receivedBuf = Buffer.from(receivedToken, "utf8");
   const expectedBuf = Buffer.from(expectedSecret, "utf8");
@@ -76,13 +76,13 @@ export async function registerWebhookEvent(params: {
   } catch (err: any) {
     // P2002 = unique constraint violation على [source, externalId] → تكرار حقيقي
     if (err?.code === "P2002") {
-      if (source === "MOYASAR") {
+      if (source === "MOYASAR" || source === "MOYASAR_MERCHANT") {
         const record = await prisma.webhookEvent.findUnique({
           where: { source_externalId: { source, externalId } },
           select: { id: true, status: true, storeId: true },
         });
         if (!record || record.storeId !== (storeId ?? null)) {
-          return { ok: false, reason: "error", message: "تعذّرت مطابقة إشعار دفع الاشتراك" };
+          return { ok: false, reason: "error", message: "تعذّرت مطابقة إشعار الدفع" };
         }
         if (record.status !== "processed") {
           const retry = await prisma.webhookEvent.updateMany({
@@ -90,7 +90,7 @@ export async function registerWebhookEvent(params: {
             data: { status: "received", errorMessage: null, payloadHash },
           });
           if (retry.count === 1) return { ok: true, eventRecordId: record.id };
-          return { ok: false, reason: "error", message: "معالجة إشعار دفع الاشتراك قيد التنفيذ" };
+          return { ok: false, reason: "error", message: "معالجة إشعار الدفع قيد التنفيذ" };
         }
       }
       return { ok: false, reason: "duplicate", message: "هذا الحدث عُولج مسبقاً (idempotent skip)" };

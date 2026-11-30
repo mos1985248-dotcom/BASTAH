@@ -19,6 +19,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyMoyasarSecretToken, registerWebhookEvent, markWebhookProcessed, markWebhookFailed } from "@/lib/webhook-security";
 import { applyMoyasarPaymentStatus } from "@/lib/order-payment";
+import { fetchMoyasarInvoice } from "@/lib/moyasar";
+import { isOnlinePayment, matchesOrderInvoice, verifiedInvoiceOutcome } from "@/lib/payment-integrity";
 import { decryptIfEncrypted } from "@/lib/crypto";
 import { syncGuestInvoice } from "@/lib/guest-moyasar";
 
@@ -80,7 +82,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  if (!payload?.data?.id) {
+  if (typeof payload?.id !== "string" || !payload.id || payload.id.length > 200 || typeof payload?.data?.id !== "string" || typeof payload.secret_token !== "string") {
     return NextResponse.json({ error: "بيانات الدفع غير مكتملة" }, { status: 400 });
   }
 
@@ -89,10 +91,10 @@ export async function POST(req: NextRequest) {
   const invoiceId = payload.data.invoice_id ?? null;
   const metadataOrderId = payload.data.metadata?.orderId ?? null;
 
-  if (!invoiceId && !metadataOrderId) return NextResponse.json({ error: "لا يوجد معرّف فاتورة" }, { status: 400 });
+  if (typeof invoiceId !== "string" || !invoiceId || invoiceId.length > 100) return NextResponse.json({ error: "لا يوجد معرّف فاتورة" }, { status: 400 });
   const order = await prisma.order.findFirst({
-    where: invoiceId ? { moyasarTxnId: invoiceId } : metadataOrderId ? { id: metadataOrderId } : undefined,
-    select: { id: true, storeId: true, paymentMethod: true, moyasarTxnId: true },
+    where: { moyasarTxnId: invoiceId },
+    select: { id: true, storeId: true, paymentMethod: true, moyasarTxnId: true, total: true },
   });
 
   if (!order) {
@@ -103,7 +105,7 @@ export async function POST(req: NextRequest) {
 
   const subscription = await prisma.storeSubscription.findUnique({
     where: { storeId: order.storeId },
-    select: { merchantGatewayWebhookSecret: true },
+    select: { merchantGatewayWebhookSecret: true, merchantMoyasarSecretKeyEnc: true },
   });
   if (!subscription?.merchantGatewayWebhookSecret) {
     return NextResponse.json({ error: "لا يوجد سرّ webhook مسجَّل لهذا المتجر" }, { status: 404 });
@@ -116,6 +118,10 @@ export async function POST(req: NextRequest) {
   if (!isValidSecret) {
     console.warn("[webhook-invalid-secret-token]", { storeId: order.storeId, orderId: order.id });
     return NextResponse.json({ error: "secret_token غير صحيح" }, { status: 401 });
+  }
+
+  if (!isOnlinePayment(order.paymentMethod) || !subscription.merchantMoyasarSecretKeyEnc) {
+    return NextResponse.json({ error: "الفاتورة غير مطابقة" }, { status: 409 });
   }
 
   const registration = await registerWebhookEvent({
@@ -143,7 +149,12 @@ export async function POST(req: NextRequest) {
       await markWebhookProcessed(registration.eventRecordId);
       return NextResponse.json({ received: true });
     }
-    const result = await applyMoyasarPaymentStatus(order.id, payload.data.status);
+    const invoice = await fetchMoyasarInvoice(decryptIfEncrypted(subscription.merchantMoyasarSecretKeyEnc), invoiceId, AbortSignal.timeout(10000));
+    if (!matchesOrderInvoice(invoice, order)) {
+      await markWebhookFailed(registration.eventRecordId, "Invoice identity or total mismatch");
+      return NextResponse.json({ error: "الفاتورة غير مطابقة" }, { status: 409 });
+    }
+    const result = await applyMoyasarPaymentStatus(order.id, verifiedInvoiceOutcome(invoice));
     if (!result.applied) {
       await markWebhookFailed(registration.eventRecordId, "الطلب اختفى أثناء المعالجة");
       return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
@@ -152,7 +163,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true, changed: result.changed }, { status: 200 });
   } catch (err) {
     console.error("[moyasar-webhook-processing-error]", err);
-    await markWebhookFailed(registration.eventRecordId, String(err));
+    await markWebhookFailed(registration.eventRecordId, "Merchant payment reconciliation failed");
     // 500 يجعل Moyasar يعيد المحاولة لاحقاً (سلوك صحيح — خطأنا الداخلي، لا خطأ بالحدث نفسه)
     return NextResponse.json({ error: "فشلت المعالجة الداخلية" }, { status: 500 });
   }

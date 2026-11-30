@@ -8,6 +8,7 @@
 // فعلياً: استدعاء نفس الحدث عدة مرات لا يُكرر خصم/إرجاع المخزون ولا الإشعارات.
 
 import { prisma } from "./prisma";
+import { isOnlinePayment } from "./payment-integrity";
 import { releaseStock } from "./inventory";
 import { createNotification } from "./notifications";
 import { recordEvent } from "./analytics";
@@ -27,20 +28,28 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
   });
   if (!order) return { applied: false, changed: false, orderStatus: "", paymentStatus: "" };
 
+  const unchanged = { applied: true, changed: false, orderStatus: order.status, paymentStatus: order.paymentStatus };
+  const readCurrent = async (): Promise<PaymentApplyResult> => {
+    const current = await prisma.order.findUnique({ where: { id: order.id }, select: { status: true, paymentStatus: true } });
+    return current ? { applied: true, changed: false, orderStatus: current.status, paymentStatus: current.paymentStatus } : { applied: false, changed: false, orderStatus: "", paymentStatus: "" };
+  };
+  if (!isOnlinePayment(order.paymentMethod)) return unchanged;
+
   if (moyasarStatus === "paid" || moyasarStatus === "captured") {
-    if (order.paymentStatus === "PAID") {
+    if (order.paymentStatus !== "PENDING" || order.status === "CANCELLED" || order.status === "REFUNDED") {
+      if (order.paymentStatus === "FAILED" || order.status === "CANCELLED") console.warn("[payment-reconciliation] late payment requires manual review");
       return { applied: true, changed: false, orderStatus: order.status, paymentStatus: order.paymentStatus };
     }
     const result = await prisma.order.updateMany({
-      where: { id: order.id, paymentStatus: { not: "PAID" } },
-      data: { paymentStatus: "PAID", status: "CONFIRMED", confirmedAt: new Date() },
+      where: { id: order.id, paymentStatus: "PENDING", status: order.status },
+      data: { paymentStatus: "PAID", status: order.status === "PENDING" ? "CONFIRMED" : order.status, confirmedAt: order.confirmedAt ?? new Date() },
     });
     if (result.count === 0) {
       // خسرنا سباق التزامن لصالح استدعاء آخر — لا بأس، النتيجة النهائية صحيحة إما حال
-      return { applied: true, changed: false, orderStatus: "CONFIRMED", paymentStatus: "PAID" };
+      return readCurrent();
     }
     await prisma.orderStatusHistory.create({
-      data: { orderId: order.id, status: "CONFIRMED", note: "تأكيد الدفع من Moyasar" },
+      data: { orderId: order.id, status: order.status === "PENDING" ? "CONFIRMED" : order.status, note: "تأكيد الدفع من Moyasar" },
     });
     createNotification({
       userId: order.buyerId,
@@ -74,11 +83,11 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
     } catch (analyticsErr) {
       console.error("[applyMoyasarPaymentStatus] ORDER_PAID analytics", analyticsErr);
     }
-    return { applied: true, changed: true, orderStatus: "CONFIRMED", paymentStatus: "PAID" };
+    return { applied: true, changed: true, orderStatus: order.status === "PENDING" ? "CONFIRMED" : order.status, paymentStatus: "PAID" };
   }
 
   if (moyasarStatus === "failed" || moyasarStatus === "voided" || moyasarStatus === "abandoned") {
-    const alreadyHandled = order.paymentStatus === "FAILED" || order.status === "CANCELLED" || order.status === "REFUNDED";
+    const alreadyHandled = order.paymentStatus !== "PENDING" || order.status !== "PENDING";
     if (alreadyHandled) {
       return { applied: true, changed: false, orderStatus: order.status, paymentStatus: order.paymentStatus };
     }
@@ -89,7 +98,7 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
     let releasedByThisCall = false;
     await prisma.$transaction(async (tx) => {
       const guard = await tx.order.updateMany({
-        where: { id: order.id, paymentStatus: { not: "FAILED" }, status: { notIn: ["CANCELLED", "REFUNDED"] } },
+        where: { id: order.id, paymentStatus: "PENDING", status: "PENDING" },
         data: { paymentStatus: "FAILED", status: "CANCELLED", cancelledAt: new Date() },
       });
       if (guard.count === 0) return; // خسرنا السباق — استدعاء آخر تولّى الأمر فعلاً
@@ -102,11 +111,12 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
         data: { orderId: order.id, status: "CANCELLED", note: "فشل الدفع — تم إلغاء الطلب وإعادة المخزون" },
       });
     });
-    return { applied: true, changed: releasedByThisCall, orderStatus: "CANCELLED", paymentStatus: "FAILED" };
+    if (!releasedByThisCall) return readCurrent();
+    return { applied: true, changed: true, orderStatus: "CANCELLED", paymentStatus: "FAILED" };
   }
 
   if (moyasarStatus === "refunded") {
-    if (order.paymentStatus === "REFUNDED") {
+    if (order.paymentStatus !== "PAID") {
       return { applied: true, changed: false, orderStatus: order.status, paymentStatus: order.paymentStatus };
     }
     // الاسترداد يعني الطلب كان مدفوعاً وتم إرجاع المبلغ — نُعيد المخزون فقط
@@ -118,7 +128,7 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
     let refundedByThisCall = false;
     await prisma.$transaction(async (tx) => {
       const guard = await tx.order.updateMany({
-        where: { id: order.id, paymentStatus: { not: "REFUNDED" } },
+        where: { id: order.id, paymentStatus: "PAID", status: order.status },
         data: { paymentStatus: "REFUNDED", status: "REFUNDED" },
       });
       if (guard.count === 0) return; // خسرنا السباق — نداء آخر تولّى الأمر فعلاً
@@ -134,7 +144,7 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
       });
     });
     if (!refundedByThisCall) {
-      return { applied: true, changed: false, orderStatus: "REFUNDED", paymentStatus: "REFUNDED" };
+      return readCurrent();
     }
     createNotification({
       userId: order.buyerId,

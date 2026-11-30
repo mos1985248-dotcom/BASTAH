@@ -18,6 +18,7 @@
 //    ومنفصلتان تماماً عن بعضهما بمعادلة الإجمالي:
 //    subtotal + shippingCost + codFee - discountAmount + taxAmount = total
 
+import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
 import { merchantReturnUrls } from "@/lib/merchant-payment-return";
 import { checkoutTiming, purchasedCartFilter } from "@/lib/checkout-performance";
 import { after, NextRequest, NextResponse } from "next/server";
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
     if (!subscription || subscription.store.status !== "ACTIVE") {
       return NextResponse.json({ error: "المتجر غير متاح حالياً" }, { status: 404 });
     }
-    if (subscription.status === "SUSPENDED") {
+    if (!isSubscriptionInGoodStanding(subscription.status)) {
       return NextResponse.json({ error: "هذا المتجر معلّق مؤقتاً ولا يستقبل طلبات" }, { status: 403 });
     }
     // بوابة الدفع الإلكتروني (Moyasar) مطلوبة فقط لطرق البطاقة —
