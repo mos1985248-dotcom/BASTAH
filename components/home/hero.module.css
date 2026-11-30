@@ -45,7 +45,6 @@
   .cta { flex: 1 1 9rem; min-width: 0; min-height: 50px; padding: 8px 10px; font-size: 15px; text-align: center; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .video { display: none; }
   .cta { transition: none; }
 }
 
@@ -67,3 +66,6 @@
 @media (min-width: 1024px) {
   .title { font-size: clamp(32px, 2.8vw, 38px); }
 }
+
+.videoControl { position: absolute; z-index: 2; inset-inline-end: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 65%); background: rgb(20 40 29 / 85%); color: white; font: inherit; font-size: 12px; cursor: pointer; }
+.videoControl:focus-visible { outline: 2px solid white; outline-offset: 3px; }

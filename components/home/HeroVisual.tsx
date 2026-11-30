@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Play, Pause } from "lucide-react";
 import s from "./hero.module.css";
 
 const POSTER = "/images/bastah-heritage-premium-poster.webp";
@@ -11,22 +12,24 @@ type Connection = EventTarget & { saveData?: boolean; effectiveType?: string; do
 export default function HeroVisual() {
   const visualRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [imageReady, setImageReady] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [pageSettled, setPageSettled] = useState(false);
   const [inView, setInView] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [pausedByUser, setPausedByUser] = useState(false);
+  const [manual, setManual] = useState(false);
   const [failed, setFailed] = useState(false);
-  const enableVideo = imageReady && motionAllowed && pageSettled && inView && !failed;
+  const [retry, setRetry] = useState(0);
+  const enableVideo = (manual || (motionAllowed && pageSettled && hasEntered)) && !failed;
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
-    const update = () => {
-      const slow = !!connection && (["slow-2g", "2g", "3g"].includes(connection.effectiveType ?? "") ||
-        (typeof connection.downlink === "number" && connection.downlink < 1.5));
-      setMotionAllowed(!reducedMotion.matches && !connection?.saveData && !slow);
-    };
+    // Network Information is only an estimate and can be stale on desktop.
+    // Explicit user preferences still suppress automatic playback.
+    const update = () => setMotionAllowed(!reducedMotion.matches && !connection?.saveData);
     update();
     reducedMotion.addEventListener("change", update);
     connection?.addEventListener("change", update);
@@ -36,27 +39,23 @@ export default function HeroVisual() {
     };
   }, []);
 
-  // The poster is the initial visual. Defer optional video until the page has
-  // loaded and the hero is on screen, so it does not compete with first paint.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const fallback = setTimeout(() => setPageSettled(true), 3500);
     const settle = () => { timer = setTimeout(() => setPageSettled(true), 1200); };
     if (document.readyState === "complete") settle();
     else window.addEventListener("load", settle, { once: true });
     return () => {
+      clearTimeout(fallback);
       window.removeEventListener("load", settle);
       if (timer !== undefined) clearTimeout(timer);
     };
   }, []);
 
   useEffect(() => {
-    if (!visualRef.current || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setInView(true);
-        observer.disconnect();
-      }
-    });
+    if (!visualRef.current) return;
+    if (!("IntersectionObserver" in window)) { setInView(true); setHasEntered(true); return; }
+    const observer = new IntersectionObserver(([entry]) => { setInView(entry.isIntersecting); if (entry.isIntersecting) setHasEntered(true); });
     observer.observe(visualRef.current);
     return () => observer.disconnect();
   }, []);
@@ -64,26 +63,36 @@ export default function HeroVisual() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !enableVideo) return;
-    let visible = false;
+    video.defaultMuted = true;
+    video.muted = true;
     const syncPlayback = () => {
-      if (visible && !document.hidden) {
-        void video.play().catch(() => {
-          // A blocked autoplay leaves the still image visible.
-        });
+      if (inView && !document.hidden && !pausedByUser) {
+        void video.play().catch(() => { setPlaying(false); });
       } else video.pause();
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncPlayback();
-    });
-    observer.observe(video);
+    syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => {
-      observer.disconnect();
       document.removeEventListener("visibilitychange", syncPlayback);
       video.pause();
     };
-  }, [enableVideo]);
+  }, [enableVideo, inView, pausedByUser, retry]);
+
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (playing && video) {
+      setPausedByUser(true);
+      video.pause();
+      return;
+    }
+    setPausedByUser(false);
+    setManual(true);
+    if (failed) { setFailed(false); setVideoReady(false); setRetry(n => n + 1); }
+    if (video) {
+      video.muted = true;
+      void video.play().catch(() => setPlaying(false));
+    }
+  }
 
   return (
     <div ref={visualRef} className={s.visual}>
@@ -94,23 +103,28 @@ export default function HeroVisual() {
         priority
         sizes="(max-width: 767px) 100vw, 50vw"
         className={s.image}
-        onLoad={() => setImageReady(true)}
       />
-      <video
+      {enableVideo && <video
+        key={retry}
         ref={videoRef}
-        src={enableVideo ? VIDEO : undefined}
-        className={`${s.video} ${enableVideo && videoReady ? s.videoReady : ""}`}
-        autoPlay={enableVideo}
+        src={VIDEO}
+        className={`${s.video} ${videoReady ? s.videoReady : ""}`}
         muted
         loop
         playsInline
-        preload="none"
+        preload="metadata"
         disablePictureInPicture
         aria-hidden="true"
         tabIndex={-1}
-        onPlaying={() => setVideoReady(true)}
-        onError={() => setFailed(true)}
-      />
+        onPlaying={() => { setVideoReady(true); setPlaying(true); }}
+        onPause={() => setPlaying(false)}
+        onError={() => { setFailed(true); setVideoReady(false); setPlaying(false); }}
+      />}
+      {pageSettled && <button type="button" className={s.videoControl} onClick={togglePlayback}
+        aria-label={playing ? "إيقاف فيديو بسطة مارت مؤقتًا" : "تشغيل فيديو بسطة مارت"}>
+        {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+        {playing ? "إيقاف مؤقت" : "تشغيل الفيديو"}
+      </button>}
     </div>
   );
 }
