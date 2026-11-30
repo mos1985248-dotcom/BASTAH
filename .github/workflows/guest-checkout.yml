@@ -59,4 +59,6 @@ jobs:
         run: npx tsx --test tests/guest-checkout/session.test.ts tests/guest-checkout/moyasar.test.ts
       - name: Isolated COD order lifecycle
         run: npx tsx --test tests/guest-checkout/postgres.integration.ts
+      - name: Registered merchant-buyer payment reconciliation (simulated provider)
+        run: npx tsx --test tests/security/payment-postgres.integration.ts
       - run: npx tsc --noEmit
