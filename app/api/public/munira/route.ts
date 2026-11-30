@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
-import { checkRateLimit, publicMuniraLimit } from "@/lib/rate-limit";
+import { checkCriticalRateLimit, publicMuniraLimit } from "@/lib/rate-limit";
 import { helpArticle, merchantStart, normalizeArabic, storeSearch } from "@/lib/munira/public-guide";
 import { sanitizeUserInput, filterOutput } from "@/lib/munira/security";
 import { redactPrompt } from "@/lib/munira/context";
@@ -26,7 +26,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-    const allowance = await checkRateLimit(publicMuniraLimit, ip);
+    const allowance = await checkCriticalRateLimit(publicMuniraLimit, ip);
+    if (allowance.unavailable) return NextResponse.json({ error: "منيرة غير متاحة مؤقتًا. يمكنك التواصل مع الدعم." }, { status: 503 });
     if (!allowance.allowed) return NextResponse.json({ error: "وصلت إلى حد الرسائل مؤقتًا. يمكنك التواصل مع الدعم." }, { status: 429 });
     const message = redactPrompt(check.sanitizedContent ?? parsed.data.message);
     if (parsed.data.mode === "draft") {
