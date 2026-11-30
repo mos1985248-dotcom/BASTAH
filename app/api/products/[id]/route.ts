@@ -1,3 +1,4 @@
+import { canReadProduct } from "@/lib/access-security";
 import { assertStoreFeature } from "@/lib/feature-access";
 // app/api/products/[id]/route.ts
 
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
       ? isSubscriptionInGoodStanding(product.store.subscription.status)
       : false;
 
-    if (!subscriptionOk && !isOwnerOrAdmin) {
+    if (!canReadProduct(product.status, product.store.status, subscriptionOk, isOwnerOrAdmin)) {
       // نُخفي المنتج كأنه غير موجود تماماً — لا نكشف سبب الاختفاء لزائر عادي
       return NextResponse.json({ error: "المنتج غير موجود" }, { status: 404 });
     }
@@ -58,10 +59,11 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
     }
 
     // لا نُسرّب userId للاستجابة العامة — كان مطلوباً فقط للتحقق أعلاه
-    const { userId: _omit, subscription, ...storePublic } = product.store;
-    const { store: _privateStore, ...publicProduct } = product;
+    const { userId: _omit, subscription, status: _storeStatus, ...storePublic } = product.store;
+    const { store: _privateStore, voiceTranscript, ...publicProduct } = product;
     const responseProduct = {
       ...publicProduct,
+      ...(isOwnerOrAdmin ? { voiceTranscript } : {}),
       store: { ...storePublic, isFollowing },
       ...(isOwnerOrAdmin && !subscriptionOk
         ? { subscriptionWarning: "اشتراك متجرك غير فعّال حالياً — هذا المنتج مخفي عن الزوّار حتى تجديد الباقة" }
@@ -75,7 +77,7 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
     persistAttributionCookie(req, res, utm, product.id);
     // Next after() extends invocation lifetime; tracking is best-effort, not a
     // prerequisite for displaying the product. Do not delay checkout or reads.
-    after(async () => {
+    if (canReadProduct(product.status, product.store.status, subscriptionOk, false)) after(async () => {
       try { await recordProductView(product.id, product.store.id, utm); }
       catch (error) { console.error("[product-view]", error); }
     });
