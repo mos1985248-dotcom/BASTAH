@@ -301,3 +301,42 @@
 .authVideoFailed { opacity: 0; }
 .videoToggle { z-index: 2; }
 .videoHint { position: absolute; inset-inline-start: 8px; bottom: 10px; z-index: 1; max-width: 55%; padding: 5px 8px; border-radius: 8px; background: var(--ui-card); color: var(--ui-green-deep); font-size: 11px; line-height: 1.4; }
+
+/* Registration choice: clearly distinct account cards, existing palette only. */
+.roleChoice { display: flex; align-items: center; gap: 9px; min-width: 0; text-align: start; padding: 10px; border: 1px solid var(--ui-border); border-radius: 14px; }
+.roleChoice.roleOn { border-color: var(--ui-green); background: var(--ui-sand); color: var(--ui-green-deep); box-shadow: inset 0 0 0 1px var(--ui-green); }
+.roleIcon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-card); color: var(--ui-green-deep); }
+.roleChoice.roleOn .roleIcon { background: var(--ui-green-deep); border-color: var(--ui-green-deep); color: var(--ui-white); }
+.roleCopy { display: grid; min-width: 0; gap: 2px; }
+.roleName { color: var(--ui-green-deep); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.roleDescription { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ui-ink-muted); }
+.roleCheck { display: grid; flex: none; place-items: center; width: 17px; height: 17px; margin-inline-start: auto; border-radius: 50%; border: 1px solid var(--ui-border); }
+.roleChoice.roleOn .roleCheck { background: var(--ui-green); color: var(--ui-white); border-color: var(--ui-green); }
+.compactRegister .registerStack .roleChoice { min-height: 62px; }
+.compactRegister .registerStack .roles { gap: 10px; }
+@media (min-width: 901px) {
+  .compactRegister .panel:has(.registerStack) .card { padding: 22px; }
+  .compactRegister .registerStack { gap: 12px; }
+  .compactRegister .registerStack .registerFields { gap: 12px 14px; }
+  .compactRegister .registerStack .input { height: 46px; }
+  .compactRegister .registerStack .label { margin-bottom: 5px; }
+}
+@media (max-width: 900px) {
+  .compactRegister:has(.registerStack) .card { padding: 13px; }
+  .compactRegister:has(.registerStack) .main { padding-block: 12px max(12px, env(safe-area-inset-bottom)); }
+  .compactRegister:has(.registerStack) .sub { margin-bottom: 10px; }
+  .compactRegister .registerStack { gap: 9px; }
+  .compactRegister .registerStack .registerFields { gap: 9px 10px; }
+  .compactRegister .registerStack .label { margin-bottom: 4px; font-size: 12px; }
+  .compactRegister .registerStack .roleChoice { padding: 8px; gap: 6px; min-height: 60px; }
+  .roleIcon { width: 30px; height: 30px; }
+  .roleName { font-size: 14px; }
+  .roleDescription { font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .compactRegister .registerStack .roleChoice { padding: 6px; gap: 5px; }
+  .compactRegister .registerStack .roles { gap: 7px; }
+  .roleCheck { width: 15px; height: 15px; }
+  .roleIcon { width: 26px; height: 26px; }
+  .roleIcon svg { width: 17px; height: 17px; }
+}

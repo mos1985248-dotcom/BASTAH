@@ -1,10 +1,11 @@
 // components/auth/RoleSelect.tsx
+import { Store, ShoppingBag, Check } from "lucide-react";
 import s from "./auth.module.css";
 
-const OPTIONS: { id: "SELLER" | "BUYER"; label: string }[] = [
-  { id: "SELLER", label: "صاحب متجر" },
-  { id: "BUYER", label: "مشتري" },
-];
+const OPTIONS = [
+  { id: "SELLER", label: "تاجر", description: "افتح بسطتك", Icon: Store },
+  { id: "BUYER", label: "عميل", description: "تسوّق من البسطات", Icon: ShoppingBag },
+] as const;
 
 export default function RoleSelect({
   value,
@@ -15,15 +16,20 @@ export default function RoleSelect({
 }) {
   return (
     <div className={s.roles} role="group" aria-label="نوع الحساب">
-      {OPTIONS.map((role) => (
+      {OPTIONS.map(({ id, label, description, Icon }) => (
         <button
-          key={role.id}
+          key={id}
           type="button"
-          onClick={() => onChange(role.id)}
-          aria-pressed={value === role.id}
-          className={`${s.role} ${value === role.id ? s.roleOn : ""}`}
+          onClick={() => onChange(id)}
+          aria-pressed={value === id}
+          className={`${s.role} ${s.roleChoice} ${value === id ? s.roleOn : ""}`}
         >
-          {role.label}
+          <span className={s.roleIcon}><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
+          <span className={s.roleCopy}>
+            <span className={s.roleName}>{label}</span>
+            <span className={s.roleDescription}>{description}</span>
+          </span>
+          <span className={s.roleCheck} aria-hidden="true">{value === id && <Check size={13} strokeWidth={2.5} />}</span>
         </button>
       ))}
     </div>
