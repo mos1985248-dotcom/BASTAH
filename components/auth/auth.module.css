@@ -290,3 +290,9 @@
 @media (max-width: 359px) {
   .registerFields { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Desktop-only decorative video, with poster fallback and pause control. */
+.authVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--ui-green-deep); opacity: 0; pointer-events: none; }
+.authVideoReady { opacity: 1; }
+.videoToggle { position: absolute; inset-inline-end: 10px; bottom: 10px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-pill); background: var(--ui-card); color: var(--ui-green-deep); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.videoToggle:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
