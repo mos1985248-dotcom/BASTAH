@@ -84,7 +84,7 @@ export default function HeroVisual() {
         alt="ممر تراثي سعودي تضيئه الفوانيس"
         fill
         priority
-        sizes="(max-width: 767px) 100vw, 50vw"
+        sizes="(max-width: 767px) calc(100vw - 26px), (max-width: 1200px) 48vw, 600px"
         className={s.image}
       />
       {enableVideo && <video

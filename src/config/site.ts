@@ -2,3 +2,8 @@
 // Do not use this copy constant to calculate or override checkout charges.
 export const SHIPPING_COMMISSION_SAR = 3;
 export const SHIPPING_FEE_COPY = `اشتراك شهري ثابت، مع عمولة ${SHIPPING_COMMISSION_SAR} ريال لكل شحنة عبر شركات الشحن الخارجية، بخلاف تكلفة الشحن.`;
+
+// Presentation only: keep slugs and stored category identifiers unchanged.
+export function publicCategoryName(slug: string, name: string): string {
+  return slug === "home-decor" && name.trim() === "أزياء وديكور منزلي" ? "ديكور منزلي" : name;
+}

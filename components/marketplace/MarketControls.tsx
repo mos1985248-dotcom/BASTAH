@@ -2,6 +2,7 @@
 // تبويب «المنتجات | البسطات» + فلتر الأقسام (الوجهة الفعلية لرابط /marketplace#categories).
 import { useMarketCategories } from "@/components/categories/useMarketCategories";
 import s from "./market.module.css";
+import Skeleton from "@/components/ui/Skeleton";
 
 export type MarketView = "products" | "stores";
 
@@ -24,7 +25,7 @@ export default function MarketControls({
   const { categories, loading, error, reload } = useMarketCategories();
   const tabs: { id: MarketView; label: string }[] = [
     { id: "products", label: "المنتجات" },
-    { id: "stores", label: "البسطات" },
+    { id: "stores", label: "ممشى البسطات" },
   ];
   return (
     <div className={s.controls} id="categories">
@@ -52,10 +53,9 @@ export default function MarketControls({
         {citiesError && <span role="status">تعذّر تحميل المدن</span>}
         {(city || category) && <button type="button" className={s.resetFilters} onClick={() => { onCityChange(""); onCategoryChange(""); }}>مسح التصفيات</button>}
       </div>
-      {loading && <span role="status">جاري تحميل الفئات…</span>}
-      {error && <button type="button" onClick={reload}>إعادة تحميل الفئات</button>}
-      <div className={s.chips} role="group" aria-label="الفئات">
-        {[["", "الكل"], ...categories.map(item => [item.slug, item.nameAr])].map(([slug, label]) => (
+      {error && !loading && <span role="alert">تعذّر تحميل الفئات. <button type="button" onClick={reload}>إعادة المحاولة</button></span>}
+      <div className={s.chips} role="group" aria-label="الفئات" aria-busy={loading}>
+        {loading ? Array.from({length: 4}, (_, i) => <span key={i} aria-hidden="true"><Skeleton width={82} height={34} radius="999px" /></span>) : [["", "الكل"], ...categories.map(item => [item.slug, item.nameAr])].map(([slug, label]) => (
           <button
             key={slug || "all"}
             type="button"
