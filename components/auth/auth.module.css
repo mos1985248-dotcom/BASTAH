@@ -264,31 +264,33 @@
   .compactRegister .registerStack .label { margin-bottom: 4px; font-size: 13px; }
   .compactRegister .registerStack .foot { font-size: 13px; }
 }
+/* Registration: comfortable mobile layout regardless of viewport height.
+   Natural scrolling is preferable to squeezing fields beside each other. */
 @media (max-width: 900px) {
-  .compactRegister:has(.registerStack) .aside { min-height: 56px; padding: 6px 12px; }
-  .compactRegister:has(.registerStack) .main { padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
-  .compactRegister:has(.registerStack) .panel { max-width: 540px; }
-  .compactRegister:has(.registerStack) .title { font-size: 21px; line-height: 1.35; }
-  .compactRegister:has(.registerStack) .sub { font-size: 12px; line-height: 1.45; margin: 2px 0 8px; }
-  .compactRegister:has(.registerStack) .card { padding: 10px; }
-  .compactRegister .registerStack { gap: 6px; }
-  .compactRegister .registerStack .registerFields { gap: 6px 8px; }
-  .compactRegister .registerStack .label { margin-bottom: 2px; line-height: 1.4; }
-  .compactRegister .registerStack .foot { font-size: 12px; line-height: 1.6; }
+  .compactRegister:has(.registerStack) .aside { min-height: 64px; padding: 10px 16px; }
+  .compactRegister:has(.registerStack) .main { padding: 20px 16px max(24px, env(safe-area-inset-bottom)); }
+  .compactRegister:has(.registerStack) .panel { max-width: 460px; }
+  .compactRegister:has(.registerStack) .title { font-size: 23px; font-weight: 500; line-height: 1.5; }
+  .compactRegister:has(.registerStack) .sub { font-size: 13px; line-height: 1.65; margin: 4px 0 18px; }
+  .compactRegister:has(.registerStack) .card { padding: 18px; border-radius: 20px; }
+  .compactRegister .registerStack { gap: 16px; }
+  .compactRegister .registerStack .registerFields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .compactRegister .registerStack .label { margin-bottom: 6px; font-size: 13px; font-weight: 400; line-height: 1.6; }
+  .compactRegister .registerStack .input { height: 52px; border-radius: 12px; padding-inline: 12px; }
+  .compactRegister .registerStack .withToggle { padding-inline-end: 48px; }
+  .compactRegister .registerStack .input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-green) 18%, transparent); }
+  .compactRegister .registerStack .toggle { height: 44px; width: 44px; }
+  .compactRegister .registerStack .roles { gap: 10px; }
+  .compactRegister .registerStack .role, .compactRegister .registerStack .google { min-height: 48px; font-weight: 400; }
+  .compactRegister .registerStack .tabs { padding: 4px; gap: 4px; }
+  .compactRegister .registerStack .tab { min-height: 44px; font-weight: 400; }
+  .compactRegister .registerStack .tabOn { box-shadow: none; }
+  .compactRegister .registerStack .btn { min-height: 54px; font-size: 15px; }
+  .compactRegister .registerStack .foot { font-size: 12px; line-height: 1.85; }
   .compactRegister .registerStack .foot a { display: inline; min-height: 0; }
-  .compactRegister:has(.registerStack) .returnHomeRow { margin-top: 6px; }
-  .compactRegister:has(.registerStack) .returnHomeRow .returnHome { min-height: 44px; padding-block: 6px; }
-  .registerFields > :nth-child(n+3) { grid-column: 1 / -1; }
-}
-/* Two pairs fit common phone widths in the compact, short-height layout. */
-@media (min-width: 360px) and (max-width: 900px) and (max-height: 740px) {
-  .registerFields > :nth-child(n+3) { grid-column: auto; }
-  .compactRegister .registerStack .registerFields .label { font-size: 11px; }
-  .compactRegister .registerStack .registerFields .input { padding-inline: 8px; }
-  .compactRegister .registerStack .registerFields .withToggle { padding-inline-end: 44px; }
-}
-@media (max-width: 359px) {
-  .registerFields { grid-template-columns: minmax(0, 1fr); }
+  .compactRegister .registerStack .foot:not(.registerConsent) a { display: inline-flex; align-items: center; min-height: 44px; }
+  .compactRegister:has(.registerStack) .returnHomeRow { margin-top: 12px; }
+  .compactRegister:has(.registerStack) .returnHomeRow .returnHome { min-height: 44px; padding-block: 6px; box-shadow: none; }
 }
 
 /* Desktop-only decorative video, with poster fallback and pause control. */
