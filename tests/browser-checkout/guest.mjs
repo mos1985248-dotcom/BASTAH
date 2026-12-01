@@ -12,7 +12,7 @@ assert.equal(db.searchParams.get("schema"),"guest_fixture");
 assert.equal(process.env.UPSTASH_REDIS_REST_URL,"http://127.0.0.1:6380");
 assert.equal(process.env.GUEST_MOYASAR_ENABLED,"false");
 const require = createRequire(process.env.BROWSER_FIXTURE_DEPS + "/package.json");
-const base = "http://127.0.0.1:3000";
+const base = "http://localhost:3000"; // Match Next.js loopback hostname normalization.
 
 if (process.argv[2] === "redis") {
   // Translate the Upstash REST wire format to a disposable Redis service.
@@ -90,6 +90,10 @@ if (process.argv[2] === "redis") {
       const quoted=page.waitForResponse(r=>r.url()===base+"/api/guest-checkout/quote"&&r.request().method()==="POST");
       await dialog.getByRole("button",{name:"احسب تكلفة الطلب"}).click();
       const qr=await quoted;
+      if(qr.status()!==200) {
+        const h=await qr.request().allHeaders();
+        console.log("Quote failure diagnostic",JSON.stringify({origin:h.origin,fetchSite:h["sec-fetch-site"],url:qr.url(),body:await qr.text()}));
+      }
       assert.equal(qr.status(),200,"quote response");
       const totals=await qr.json();
       assert.equal(totals.subtotal,50);
@@ -101,6 +105,7 @@ if (process.argv[2] === "redis") {
       const confirmed=page.waitForResponse(r=>r.url()===base+"/api/guest-checkout/confirm"&&r.request().method()==="POST");
       await confirm.click();
       const cr=await confirmed;
+      if(cr.status()!==201) console.log("Confirmation failure diagnostic",await cr.text());
       assert.equal(cr.status(),201,"order creation");
       const order=await cr.json();
       orderIds.push(order.orderId);
