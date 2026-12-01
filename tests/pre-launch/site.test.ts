@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { normalizeSaudiMobile } from "../../lib/phone";
-import { SHIPPING_COMMISSION_SAR, SHIPPING_FEE_COPY, publicCategoryName } from "../../src/config/site";
+import { SHIPPING_COMMISSION_SAR, SHIPPING_FEE_COPY, publicCategoryName, resolveSiteOrigin, absoluteShareImage } from "../../src/config/site";
 
 test("commercial copy reflects approved external shipping charge, not sales commission", () => {
   assert.equal(SHIPPING_COMMISSION_SAR, 3);
@@ -19,4 +19,18 @@ test("home decor display rename preserves other merchant-configured labels", () 
   assert.equal(publicCategoryName("home-decor", "أزياء وديكور منزلي"), "ديكور منزلي");
   assert.equal(publicCategoryName("home-decor", "أثاث منزلي"), "أثاث منزلي");
   assert.equal(publicCategoryName("other", "أزياء وديكور منزلي"), "أزياء وديكور منزلي");
+});
+
+test("canonical site origin prefers explicit valid configuration", () => {
+  assert.equal(resolveSiteOrigin("https://shop.example/", "https://app.example"), "https://shop.example");
+  assert.equal(resolveSiteOrigin("https://user:pass@shop.example", "https://app.example"), "https://app.example");
+  assert.equal(resolveSiteOrigin("https://shop.example/path", "http://localhost:3000"), "http://localhost:3000");
+});
+test("share images have absolute safe URLs and reject invalid values", () => {
+  const origin = "https://shop.example";
+  assert.equal(absoluteShareImage("/images/cover.webp", origin), origin + "/images/cover.webp");
+  assert.equal(absoluteShareImage("https://media.example/cover.webp", origin), "https://media.example/cover.webp");
+  for (const value of ["//other.example/a", "javascript:alert(1)", "https://user:pass@media.example/a", "http://media.example/a", null]) {
+    assert.equal(absoluteShareImage(value, origin), origin + "/images/bastah-share.jpg");
+  }
 });
