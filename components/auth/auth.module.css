@@ -296,3 +296,8 @@
 .authVideoReady { opacity: 1; }
 .videoToggle { position: absolute; inset-inline-end: 10px; bottom: 10px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-pill); background: var(--ui-card); color: var(--ui-green-deep); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
 .videoToggle:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+
+/* Keep the poster and manual playback control available even if autoplay fails. */
+.authVideoFailed { opacity: 0; }
+.videoToggle { z-index: 2; }
+.videoHint { position: absolute; inset-inline-start: 8px; bottom: 10px; z-index: 1; max-width: 55%; padding: 5px 8px; border-radius: 8px; background: var(--ui-card); color: var(--ui-green-deep); font-size: 11px; line-height: 1.4; }
