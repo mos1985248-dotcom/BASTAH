@@ -18,6 +18,7 @@ import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import { useMarketCategories } from "@/components/categories/useMarketCategories";
 import { homeImages } from "./homeImages";
+import Skeleton from "@/components/ui/Skeleton";
 import s from "./categories.module.css";
 
 const ICONS: Record<string, LucideIcon> = { dates: Palmtree, honey: Droplet, "oud-perfumes": FlaskConical, "abayas-accessories": Shirt, "home-decor": Home, "natural-products": Leaf, kitchen: ChefHat };
@@ -25,7 +26,7 @@ const ICONS: Record<string, LucideIcon> = { dates: Palmtree, honey: Droplet, "ou
 export default function CategoryNav() {
   const { categories, loading, error, reload } = useMarketCategories();
   const tiles = [
-    ...categories.map(category => ({ slug: category.slug, label: category.nameAr, Icon: ICONS[category.slug] ?? Tags, photo: category.image?.startsWith("/images/categories/") ? category.image : homeImages.categories[category.slug], href: `/marketplace?category=${encodeURIComponent(category.slug)}` })),
+    ...categories.map(category => ({ slug: category.slug, label: category.slug === "home-decor" && category.nameAr === "أزياء وديكور منزلي" ? "ديكور منزلي" : category.nameAr, Icon: ICONS[category.slug] ?? Tags, photo: category.image?.startsWith("/images/categories/") ? category.image : homeImages.categories[category.slug], href: `/marketplace?category=${encodeURIComponent(category.slug)}` })),
     { slug: "", label: "المزيد", Icon: MoreHorizontal, photo: undefined, href: "/marketplace" },
   ];
   return (
@@ -38,10 +39,9 @@ export default function CategoryNav() {
         تسوّق حسب الفئة
       </h2>
 
-      {loading && <p role="status">جاري تحميل الفئات…</p>}
-      {error && <button type="button" onClick={reload}>تعذّر تحميل الفئات — إعادة المحاولة</button>}
-      <div className={s.grid} data-home-reveal-group>
-        {tiles.map(({ slug, label, Icon, href, photo }) => {
+      {error && !loading && <p role="alert">تعذّر تحميل الفئات. <button type="button" onClick={reload}>إعادة المحاولة</button></p>}
+      <div className={s.grid} aria-busy={loading} aria-label={loading ? "تحميل الفئات" : undefined} data-home-reveal-group>
+        {loading ? Array.from({ length: 4 }, (_, i) => <div key={i} aria-hidden="true" className={s.tile}><Skeleton height={84} /><Skeleton height={18} width="75%" /></div>) : tiles.map(({ slug, label, Icon, href, photo }) => {
           return (
             <Link prefetch={false} key={slug || "more"} href={href} className={s.tile} data-home-reveal>
               <span className={s.media}>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { uiVars } from "@/components/ui/vars";
-import { Home, ShoppingCart, Store, UserRound, LogOut, X } from "lucide-react";
+import { Home, ShoppingCart, Store, LayoutDashboard, PlusSquare, UserRound, LogOut, X } from "lucide-react";
 import type { useCurrentUser } from "@/app/providers";
 import { CountBadge } from "./NavIconLinks";
 import { HOME_HREF, STORES_HREF } from "./NavLinks";
@@ -66,10 +66,10 @@ export default function MobileBottomNav({ user, loading, cartCount }: UserState 
       </a>
       <a href={STORES_HREF} className={s.bottomLink} aria-current={current("/marketplace") ?? current("/store")}>
         <Store size={20} aria-hidden="true" />
-        البسطات
+        الممشى
       </a>
       <a href={loading ? undefined : merchantHref} aria-disabled={loading || undefined} className={`${s.bottomLink} ${s.bottomMerchant}`}>
-        <Store size={20} aria-hidden="true" />
+        {hasStore ? <LayoutDashboard size={20} aria-hidden="true" /> : <PlusSquare size={20} aria-hidden="true" />}
         {hasStore ? "لوحة التاجر" : "افتح بسطتك"}
       </a>
       <Link prefetch={false} href="/cart" className={s.bottomLink} aria-current={current("/cart")} aria-label={cartCount > 0 ? `السلة، ${cartCount} عناصر` : undefined}>

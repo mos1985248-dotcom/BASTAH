@@ -2,13 +2,14 @@
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import WhyVisual from "./WhyVisual";
+import { SHIPPING_FEE_COPY } from "@/src/config/site";
 import s from "./why.module.css";
 
 const FEATURES = [
   { n: "٠١", title: "تسويق ودعم", desc: "لمتجرك ومنتجاتك" },
-  { n: "٠٢", title: "بدون عمولات", desc: "على جميع الباقات" },
+  { n: "٠٢", title: "بدون عمولة على مبيعاتك", desc: SHIPPING_FEE_COPY },
   { n: "٠٣", title: "أدوات متكاملة", desc: "لإدارة متجرك بسهولة" },
-  { n: "٠٤", title: "منتجات أصلية", desc: "من مصادر موثوقة" },
+  { n: "٠٤", title: "منتجات من أيادٍ سعودية", desc: "بأصالة الصنعة المحلية" },
   { n: "٠٥", title: "دعم فني سريع", desc: "فريق يرافقك خطوة بخطوة" },
 ];
 

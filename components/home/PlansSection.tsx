@@ -6,6 +6,7 @@ import { uiVars } from "@/components/ui/vars";
 import Skeleton from "@/components/ui/Skeleton";
 import type { PlanConfig } from "@/components/pricing/plan-types";
 import PlanCard from "./PlanCard";
+import { SHIPPING_FEE_COPY } from "@/src/config/site";
 import s from "./plans.module.css";
 
 export default function PlansSection() {
@@ -32,7 +33,7 @@ export default function PlansSection() {
         <h2 id="plans-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
           باقات تناسب كل أسرة منتجة
         </h2>
-        <p className={s.sub}>بدون عمولة على مبيعاتك مهما كانت باقتك — رسوم اشتراك ثابتة فقط</p>
+        <p className={s.sub}>بدون عمولة على مبيعاتك — {SHIPPING_FEE_COPY}</p>
       </div>
 
       <div className={s.grid} data-home-reveal-group>
