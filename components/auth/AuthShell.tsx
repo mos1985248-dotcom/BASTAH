@@ -5,6 +5,7 @@ import Image from "next/image";
 import { uiVars } from "@/components/ui/vars";
 import s from "./auth.module.css";
 import ReturnToBastah from "./ReturnToBastah";
+import AuthHeritageVideo from "./AuthHeritageVideo";
 
 const SCENES = {
   heritage: {
@@ -50,7 +51,7 @@ export default function AuthShell({
         </div>
       </main>
 
-      <aside className={s.aside} aria-hidden="true">
+      <aside className={s.aside} aria-label="عن بسطة مارت">
         <div className={s.brandRow}>
           <div className={s.brand}>
             <span className={s.logoBox}>
@@ -62,9 +63,7 @@ export default function AuthShell({
             </span>
           </div>
         </div>
-        <div className={s.asideMedia}>
-          <Image src="/images/bastah-heritage-premium-poster.webp" alt="" fill sizes="(max-width: 900px) 1px, (max-width: 1300px) 45vw, 560px" className={s.asideImg} />
-        </div>
+        <AuthHeritageVideo />
         <div className={s.asideBottom}>
           <span className={s.kicker}>{view.kicker}</span>
           <h2 className={s.headline}>{view.headline}</h2>
