@@ -1,4 +1,4 @@
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px;color:#173b2c;font-family:var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif;font-size:14px;line-height:1.8}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px;color:#173b2c;font-family:var(--font-readex), "Readex Pro", system-ui, sans-serif;font-size:14px;line-height:1.8}
 .listHeader,.articleHeader{text-align:center;padding:clamp(24px,5vw,52px) 16px;background:#f8f3e8;border:1px solid #e9dfca;border-radius:24px;margin-bottom:24px}
 .listHeader h1,.articleHeader h1{font-size:clamp(25px,3.2vw,36px);line-height:1.45;color:#14543d;margin:12px auto;max-width:940px}
 .listHeader p,.articleHeader p{color:#52665d;line-height:1.9;max-width:760px;margin:8px auto}
@@ -37,8 +37,8 @@
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.readLayout{grid-template-columns:1fr;gap:24px}.sidebar{position:static}.featured{grid-template-columns:1fr;gap:0}}
 @media(max-width:540px){.wrap{padding:18px 12px 40px}.grid{grid-template-columns:1fr}.cta{flex-direction:column;align-items:flex-start}.tabs{gap:6px}.tabs button{padding:8px 12px;font-size:13px}.articleHeader,.listHeader{border-radius:16px}.heroImage{border-radius:12px}}
 
-.wrap h1,.wrap h2,.wrap h3{font-family:var(--font-amiri), "Amiri", serif;font-weight:700}
-.wrap p{font-family:var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif}
+.wrap h1,.wrap h2,.wrap h3,.wrap h4,.wrap h5,.wrap h6{font-family:inherit;font-weight:500}
+.wrap p,.wrap button,.wrap a,.wrap small,.wrap span,.wrap strong{font-family:inherit}
 .listHeader p,.articleHeader p,.featured p,.cta p{font-size:14px;line-height:1.8}
 .articleHeader small,.sidebar nav a,.crumb{font-size:13px}
 .prose p{font-size:inherit;line-height:1.9}
