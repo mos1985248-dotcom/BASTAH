@@ -1,0 +1,131 @@
+name: Isolated OWASP ZAP security baseline
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/zap-baseline.yml'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Database target (remote uses reviewed main only and dedicated test secrets)
+        type: choice
+        options: [local, basta-test]
+        default: local
+permissions:
+  contents: read
+concurrency:
+  group: bastah-zap-baseline
+  cancel-in-progress: false
+jobs:
+  baseline:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: perf_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PERF_TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'basta-test' && 'basta-test' || 'local' }}
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_HOST: localhost:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture-only
+      NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED: 'false'
+      GUEST_CHECKOUT_ENABLED: 'false'
+      GUEST_BANK_TRANSFER_ENABLED: 'false'
+      GUEST_MOYASAR_ENABLED: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Select explicitly allowed test database
+        env:
+          TEST_DATABASE_URL: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.target == 'basta-test' && secrets.BASTA_TEST_DATABASE_URL || '' }}
+          TEST_DIRECT_URL: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.target == 'basta-test' && secrets.BASTA_TEST_DIRECT_URL || '' }}
+        run: node tests/performance/configure.mjs
+      - name: Prepare synthetic fixture (never public schema or production)
+        run: |
+          node tests/performance/guard.mjs
+          npx prisma db push --skip-generate
+          node tests/performance/seed.mjs
+      - name: Build
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if npm run build 2>&1 | tee "$RUNNER_TEMP/zap-build.log"; then exit 0; fi
+            if ! grep -q 'next/font' "$RUNNER_TEMP/zap-build.log" || [ "$attempt" = 3 ]; then exit 1; fi
+            rm -rf .next
+            sleep 10
+          done
+      - name: Start loopback-only application
+        run: |
+          set -euo pipefail
+          node tests/performance/guard.mjs
+          npm run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/zap-server.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS 'http://localhost:3000/api/products?limit=2' >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Verify HTTP security boundaries
+        run: node tests/performance/security-smoke.mjs
+      - name: ZAP passive baseline (local target only)
+        run: |
+          set -euo pipefail
+          node tests/performance/guard.mjs
+          mkdir -p zap-results
+          chmod 777 zap-results
+          docker pull ghcr.io/zaproxy/zaproxy:stable
+          image=$(docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/zaproxy/zaproxy:stable)
+          echo "Scanner image: $image"
+          set +e
+          timeout 9m docker run --rm --network host -v "$PWD/zap-results:/zap/wrk:rw" "$image" zap-baseline.py -t http://localhost:3000 -m 1 -T 5 -r report.html -J report.json -w report.md
+          code=$?
+          set -e
+          echo "ZAP exit code: $code"
+          if [ "$code" -gt 2 ] || [ ! -s zap-results/report.json ]; then exit 1; fi
+          echo "ZAP_EXIT=$code" >> "$GITHUB_ENV"
+      - name: Summarize findings and gate high risk
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const report=JSON.parse(fs.readFileSync('zap-results/report.json','utf8'));
+          assert.ok(Array.isArray(report.site)&&report.site.length>0,'No sites in report');
+          const alerts=report.site.flatMap(s=>s.alerts??[]);
+          const counts={high:0,medium:0,low:0,info:0};
+          for(const alert of alerts){
+            const risk=Number(alert.riskcode);
+            assert.ok([0,1,2,3].includes(risk),'Unknown risk');
+            counts[["info","low","medium","high"][risk]]++;
+            console.log(JSON.stringify({id:alert.pluginid,name:alert.alert??alert.name,risk:alert.riskdesc,confidence:alert.confidence,instances:alert.count}));
+          }
+          console.log('ZAP SUMMARY',JSON.stringify(counts));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Passive ZAP baseline — '+process.env.PERF_TARGET+'\n\n'+JSON.stringify(counts)+'\n\nReview all findings; absence of high risk alerts is not a penetration test certification. Local HTTP/TLS and missing integrations can affect results.\n');
+          assert.equal(counts.high,0,'High-risk alert requires review');
+          assert.notEqual(process.env.ZAP_EXIT,'1','ZAP failure rule requires review');
+          JS
+      - name: Save passive scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bastah-zap-baseline-${{ env.PERF_TARGET }}
+          path: zap-results/
+          if-no-files-found: ignore
+          retention-days: 7
