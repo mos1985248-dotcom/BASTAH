@@ -5,7 +5,7 @@ import s from "./nav.module.css";
 // على الجوال يظهر بند الشحن فقط لتجنّب التمرير الأفقي.
 const ITEMS: { Icon: LucideIcon; label: string; optional?: boolean }[] = [
   { Icon: Heart, label: "دعم الأسر المنتجة", optional: true },
-  { Icon: Truck, label: "الشحن لكل مناطق المملكة" },
+  { Icon: Truck, label: "توصيل آمن حسب المدن والمناطق المتاحة" },
 ];
 
 export default function NavTopBar() {

@@ -44,11 +44,7 @@ export default function LoginClient() {
 
     if (authError) {
       setLoading(false);
-      setError(
-        authError.message === "Invalid login credentials"
-          ? "البريد الإلكتروني أو كلمة المرور غير صحيحة. إن كان حسابك عبر Google أو الجوال فادخل بالطريقة نفسها."
-          : authError.message
-      );
+      setError(authError.status === 429 ? "طلبات كثيرة، حاول مجددًا بعد قليل." : "تعذّر تسجيل الدخول. تحقق من بياناتك أو استخدم طريقة الدخول الأصلية.");
       return;
     }
 
@@ -91,8 +87,8 @@ export default function LoginClient() {
         )}
 
         <div className={s.footerLinks}>
-          {method === "email" && <AuthFooterLine prompt="نسيت كلمة المرور؟" linkLabel="استعادة" href="/reset-password" />}
-          <AuthFooterLine prompt="ليس لديك حساب؟" linkLabel="إنشاء حساب" href="/register" />
+          {method === "email" && <AuthFooterLine prompt="" linkLabel="نسيت كلمة المرور؟" href="/reset-password" />}
+          <AuthFooterLine prompt="ليس لديك حساب؟" linkLabel="أنشئ حسابًا" href="/register" />
         </div>
       </div>
     </AuthShell>

@@ -5,7 +5,7 @@ import { uiVars } from "@/components/ui/vars";
 import s from "./trust.module.css";
 
 const BADGES: { Icon: LucideIcon; label: string; detail?: string }[] = [
-  { Icon: Truck, label: "شحن سريع" },
+  { Icon: Truck, label: "توصيل آمن", detail: "حسب التغطية المتاحة" },
   { Icon: ShieldCheck, label: "دفع آمن" },
   { Icon: HeartHandshake, label: "دعم الأسر المنتجة", detail: "منتجات سعودية" },
   { Icon: Undo2, label: "إرجاع سهل" },

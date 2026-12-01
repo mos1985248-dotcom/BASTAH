@@ -36,7 +36,7 @@ export default function FeaturedStores() {
       <div className={s.header}>
         <div>
           <h2 id="stores-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
-            تجوّل في سوق بسطة مارت
+            ممشى البسطات
           </h2>
           <p className={s.sub}>اكتشف بسطات الأسر المنتجة ومنتجات سعودية أصيلة</p>
         </div>
@@ -54,7 +54,7 @@ export default function FeaturedStores() {
         <div className={s.notice}>
           <Store size={26} strokeWidth={1.8} aria-hidden="true" />
           <p className={s.noticeTitle}>لا توجد بسطات مميّزة حالياً</p>
-          <p>تابعينا قريباً — نضيف بسطات جديدة من الأسر المنتجة باستمرار</p>
+          <p>تابعنا قريبًا — نضيف بسطات جديدة من الأسر المنتجة باستمرار</p>
         </div>
       )}
 

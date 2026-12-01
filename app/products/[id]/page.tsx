@@ -1,6 +1,7 @@
 // app/products/[id]/page.tsx
 import type { Metadata } from "next";
 import { cache } from "react";
+import { SITE_URL, absoluteShareImage } from "@/src/config/site";
 import { getProductDetail } from "@/lib/product-detail-read";
 import type { ProductDetail } from "@/components/product/types";
 
@@ -17,19 +18,25 @@ export async function generateMetadata({ params: routeParams }: Props): Promise<
   const product = await readPublicProduct(params.id).catch(() => null);
 
   if (!product) {
-    return { title: "المنتج غير موجود | بسطة مارت" };
+    return { title: "المنتج غير موجود | بسطة مارت", robots: { index: false, follow: false }, openGraph: null, twitter: null };
   }
 
   const description = product.shortDescAr ?? `${product.nameAr} من ${product.store.nameAr} — ${product.price} ر.س، منصة بسطة مارت`;
 
+  const canonical = SITE_URL + "/products/" + encodeURIComponent(params.id);
+  const image = absoluteShareImage(product.store.coverImage ?? product.mainImage);
   return {
+    alternates: { canonical },
+    twitter: { card: "summary_large_image", title: product.nameAr, description, images: [image] },
     title: `${product.nameAr} | ${product.store.nameAr} | بسطة مارت`,
     description,
     openGraph: {
       siteName: "بسطة مارت",
       title: product.nameAr,
       description,
-      images: product.mainImage ? [product.mainImage] : undefined,
+      url: canonical,
+      locale: "ar_SA",
+      images: [image],
       type: "website",
     },
   };

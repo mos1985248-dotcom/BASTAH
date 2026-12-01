@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { api } from "@/lib/api-client";
+import { normalizeSaudiMobile } from "@/lib/phone";
 import { useCurrentUser } from "../providers";
 import AuthShell from "@/components/auth/AuthShell";
 import AuthField from "@/components/auth/AuthField";
@@ -36,7 +37,7 @@ export default function RegisterPage() {
   // فارغ يطلب منه بيانات لديه أصلاً.
   useEffect(() => {
     if (!userLoading && user) {
-      router.replace(user.role === "SELLER" ? "/dashboard" : "/marketplace");
+      router.replace("/account/terms");
     }
   }, [userLoading, user, router]);
 
@@ -45,6 +46,11 @@ export default function RegisterPage() {
   const handleSubmit = async () => {
     if (!form.name || !form.email || form.password.length < 8) {
       setError("تأكد من تعبئة الاسم والبريد، وكلمة المرور 8 أحرف على الأقل");
+      return;
+    }
+    const phone = normalizeSaudiMobile(form.phone);
+    if ((form.role === "SELLER" || form.phone.trim()) && !phone) {
+      setError("أدخل رقم جوال سعودي صحيحًا.");
       return;
     }
     setError("");
@@ -60,13 +66,13 @@ export default function RegisterPage() {
         // /api/auth/sync أبداً — فيضيع الدور المُختار هنا نهائياً. تخزين
         // هذه البيانات كـuser_metadata يجعلها تصل لأي مكان يُنشئ الجلسة
         // لاحقاً (lib/auth.ts يقرأها تلقائياً عند أول طلب مُصادَق).
-        data: { name: form.name, phone: form.phone || null, role: form.role },
+        data: { name: form.name, phone: phone || null, role: form.role },
       },
     });
 
     if (signUpError) {
       setLoading(false);
-      setError(signUpError.message);
+      setError("تعذّر إنشاء الحساب. راجع البيانات أو حاول تسجيل الدخول إذا كان لديك حساب.");
       return;
     }
 
@@ -78,9 +84,9 @@ export default function RegisterPage() {
     }
 
     try {
-      await api.post("/api/auth/sync", { name: form.name, phone: form.phone || undefined, role: form.role });
+      await api.post("/api/auth/sync", { name: form.name, phone: phone || undefined, role: form.role });
       await refresh();
-      router.push(form.role === "SELLER" ? "/dashboard" : "/marketplace");
+      router.push("/account/terms");
     } catch (err: any) {
       setError(err.message ?? "حدث خطأ عند إنشاء الملف الشخصي");
     } finally {
@@ -102,7 +108,7 @@ export default function RegisterPage() {
       <div className={s.stack}>
         <RoleSelect value={form.role} onChange={(v) => set("role", v)} />
 
-        <GoogleButton label="التسجيل باستخدام Google" role={form.role} />
+        <GoogleButton label="التسجيل باستخدام Google" role={form.role} next="/account/terms" />
 
         <p className={s.divider}>أو</p>
 
@@ -113,7 +119,7 @@ export default function RegisterPage() {
         {method === "email" ? (
           <>
             <AuthField label="البريد الإلكتروني" type="email" value={form.email} onChange={(v) => set("email", v)} autoComplete="email" />
-            <AuthField label="رقم الجوال (اختياري)" type="tel" value={form.phone} onChange={(v) => set("phone", v)} placeholder="+9665XXXXXXXX" inputMode="tel" ltr />
+            <AuthField label={form.role === "SELLER" ? "رقم الجوال (مطلوب)" : "رقم الجوال (اختياري)"} required={form.role === "SELLER"} type="tel" value={form.phone} onChange={(v) => set("phone", v)} placeholder="05XXXXXXXX" inputMode="tel" autoComplete="tel" ltr />
             <AuthField
               label="كلمة المرور (8 أحرف على الأقل)"
               type="password"
@@ -128,9 +134,10 @@ export default function RegisterPage() {
             <AuthButton onClick={handleSubmit} loading={loading} idleLabel="إنشاء الحساب" loadingLabel="جاري إنشاء الحساب..." />
           </>
         ) : (
-          <PhoneAuthForm mode="register" name={form.name} role={form.role} />
+          <PhoneAuthForm mode="register" name={form.name} role={form.role} redirectTo="/account/terms" />
         )}
 
+        <p className={s.foot}>بإنشاء الحساب أنت توافق على <a href="/terms" target="_blank" rel="noopener noreferrer">الشروط</a> و<a href="/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>.</p>
         <AuthFooterLine prompt="لديك حساب؟" linkLabel="تسجيل الدخول" href="/login" />
       </div>
     </AuthShell>

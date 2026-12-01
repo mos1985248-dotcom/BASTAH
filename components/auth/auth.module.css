@@ -121,9 +121,9 @@
   .roles { gap: 8px; }
   .role { min-height: 44px; border-radius: 12px; font-size: 14px; }
   .divider { font-size: 13px; }
-  .footerLinks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .footerLinks { display: flex; flex-direction: column; gap: 8px; }
   .footerLinks > :only-child { grid-column: 1 / -1; }
-  .footerLinks .foot { display: flex; flex-direction: column; align-items: center; }
+  .footerLinks .foot { display: block; text-align: center; }
   .foot { font-size: 13px; line-height: 1.6; }
   .foot a { display: inline-flex; align-items: center; min-height: 44px; }
   .hint { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.6; }

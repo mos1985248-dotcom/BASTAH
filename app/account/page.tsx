@@ -76,6 +76,7 @@ export default function AccountPage() {
       <div className={s.main}>
         <AccountHeroCard name={user.name} email={user.email} />
         <RoleSwitchCard role={user.role} />
+        <a href="/account/terms" className={s.stateLink}>الشروط والخصوصية — مراجعة الموافقة</a>
         <StatsRow totalSpent={totalSpent} ordersCount={orders.length} addressesCount={addresses.length} favoritesCount={favoritesCount} />
         <OrderStatusSummary orders={orders} />
         <QuickActions />

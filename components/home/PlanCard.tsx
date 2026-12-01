@@ -34,6 +34,8 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
       ok: plan.hasDaftari,
       text: plan.hasDaftari ? "نظام المحاسبة (دفاتري)" : "بدون دفاتري",
     },
+    { ok: plan.hasCustomDomain === true, text: "نطاق خاص للبسطـة" },
+    { ok: plan.hasDiscountCodes === true, text: "أكواد خصم مخصصة" },
   ];
 
   return (

@@ -1,7 +1,7 @@
 // app/robots.ts
 import type { MetadataRoute } from "next";
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://basita.sa";
+import { SITE_URL as BASE_URL } from "@/src/config/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {

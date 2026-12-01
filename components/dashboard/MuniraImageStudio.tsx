@@ -100,7 +100,7 @@ export default function MuniraImageStudio({ initialPrompt = "", onUse, storeSlug
     });
   }
 
-  async function useImage() {
+  async function handleUseImage() {
     if (!current) return;
     await perform(async () => {
       const response = await fetch(`${endpoint}/${current}`, { cache: "no-store" });
@@ -173,7 +173,7 @@ export default function MuniraImageStudio({ initialPrompt = "", onUse, storeSlug
           <button type="button" className={f.btnSm} disabled={busy || state.images.some(item => item.id === current && item.saved)}
             onClick={() => perform(async () => { await api.patch(`${endpoint}/${current}`); await load(); setNotice("حُفظت الصورة في مكتبتك."); })}>حفظ في مكتبة الصور</button>
           {(onUse || storeSlug) && <button type="button" className={f.btnSm} disabled={busy}
-            onClick={() => { if (onUse || window.confirm("هل تريد استخدام هذه الصورة غلافًا لمتجرك؟")) void useImage(); }}>
+            onClick={() => { if (onUse || window.confirm("هل تريد استخدام هذه الصورة غلافًا لمتجرك؟")) void handleUseImage(); }}>
             {onUse ? "استخدام الصورة في المنتج" : "استخدام الصورة غلافًا للمتجر"}
           </button>}
         </div>

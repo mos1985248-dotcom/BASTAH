@@ -1,0 +1,32 @@
+name: Pre-launch polish quality gates
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+        env:
+          CI: 'true'
+      - name: Typecheck
+        if: success() || failure()
+        run: |
+          npx --no-install next typegen
+          npx --no-install tsc --noEmit
+      - name: Regression tests
+        if: success() || failure()
+        run: |
+          npx --no-install tsx --test tests/pre-launch/*.test.ts tests/security/*.test.ts tests/daftari/*.test.ts

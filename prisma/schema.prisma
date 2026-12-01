@@ -211,6 +211,7 @@ model User {
   cartItems       CartItem[]
   abandonedCarts  AbandonedCart[]
   cartContactConsents CartContactConsent[]
+  termsAcceptances TermsAcceptance[]
   chatSessions    ChatSession[]
   notifications   Notification[]
   supportTickets  SupportTicket[]
@@ -226,6 +227,16 @@ model User {
 // ======================================================
 // STORE / SELLER
 // ======================================================
+
+model TermsAcceptance {
+  userId String @map("user_id")
+  version String @map("terms_version")
+  acceptedAt DateTime @default(now()) @map("accepted_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, version])
+  @@map("terms_acceptances")
+}
 
 model Store {
   featureOverrides StoreFeatureOverride[]

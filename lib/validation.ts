@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import { isPublicMediaUrl } from "./public-media-url";
+import { normalizeSaudiMobile } from "./phone";
 
 const publicMediaUrl = z.string().trim().url().refine(isPublicMediaUrl, "رابط الوسائط يجب أن يكون HTTP أو HTTPS صالحًا");
 import { listSupportedCarriers } from "./shipping/registry";
@@ -14,7 +15,9 @@ export const syncUserSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^\+?9665\d{8}$/, "رقم جوال سعودي غير صحيح")
+    .max(40)
+    .refine(value => normalizeSaudiMobile(value) !== null, "رقم جوال سعودي غير صحيح")
+    .transform(value => normalizeSaudiMobile(value)!)
     .optional(),
   role: z.enum(["BUYER", "SELLER"]).default("BUYER"),
 });
