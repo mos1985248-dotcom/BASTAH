@@ -8,19 +8,14 @@ export default function StoryHero() {
   return (
     <section className={s.hero}>
       <div className={s.wrap}>
-        <div className={s.heroGrid}>
-          <div>
+        <div className={s.storyBanner}>
+          <Image src={HERO.img.src} alt="" fill priority sizes="(max-width: 1180px) 100vw, 1180px" className={s.storyBannerImage} />
+          <div className={s.storyBannerContent}>
             <span className={s.kicker}>{HERO.kicker}</span>
             <h1 className={`${s.h1} ${s.display}`}>
-              {HERO.titleLines[0]}
-              <br />
-              {HERO.titleLines[1]}
+              {HERO.titleLines.map((line) => <span key={line}>{line}</span>)}
             </h1>
             <p className={s.lead}>{HERO.lead}</p>
-          </div>
-
-          <div className={s.heroImg}>
-            <Image src={HERO.img.src} alt={HERO.img.alt} fill priority sizes="(max-width: 900px) 100vw, 50vw" className={s.img} />
           </div>
         </div>
 

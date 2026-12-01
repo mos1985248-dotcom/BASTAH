@@ -72,3 +72,20 @@
   .actions .btn { width: 100%; }
   .text .final { font-size: 18px; }
 }
+
+/* Story hero: use the existing heritage photo as a backdrop, preserving the site palette and face. */
+.storyBanner { position: relative; isolation: isolate; overflow: hidden; border-radius: 32px; border: 1px solid var(--ui-border); background: var(--ui-green-deep); min-height: 340px; display: grid; place-items: center; }
+.storyBannerImage { object-fit: cover; object-position: center; z-index: -2; }
+.storyBanner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--ui-green-deep) 88%, transparent), color-mix(in srgb, var(--ui-green-deep) 82%, transparent)); }
+.storyBannerContent { box-sizing: border-box; min-width: 0; width: 100%; padding: clamp(28px, 6vw, 64px) clamp(12px, 4vw, 44px); text-align: center; }
+.storyBannerContent .kicker { margin-bottom: 12px; }
+.storyBannerContent .h1 { color: var(--ui-white); font-size: clamp(24px, 4vw, 44px); line-height: 1.55; margin: 0 0 16px; }
+.storyBannerContent .h1 span { display: block; white-space: nowrap; }
+.storyBannerContent .lead { max-width: 760px; margin-inline: auto; color: var(--ui-white); font-size: clamp(14px, 1.6vw, 17px); }
+@media (max-width: 520px) {
+  .storyBanner { min-height: 0; border-radius: 24px; }
+  .storyBannerContent { padding: 24px 8px; }
+  .storyBannerContent .h1 { font-size: clamp(16px, 4.6vw, 24px); margin-bottom: 12px; }
+  .storyBannerContent .lead { font-size: 14px; line-height: 1.85; }
+}
+@media (max-width: 300px) { .storyBannerContent .h1 span { white-space: normal; } }
