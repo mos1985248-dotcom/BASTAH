@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Store } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
+import { normalizeSaudiMobile } from "@/lib/phone";
 import { useCurrentUser } from "../../providers";
 import { DashboardField } from "@/components/dashboard/DashboardField";
 import ReturnToBastah from "@/components/auth/ReturnToBastah";
@@ -33,14 +34,15 @@ export default function CreateStorePage() {
       return;
     }
     // تغيير سلوكي: واتساب المتجر إلزامي (عليه يتواصل العملاء وتُرسل طلبات المناديب)
-    if (!form.whatsapp.trim()) {
-      setError("رقم واتساب المتجر مطلوب");
+    const whatsapp = normalizeSaudiMobile(form.whatsapp);
+    if (!whatsapp) {
+      setError("رقم واتساب سعودي صحيح للمتجر مطلوب");
       return;
     }
     setLoading(true);
     setError("");
     try {
-      await api.post("/api/stores", form);
+      await api.post("/api/stores", { ...form, whatsapp });
       await refresh();
       router.push("/dashboard");
     } catch (err) {

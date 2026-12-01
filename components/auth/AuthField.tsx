@@ -20,6 +20,8 @@ export default function AuthField({
   maxLength,
   hint,
   otp,
+  required,
+  enterKeyHint,
 }: {
   label: string;
   type?: string;
@@ -33,11 +35,13 @@ export default function AuthField({
   maxLength?: number;
   hint?: string;
   otp?: boolean;
+  required?: boolean;
+  enterKeyHint?: "next" | "done" | "go" | "send";
 }) {
   const isPassword = type === "password";
   const [showPassword, setShowPassword] = useState(false);
   const inputType = isPassword && showPassword ? "text" : type;
-  const forceLtr = ltr || type === "email" || otp;
+  const forceLtr = ltr || type === "email" || type === "tel" || otp;
 
   return (
     <label className={s.field}>
@@ -50,8 +54,11 @@ export default function AuthField({
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
-          inputMode={inputMode}
-          autoComplete={autoComplete}
+          dir={forceLtr ? "ltr" : undefined}
+          inputMode={inputMode ?? (type === "email" ? "email" : type === "tel" ? "tel" : otp ? "numeric" : undefined)}
+          autoComplete={autoComplete ?? (type === "tel" ? "tel" : undefined)}
+          enterKeyHint={enterKeyHint ?? (onKeyDown ? "done" : "next")}
+          required={required}
           maxLength={maxLength}
           className={`${s.input} ${forceLtr ? s.ltr : ""} ${isPassword ? s.withToggle : ""} ${otp ? s.otp : ""}`}
         />

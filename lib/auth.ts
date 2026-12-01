@@ -88,7 +88,7 @@ export async function getCurrentUser(): Promise<AuthedUser | null> {
       supabaseId: data.user.id,
       email,
       name: meta?.name?.trim() || meta?.full_name?.trim() || email?.split("@")[0] || "مستخدم بسطة",
-      phone: normalizeSaudiMobile(data.user.phone) ?? meta?.phone ?? null,
+      phone: normalizeSaudiMobile(data.user.phone) ?? normalizeSaudiMobile(typeof meta?.phone === "string" ? meta.phone : null),
       avatar: meta?.avatar_url ?? meta?.picture ?? null,
       // دائماً BUYER افتراضياً لو الدور غير موجود بالـmetadata (Google وحسابات قديمة)
       // — لا نمنح صلاحية بائع تلقائياً بلا تأكيد صريح من المستخدم وقت التسجيل.

@@ -6,7 +6,7 @@ export default function AuthError({ message }: { message: string }) {
   if (!message) return null;
 
   return (
-    <div role="alert" className={s.err}>
+    <div role="alert" aria-live="assertive" className={s.err}>
       <AlertTriangle size={17} strokeWidth={1.9} />
       <span>{message}</span>
     </div>
