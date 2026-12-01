@@ -1,0 +1,98 @@
+name: Final isolated browser checkout
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/browser-checkout.yml'
+      - 'tests/browser-checkout/**'
+permissions:
+  contents: read
+jobs:
+  browser-checkout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: guest_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: [6379:6379]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:fixture_only@127.0.0.1:5432/guest_test?schema=guest_fixture
+      DIRECT_URL: postgresql://postgres:fixture_only@127.0.0.1:5432/guest_test?schema=guest_fixture
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_APP_HOST: 127.0.0.1:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture-only
+      GUEST_CHECKOUT_ENABLED: 'true'
+      NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED: 'true'
+      GUEST_BANK_TRANSFER_ENABLED: 'true'
+      NEXT_PUBLIC_GUEST_BANK_TRANSFER_ENABLED: 'true'
+      GUEST_MOYASAR_ENABLED: 'false'
+      NEXT_PUBLIC_GUEST_MOYASAR_ENABLED: 'false'
+      UPSTASH_REDIS_REST_URL: http://127.0.0.1:6380
+      UPSTASH_REDIS_REST_TOKEN: fixture-only
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install isolated browser and Redis fixture dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bastah-browser" --no-audit --no-fund --save-exact playwright@1.51.1 redis@4.7.0
+          "$RUNNER_TEMP/bastah-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "BROWSER_FIXTURE_DEPS=$RUNNER_TEMP/bastah-browser" >> "$GITHUB_ENV"
+      - name: Prepare isolated services
+        run: |
+          node --input-type=module -e 'const u=new URL(process.env.DATABASE_URL);if(u.hostname!=="127.0.0.1"||u.port!=="5432"||u.pathname!=="/guest_test"||u.searchParams.get("schema")!=="guest_fixture"||process.env.DATABASE_URL!==process.env.DIRECT_URL)throw Error("unsafe fixture")'
+          npx prisma db push --skip-generate
+          node tests/browser-checkout/guest.mjs redis > redis-fixture.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS -X POST -H 'Authorization: Bearer fixture-only' -H 'Content-Type: application/json' -d '["PING"]' http://127.0.0.1:6380/ | grep -q PONG; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Build application
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if npm run build 2>&1 | tee browser-build.log; then exit 0; fi
+            if ! grep -q 'next/font' browser-build.log || [ "$attempt" = 3 ]; then exit 1; fi
+            rm -rf .next
+            sleep 10
+          done
+      - name: Start isolated Next.js server
+        run: |
+          npm run start -- --hostname 127.0.0.1 > browser-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS 'http://127.0.0.1:3000/' >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Browser COD and bank transfer order lifecycle
+        run: node tests/browser-checkout/guest.mjs
+      - name: Local diagnostics on failure
+        if: failure()
+        run: |
+          for file in browser-server.log redis-fixture.log; do
+            if [ -f "$file" ]; then tail -n 60 "$file"; fi
+          done
