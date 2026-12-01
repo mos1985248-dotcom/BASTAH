@@ -1,6 +1,5 @@
 // components/auth/AuthShell.tsx
-// القالب المشترك لصفحات المصادقة (دخول/تسجيل/استعادة): نموذج + لوحة بصورة تراثية من صور الموقع.
-// على الجوال تتحول اللوحة إلى شريط علوي بالصورة نفسها.
+// Shared authentication layout: branded desktop panel and compact mobile header.
 
 import Image from "next/image";
 import { uiVars } from "@/components/ui/vars";
@@ -9,19 +8,16 @@ import ReturnToBastah from "./ReturnToBastah";
 
 const SCENES = {
   heritage: {
-    src: "/images/story/story-heritage.jpg.jpg",
     kicker: "من قلب السوق السعودي",
     headline: "أهلاً بعودتك إلى بسطة مارت",
     lead: "سوق الأسر المنتجة السعودية: منتجات أصيلة بأيدي أصحابها، وتجربة تسوق سهلة.",
   },
   souq: {
-    src: "/images/story/story-hero.jpg.jpg",
     kicker: "انضم إلى بسطة مارت",
     headline: "ابدأ رحلتك في سوق الأسر المنتجة",
     lead: "افتح متجرك أو تسوّق من بيوت منتجة سعودية، واحجز لك مكاناً في السوق.",
   },
   home: {
-    src: "/images/story/story-store-life.jpg.jpg",
     kicker: "حسابك في أمان",
     headline: "نعيدك إلى حسابك بسهولة",
     lead: "خطوات قصيرة وواضحة، وتعود لمتجرك أو لتسوقك كما تركتها.",
@@ -55,17 +51,8 @@ export default function AuthShell({
       </main>
 
       <aside className={s.aside} aria-hidden="true">
-        <Image src={view.src} alt="" fill priority sizes="(max-width: 900px) 100vw, 50vw" className={s.asideImg} />
-        <div className={s.shade} />
-
-        <div className={s.asideBottom}>
-          <span className={s.kicker}>{view.kicker}</span>
-          <h2 className={s.headline}>{view.headline}</h2>
-          <p className={s.lead}>{view.lead}</p>
-        </div>
-
         <div className={s.brandRow}>
-          <a href="/" className={s.brand} tabIndex={-1}>
+          <div className={s.brand}>
             <span className={s.logoBox}>
               <Image src="/images/logo-icon.png" alt="" width={36} height={36} />
             </span>
@@ -73,9 +60,16 @@ export default function AuthShell({
               <span className={s.brandName}>بسطة مارت</span>
               <span className={s.brandTag}>منصة الأسر المنتجة السعودية</span>
             </span>
-          </a>
+          </div>
         </div>
-
+        <div className={s.asideMedia}>
+          <Image src="/images/bastah-heritage-premium-poster.webp" alt="" fill sizes="(max-width: 900px) 1px, (max-width: 1300px) 45vw, 560px" className={s.asideImg} />
+        </div>
+        <div className={s.asideBottom}>
+          <span className={s.kicker}>{view.kicker}</span>
+          <h2 className={s.headline}>{view.headline}</h2>
+          <p className={s.lead}>{view.lead}</p>
+        </div>
       </aside>
     </div>
   );
