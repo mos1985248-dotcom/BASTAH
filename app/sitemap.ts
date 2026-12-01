@@ -5,7 +5,8 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
 // ⚠️ يقرأ نفس المتغيّر الموجود مسبقاً بـ.env.example — ما أضفت متغيّر جديد
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://basita.sa";
+import { SITE_URL as BASE_URL } from "@/src/config/site";
+import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -22,26 +23,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [posts, stores, products] = await Promise.all([
     prisma.blogPost.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
-    prisma.store.findMany({ where: { status: "ACTIVE" }, select: { slug: true, updatedAt: true }, take: 2000 }),
-    prisma.product.findMany({ where: { status: "ACTIVE" }, select: { id: true, updatedAt: true }, take: 5000, orderBy: { updatedAt: "desc" } }),
+    prisma.store.findMany({ where: { status: "ACTIVE", subscription: { status: { in: GOOD_STANDING_STATUSES } } }, select: { slug: true, updatedAt: true }, take: 2000 }),
+    prisma.product.findMany({ where: { status: "ACTIVE", store: { status: "ACTIVE", subscription: { status: { in: GOOD_STANDING_STATUSES } } } }, select: { id: true, updatedAt: true }, take: 5000, orderBy: { updatedAt: "desc" } }),
   ]);
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((p) => ({
-    url: `${BASE_URL}/blog/${p.slug}`,
+    url: `${BASE_URL}/blog/${encodeURIComponent(p.slug)}`,
     lastModified: p.updatedAt,
     changeFrequency: "monthly",
     priority: 0.6,
   }));
 
   const storeRoutes: MetadataRoute.Sitemap = stores.map((s) => ({
-    url: `${BASE_URL}/store/${s.slug}`,
+    url: `${BASE_URL}/store/${encodeURIComponent(s.slug)}`,
     lastModified: s.updatedAt,
     changeFrequency: "weekly",
     priority: 0.7,
   }));
 
   const productRoutes: MetadataRoute.Sitemap = products.map((p) => ({
-    url: `${BASE_URL}/products/${p.id}`,
+    url: `${BASE_URL}/products/${encodeURIComponent(p.id)}`,
     lastModified: p.updatedAt,
     changeFrequency: "weekly",
     priority: 0.8,

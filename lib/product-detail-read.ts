@@ -6,7 +6,7 @@ import type { Utm } from "./analytics";
 
 export const productDetailInclude = {
   store: { select: { id:true, nameAr:true, slug:true, city:true, whatsapp:true, isVerified:true,
-    logo:true, avgRating:true, totalReviews:true, totalFollowers:true, userId:true, status:true,
+    logo:true, coverImage:true, avgRating:true, totalReviews:true, totalFollowers:true, userId:true, status:true,
     publicInfo:true, subscription:{select:{status:true}} } },
   category:{select:{nameAr:true,slug:true}},
   variants:{orderBy:[{createdAt:"asc"},{id:"asc"}]},
@@ -30,7 +30,7 @@ export function getProductDetail(id: string, publicOnly = false): Promise<Detail
         p."viewCount", p."createdAt", p."updatedAt",
         jsonb_build_object(
           'id',s.id,'nameAr',s."nameAr",'slug',s.slug,'city',s.city,'whatsapp',s.whatsapp,
-          'isVerified',s."isVerified",'logo',s.logo,'avgRating',s."avgRating",
+          'isVerified',s."isVerified",'logo',s.logo,'coverImage',s."coverImage",'avgRating',s."avgRating",
           'totalReviews',s."totalReviews",'totalFollowers',s."totalFollowers",'userId',s."userId",'status',s.status,
           'publicInfo', CASE WHEN pi.id IS NULL THEN NULL ELSE to_jsonb(pi) ||
             jsonb_build_object('updatedAt',to_char(pi."updatedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) END,

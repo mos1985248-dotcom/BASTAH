@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "node scripts/assemble-heritage-hero.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/assemble-heritage-hero.mjs",
+    "prebuild": "node scripts/assemble-heritage-hero.mjs && node scripts/build-share-image.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
