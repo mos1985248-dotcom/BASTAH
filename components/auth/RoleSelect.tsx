@@ -2,7 +2,7 @@
 import s from "./auth.module.css";
 
 const OPTIONS: { id: "SELLER" | "BUYER"; label: string }[] = [
-  { id: "SELLER", label: "صاحب متجر" },
+  { id: "SELLER", label: "صاحب بسطة" },
   { id: "BUYER", label: "مشتري" },
 ];
 
