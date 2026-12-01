@@ -104,40 +104,42 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title="إنشاء حساب جديد" subtitle="انضم إلى بسطة مارت — سوق الأسر المنتجة السعودية" scene="souq" compact>
-      <div className={s.stack}>
+    <AuthShell title="إنشاء حساب جديد" subtitle="انضم إلى سوق الأسر المنتجة" scene="souq" compact>
+      <div className={`${s.stack} ${s.registerStack}`}>
         <RoleSelect value={form.role} onChange={(v) => set("role", v)} />
 
         <GoogleButton label="التسجيل باستخدام Google" role={form.role} next="/account/terms" />
-
-        <p className={s.divider}>أو</p>
-
-        <AuthField label="الاسم الكامل" value={form.name} onChange={(v) => set("name", v)} autoComplete="name" />
 
         <AuthMethodTabs value={method} onChange={(m) => { setMethod(m); setError(""); }} />
 
         {method === "email" ? (
           <>
-            <AuthField label="البريد الإلكتروني" type="email" value={form.email} onChange={(v) => set("email", v)} autoComplete="email" />
-            <AuthField label={form.role === "SELLER" ? "رقم الجوال (مطلوب)" : "رقم الجوال (اختياري)"} required={form.role === "SELLER"} type="tel" value={form.phone} onChange={(v) => set("phone", v)} placeholder="05XXXXXXXX" inputMode="tel" autoComplete="tel" ltr />
-            <AuthField
+            <div className={s.registerFields}>
+              <AuthField label="الاسم الكامل" value={form.name} onChange={(v) => set("name", v)} autoComplete="name" />
+              <AuthField label={form.role === "SELLER" ? "الجوال (مطلوب)" : "الجوال (اختياري)"} required={form.role === "SELLER"} type="tel" value={form.phone} onChange={(v) => set("phone", v)} placeholder="05XXXXXXXX" inputMode="tel" autoComplete="tel" ltr />
+              <AuthField label="البريد الإلكتروني" type="email" value={form.email} onChange={(v) => set("email", v)} autoComplete="email" />
+              <AuthField
               label="كلمة المرور (8 أحرف على الأقل)"
               type="password"
               value={form.password}
               onChange={(v) => set("password", v)}
               onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
               autoComplete="new-password"
-            />
+              />
+            </div>
 
             <AuthError message={error} />
 
             <AuthButton onClick={handleSubmit} loading={loading} idleLabel="إنشاء الحساب" loadingLabel="جاري إنشاء الحساب..." />
           </>
         ) : (
-          <PhoneAuthForm mode="register" name={form.name} role={form.role} redirectTo="/account/terms" />
+          <>
+            <AuthField label="الاسم الكامل" value={form.name} onChange={(v) => set("name", v)} autoComplete="name" />
+            <PhoneAuthForm mode="register" name={form.name} role={form.role} redirectTo="/account/terms" />
+          </>
         )}
 
-        <p className={s.foot}>بإنشاء الحساب أنت توافق على <a href="/terms" target="_blank" rel="noopener noreferrer">الشروط</a> و<a href="/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>.</p>
+        <p className={`${s.foot} ${s.registerConsent}`}>بإنشاء الحساب أنت توافق على <a href="/terms" target="_blank" rel="noopener noreferrer">الشروط</a> و<a href="/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>.</p>
         <AuthFooterLine prompt="لديك حساب؟" linkLabel="تسجيل الدخول" href="/login" />
       </div>
     </AuthShell>

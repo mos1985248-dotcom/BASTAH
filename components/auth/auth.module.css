@@ -245,3 +245,48 @@
   .compactRegister .btn, .compactRegister .google, .compactRegister .role, .compactRegister .tab { min-height: 44px; }
   .compactRegister .foot a { min-height: 36px; }
 }
+
+/* Register page only — reduce empty rows, not functionality. Allow natural
+   scrolling when the keyboard, zoom, error messages or very small screens
+   require it; never clip the submit button or legal links. */
+.registerFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: start; }
+.registerFields .field { min-width: 0; }
+.registerStack { gap: 10px; }
+.registerStack .registerConsent a { display: inline; min-height: 0; }
+@media (min-width: 901px) {
+  .compactRegister:has(.registerStack) { padding-block: clamp(12px, 2vh, 24px); }
+  .compactRegister .panel:has(.registerStack) { max-width: 540px; }
+  .compactRegister .panel:has(.registerStack) .card { padding: 18px; }
+  .compactRegister .panel:has(.registerStack) .title { font-size: 28px; }
+  .compactRegister .panel:has(.registerStack) .sub { margin: 4px 0 12px; }
+  .compactRegister .registerStack .input { height: 44px; }
+  .compactRegister .registerStack .btn, .compactRegister .registerStack .google, .compactRegister .registerStack .role { min-height: 44px; }
+  .compactRegister .registerStack .label { margin-bottom: 4px; font-size: 13px; }
+  .compactRegister .registerStack .foot { font-size: 13px; }
+}
+@media (max-width: 900px) {
+  .compactRegister:has(.registerStack) .aside { min-height: 56px; padding: 6px 12px; }
+  .compactRegister:has(.registerStack) .main { padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
+  .compactRegister:has(.registerStack) .panel { max-width: 540px; }
+  .compactRegister:has(.registerStack) .title { font-size: 21px; line-height: 1.35; }
+  .compactRegister:has(.registerStack) .sub { font-size: 12px; line-height: 1.45; margin: 2px 0 8px; }
+  .compactRegister:has(.registerStack) .card { padding: 10px; }
+  .compactRegister .registerStack { gap: 6px; }
+  .compactRegister .registerStack .registerFields { gap: 6px 8px; }
+  .compactRegister .registerStack .label { margin-bottom: 2px; line-height: 1.4; }
+  .compactRegister .registerStack .foot { font-size: 12px; line-height: 1.6; }
+  .compactRegister .registerStack .foot a { display: inline; min-height: 0; }
+  .compactRegister:has(.registerStack) .returnHomeRow { margin-top: 6px; }
+  .compactRegister:has(.registerStack) .returnHomeRow .returnHome { min-height: 44px; padding-block: 6px; }
+  .registerFields > :nth-child(n+3) { grid-column: 1 / -1; }
+}
+/* Two pairs fit common phone widths in the compact, short-height layout. */
+@media (min-width: 360px) and (max-width: 900px) and (max-height: 740px) {
+  .registerFields > :nth-child(n+3) { grid-column: auto; }
+  .compactRegister .registerStack .registerFields .label { font-size: 11px; }
+  .compactRegister .registerStack .registerFields .input { padding-inline: 8px; }
+  .compactRegister .registerStack .registerFields .withToggle { padding-inline-end: 44px; }
+}
+@media (max-width: 359px) {
+  .registerFields { grid-template-columns: minmax(0, 1fr); }
+}
