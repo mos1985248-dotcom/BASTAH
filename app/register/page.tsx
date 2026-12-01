@@ -37,7 +37,7 @@ export default function RegisterPage() {
   // فارغ يطلب منه بيانات لديه أصلاً.
   useEffect(() => {
     if (!userLoading && user) {
-      router.replace(user.role === "SELLER" ? "/dashboard" : "/marketplace");
+      router.replace("/account/terms");
     }
   }, [userLoading, user, router]);
 
@@ -86,7 +86,7 @@ export default function RegisterPage() {
     try {
       await api.post("/api/auth/sync", { name: form.name, phone: phone || undefined, role: form.role });
       await refresh();
-      router.push(form.role === "SELLER" ? "/dashboard" : "/marketplace");
+      router.push("/account/terms");
     } catch (err: any) {
       setError(err.message ?? "حدث خطأ عند إنشاء الملف الشخصي");
     } finally {
@@ -108,7 +108,7 @@ export default function RegisterPage() {
       <div className={s.stack}>
         <RoleSelect value={form.role} onChange={(v) => set("role", v)} />
 
-        <GoogleButton label="التسجيل باستخدام Google" role={form.role} />
+        <GoogleButton label="التسجيل باستخدام Google" role={form.role} next="/account/terms" />
 
         <p className={s.divider}>أو</p>
 
@@ -134,7 +134,7 @@ export default function RegisterPage() {
             <AuthButton onClick={handleSubmit} loading={loading} idleLabel="إنشاء الحساب" loadingLabel="جاري إنشاء الحساب..." />
           </>
         ) : (
-          <PhoneAuthForm mode="register" name={form.name} role={form.role} />
+          <PhoneAuthForm mode="register" name={form.name} role={form.role} redirectTo="/account/terms" />
         )}
 
         <p className={s.foot}>بإنشاء الحساب أنت توافق على <a href="/terms" target="_blank" rel="noopener noreferrer">الشروط</a> و<a href="/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>.</p>

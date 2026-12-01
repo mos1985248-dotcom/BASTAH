@@ -24,6 +24,7 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sessionsRevoked, setSessionsRevoked] = useState(false);
 
   // الرابط الفعلي القادم من بريد Supabase يصل بصيغة PKCE: ?code=... —
   // لكن createBrowserClient يُهيّئ نفسه بـdetectSessionInUrl: true إجبارياً،
@@ -40,7 +41,7 @@ export default function ResetPasswordPage() {
     const urlError = params.get("error_description");
 
     if (urlError) {
-      setError(decodeURIComponent(urlError.replace(/\+/g, " ")));
+      setError("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
       setStep("request");
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -102,6 +103,7 @@ export default function ResetPasswordPage() {
         setError(data?.error ?? "حدث خطأ");
         return;
       }
+      setSessionsRevoked(data.sessionsRevoked === true);
       setStep("done");
     } finally {
       setLoading(false);
@@ -125,7 +127,7 @@ export default function ResetPasswordPage() {
           onSubmit={handleSetPassword}
         />
       )}
-      {step === "done" && <DoneStep onGoToLogin={() => router.push("/login")} />}
+      {step === "done" && <DoneStep sessionsRevoked={sessionsRevoked} onGoToLogin={() => router.push("/login")} />}
     </AuthShell>
   );
 }

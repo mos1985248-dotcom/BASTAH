@@ -6,20 +6,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { authRateLimit, checkRateLimit } from "@/lib/rate-limit";
+import { authRateLimit, checkCriticalRateLimit } from "@/lib/rate-limit";
+import { createHash } from "node:crypto";
 
 const schema = z.object({
-  email: z.string().email("بريد إلكتروني غير صحيح").toLowerCase().trim(),
+  email: z.string().trim().max(254).email("بريد إلكتروني غير صحيح").toLowerCase(),
 });
 
 export async function POST(req: NextRequest) {
   // Rate limiting صارم على مسار استعادة كلمة المرور (5/دقيقة per IP)
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  const { allowed } = await checkRateLimit(authRateLimit, `reset:${ip}`);
+  const { allowed, unavailable } = await checkCriticalRateLimit(authRateLimit, `reset:${ip}`);
   if (!allowed) {
     return NextResponse.json(
       { error: "طلبات كثيرة جداً، حاول مجدداً بعد دقيقة" },
-      { status: 429 }
+      { status: unavailable ? 503 : 429 }
     );
   }
 
@@ -28,6 +29,11 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: "بريد إلكتروني غير صحيح" }, { status: 400 });
   }
+
+  // Same limit for each normalized address, whether an account exists or not.
+  const accountKey = createHash("sha256").update(parsed.data.email).digest("hex");
+  const accountLimit = await checkCriticalRateLimit(authRateLimit, `reset:account:${accountKey}`);
+  if (!accountLimit.allowed) return NextResponse.json({ error: "تعذّر إرسال طلب جديد الآن، حاول لاحقًا." }, { status: accountLimit.unavailable ? 503 : 429 });
 
   const cookieStore = await cookies();
   const supabase = createServerClient(
@@ -55,7 +61,7 @@ export async function POST(req: NextRequest) {
 
   // عمداً لا نكشف إن كان الإيميل مسجّلاً أم لا (أمان: user enumeration prevention)
   if (error) {
-    console.error("[reset-password-request]", error.message);
+    console.warn("[reset-password-request] provider rejected request");
   }
 
   return NextResponse.json({

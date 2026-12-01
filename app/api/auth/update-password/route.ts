@@ -59,5 +59,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  return NextResponse.json({ message: "تم تغيير كلمة المرور بنجاح" });
+  // Revoke refresh sessions through the existing Auth provider; previously issued JWTs expire normally.
+  let sessionsRevoked = false;
+  try {
+    const { error: logoutError } = await supabase.auth.signOut({ scope: "global" });
+    sessionsRevoked = !logoutError;
+  } catch {
+    // Password was already changed; do not tell the user it failed.
+  }
+  if (!sessionsRevoked) console.warn("[update-password] session revocation was not confirmed");
+  return NextResponse.json({ message: "تم تغيير كلمة المرور بنجاح", sessionsRevoked });
 }

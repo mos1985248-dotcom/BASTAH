@@ -63,4 +63,6 @@ jobs:
         run: npx tsx --test tests/security/payment-postgres.integration.ts
       - name: Tenant financial isolation (disposable PostgreSQL)
         run: npx tsx --test tests/security/tenant-finance.integration.ts
+      - name: Terms acceptance persistence and isolation
+        run: npx tsx --test tests/pre-launch/terms-postgres.integration.ts
       - run: npx tsc --noEmit
