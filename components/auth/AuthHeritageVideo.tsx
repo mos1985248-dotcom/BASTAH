@@ -6,102 +6,108 @@ import s from "./auth.module.css";
 
 const POSTER = "/images/bastah-heritage-premium-poster.webp";
 const VIDEO = "/videos/bastah-heritage-readex-logo.mp4";
-type Connection = EventTarget & { saveData?: boolean; effectiveType?: string; downlink?: number };
+type Connection = EventTarget & { saveData?: boolean };
 
 export default function AuthHeritageVideo() {
-  const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [eligible, setEligible] = useState(false);
-  const [settled, setSettled] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [desktop, setDesktop] = useState(false);
+  const [autoAllowed, setAutoAllowed] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const userPaused = useRef(false);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 901px)");
+    const viewport = window.matchMedia("(min-width: 901px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
     const update = () => {
-      const slow = ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "") ||
-        (typeof connection?.downlink === "number" && connection.downlink > 0 && connection.downlink < 1.5);
-      const allowed = desktop.matches && !reduced.matches && !connection?.saveData && !slow;
-      setEligible(allowed);
-      if (!allowed) setReady(false);
+      setDesktop(viewport.matches);
+      // Respect explicit preferences, not unreliable inferred bandwidth.
+      setAutoAllowed(viewport.matches && !reduced.matches && !connection?.saveData);
     };
     update();
-    desktop.addEventListener("change", update);
+    viewport.addEventListener("change", update);
     reduced.addEventListener("change", update);
     connection?.addEventListener("change", update);
     return () => {
-      desktop.removeEventListener("change", update);
+      viewport.removeEventListener("change", update);
       reduced.removeEventListener("change", update);
       connection?.removeEventListener("change", update);
     };
   }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setSettled(true), 1200);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!frame.current) return;
-    if (!("IntersectionObserver" in window)) { setVisible(true); return; }
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    observer.observe(frame.current);
-    return () => observer.disconnect();
-  }, []);
-
-  const enabled = eligible && settled && !failed;
-
-  useEffect(() => {
     const element = video.current;
-    if (!element || !enabled) return;
+    if (!element || !desktop) return;
     element.defaultMuted = true;
     element.muted = true;
     let active = true;
-    const syncPlayback = () => {
-      if (visible && !paused && !document.hidden) {
-        void element.play().catch((error: unknown) => {
-          if (active && !(error instanceof DOMException && error.name === "AbortError")) {
-            setReady(false);
-            setFailed(true);
-          }
-        });
-      } else element.pause();
+    const sync = () => {
+      if (!autoAllowed || userPaused.current || document.hidden) {
+        element.pause();
+        return;
+      }
+      void element.play().catch((error: unknown) => {
+        if (active && !(error instanceof DOMException && error.name === "AbortError")) setBlocked(true);
+      });
     };
-    syncPlayback();
-    document.addEventListener("visibilitychange", syncPlayback);
+    sync();
+    document.addEventListener("visibilitychange", sync);
     return () => {
       active = false;
-      document.removeEventListener("visibilitychange", syncPlayback);
+      document.removeEventListener("visibilitychange", sync);
       element.pause();
     };
-  }, [enabled, visible, paused]);
+  }, [desktop, autoAllowed]);
+
+  const toggle = () => {
+    const element = video.current;
+    if (!element) return;
+    if (!element.paused) {
+      userPaused.current = true;
+      element.pause();
+      return;
+    }
+    userPaused.current = false;
+    element.muted = true;
+    setBlocked(false);
+    if (element.error) {
+      setFailed(false);
+      element.load();
+    }
+    // Invoke play directly during the user's click, even if autoplay was denied.
+    void element.play().catch(() => setBlocked(true));
+  };
 
   return (
-    <div ref={frame} className={s.asideMedia}>
+    <div className={s.asideMedia}>
       <Image src={POSTER} alt="" fill sizes="(max-width: 900px) 1px, (max-width: 1300px) 45vw, 560px" className={s.asideImg} />
-      {enabled && (
+      {desktop && (
         <>
           <video
             ref={video}
             src={VIDEO}
-            className={`${s.authVideo} ${ready ? s.authVideoReady : ""}`}
+            poster={POSTER}
+            className={`${s.authVideo} ${failed ? s.authVideoFailed : s.authVideoReady}`}
+            autoPlay={autoAllowed}
             muted
             loop
             playsInline
-            preload="metadata"
+            preload={autoAllowed ? "metadata" : "none"}
             disablePictureInPicture
             aria-hidden="true"
             tabIndex={-1}
-            onPlaying={() => setReady(true)}
-            onError={() => { setFailed(true); setReady(false); }}
+            onPlaying={() => { setPlaying(true); setFailed(false); setBlocked(false); }}
+            onPause={() => setPlaying(false)}
+            onError={() => { setFailed(true); setPlaying(false); }}
           />
-          {ready && <button type="button" className={s.videoToggle} onClick={() => setPaused((value) => !value)}>
-            {paused ? "تشغيل الفيديو" : "إيقاف الفيديو"}
-          </button>}
+          <button type="button" className={s.videoToggle} onClick={toggle}>
+            {playing ? "إيقاف الفيديو" : failed ? "إعادة المحاولة" : "تشغيل الفيديو"}
+          </button>
+          {(failed || blocked) && <span className={s.videoHint} role="status">
+            {failed ? "تعذّر تحميل الفيديو" : "اضغط لتشغيل الفيديو"}
+          </span>}
         </>
       )}
     </div>
