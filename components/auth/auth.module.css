@@ -201,3 +201,8 @@
 .returnHome img { border-radius: 7px; background: #fff; padding: 2px; }
 .returnHome:focus-visible { outline: 2px solid var(--ui-gold, #bd9146); outline-offset: 2px; }
 @media (max-width: 767px) { .returnHome { margin-bottom: 8px; min-height: 38px; font-size: 12px; } }
+
+/* Auth pages only: keep the home action centered beneath the form. */
+.returnHomeRow { display: flex; justify-content: center; margin-top: 12px; }
+.returnHomeRow .returnHome { margin: 0; }
+@media (max-width: 767px) { .returnHomeRow { margin-top: 8px; } }
