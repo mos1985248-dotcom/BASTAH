@@ -56,9 +56,25 @@ if (process.argv[2] === "redis") {
     await context.route("**/*",route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
     const page=await context.newPage();
     page.setDefaultTimeout(30000);
+    page.on("response",r=>{
+      const u=new URL(r.url());
+      if(u.origin===base&&u.pathname.startsWith("/api/")) console.log("Browser HTTP",r.request().method(),u.pathname,r.status());
+    });
+    page.on("pageerror",e=>console.log("Browser script error",e.name));
+
     const orderIds=[];
     for (const method of ["CASH_ON_DELIVERY","BANK_TRANSFER"]) {
+      // The initial HTML shows the purchase button before client auth resolves.
+      // buyNow deliberately ignores clicks while userLoading is true.
+      // Wait for the actual anonymous auth response and the guest UI transition.
+      const authReady=page.waitForResponse(r=>r.url()===base+"/api/auth/me"&&r.request().method()==="GET");
+      const productReady=page.waitForResponse(r=>r.url()===base+"/api/products/"+product.id&&r.request().method()==="GET");
       await page.goto(base+"/products/"+product.id,{waitUntil:"domcontentloaded"});
+      const [authResponse,productResponse]=await Promise.all([authReady,productReady]);
+      assert.equal(authResponse.status(),401,"fixture must be anonymous");
+      assert.equal(productResponse.status(),200,"authoritative product read");
+      await page.getByRole("heading",{name:"عنوان الشحن",exact:true}).waitFor({state:"detached"});
+      console.log("Browser ready: anonymous session and product verified",method);
       const buy=page.getByRole("button",{name:/اشترِ الآن/}).filter({visible:true}).first();
       await buy.click();
       const dialog=page.getByRole("dialog",{name:"الشراء كزائر"});
