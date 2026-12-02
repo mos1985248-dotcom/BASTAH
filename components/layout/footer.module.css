@@ -100,3 +100,10 @@
   .newsTitle { text-wrap: balance; font-size: clamp(20px, 6vw, 26px); }
   .newsText { text-wrap: pretty; max-width: 100%; }
 }
+
+/* Mobile: the secondary control yields to the movable Munira launcher. */
+@media (max-width: 767px) {
+  .backToTop { inset-inline: auto; left: auto; right: 16px; z-index: 29; bottom: calc(16px + var(--home-bottom-nav-space, calc(72px + env(safe-area-inset-bottom, 0px)))); }
+  .backToTop[data-floating-side="left"] { right: auto; left: 16px; }
+  .backToTop[data-floating-side="hidden"] { visibility: hidden; pointer-events: none; }
+}
