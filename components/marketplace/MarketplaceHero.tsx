@@ -14,8 +14,12 @@ export default function MarketplaceHero({
   onSubmit: () => void;
 }) {
   return (
-    <section className={s.heroWrap} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
+    <section data-munira-clear="" className={s.heroWrap} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
       <div className={s.hero}>
+        <svg className={s.heroHeritage} viewBox="0 0 320 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M2 23V8L12 2L22 8V14H48L54 8L60 14H88 M318 23V8L308 2L298 8V14H272L266 8L260 14H232" />
+          <path d="M30 10L34 14L30 18L26 14Z M290 10L294 14L290 18L286 14Z" className={s.heroHeritageDiamond}/>
+        </svg>
         <p className={s.heroKicker}>سوق بسطة مارت</p>
         <h1 className={s.heroTitle} style={{ fontFamily: t.typography.fontFamily.display }}>
           تسوّق من بيوت سعودية
@@ -26,7 +30,7 @@ export default function MarketplaceHero({
             value={search}
             onChange={onSearchChange}
             onSubmit={onSubmit}
-            placeholder="ابحث عن منتج أو متجر..."
+            placeholder="ابحث عن منتج أو بسطة..."
             variant="onDark"
             showLeadingIcon={false}
           />

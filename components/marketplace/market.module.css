@@ -219,3 +219,17 @@
   .ornamentGold { stroke: var(--ui-gold); opacity: .82; }
   .ornamentDiamond { fill: var(--ui-gold); opacity: .85; }
 }
+
+/* Quiet heritage details: only the marketplace introduction on mobile. */
+.heroHeritage { display: none; }
+@media (max-width: 767px) {
+  .hero { position: relative; isolation: isolate; overflow: hidden; border-color: color-mix(in srgb, var(--ui-gold) 75%, var(--ui-green-deep)); }
+  .hero::before { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--ui-gold) 42%, transparent); border-radius: 19px; pointer-events: none; z-index: -1; }
+  .heroHeritage { display: block; position: absolute; inset-inline: 12px; inset-block-start: 8px; width: calc(100% - 24px); height: 24px; color: var(--ui-gold); opacity: .65; stroke: currentColor; stroke-width: .85; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; z-index: -1; }
+  .heroHeritageDiamond { fill: currentColor; stroke: none; }
+  .controls { position: relative; padding-block-start: 18px; gap: 10px; }
+  .tabs { border-color: color-mix(in srgb, var(--ui-gold) 45%, var(--ui-border)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-gold) 12%, transparent); }
+  .chips { padding-inline: 3px; padding-block: 3px 10px; gap: 8px; scroll-padding-inline: 3px; -webkit-overflow-scrolling: touch; }
+  .chip { min-height: 44px; white-space: nowrap; }
+  .chip:not(.chipOn) { border-color: color-mix(in srgb, var(--ui-gold) 23%, var(--ui-border)); }
+}

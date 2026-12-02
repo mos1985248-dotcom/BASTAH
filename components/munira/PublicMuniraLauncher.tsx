@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { MessageCircle } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type MouseEvent } from "react";
 import s from "./public-munira-launcher.module.css";
 
 type Point = { x: number; y: number };
@@ -34,12 +34,48 @@ function clampPosition(button: HTMLButtonElement, point: Point): Point {
   };
 }
 
+// On the marketplace, keep search and filter controls entirely unobstructed.
+function clearMarketplaceControls(button: HTMLButtonElement, point: Point): Point | null {
+  const desired = clampPosition(button, point);
+  const zones = Array.from(document.querySelectorAll<HTMLElement>("[data-munira-clear]"));
+  if (!zones.length) return desired;
+  const rect = button.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const bottom = top + (viewport?.height ?? window.innerHeight);
+  const nav = document.querySelector<HTMLElement>('nav[aria-label="تنقل الجوال"]');
+  const navRect = nav?.getBoundingClientRect();
+  const boundary = navRect && navRect.height > 0 && navRect.top >= top ? Math.min(bottom, navRect.top) : bottom - 72;
+  const header = document.querySelector("header");
+  const headerRect = header?.getBoundingClientRect();
+  const minY = Math.max(top, headerRect && headerRect.top <= top + GAP ? headerRect.bottom : top) + GAP;
+  const maxY = boundary - rect.height - GAP;
+  const obstacles = zones.map(zone => zone.getBoundingClientRect()).filter(zone => zone.width > 0 && zone.height > 0);
+  const safe = (p: Point) => p.y >= minY && p.y <= maxY &&
+    obstacles.every(zone => p.x + rect.width + GAP <= zone.left || p.x >= zone.right + GAP ||
+      p.y + rect.height + GAP <= zone.top || p.y >= zone.bottom + GAP);
+  const candidates = [desired, { x: desired.x, y: minY }, { x: desired.x, y: maxY }];
+  for (const zone of obstacles) {
+    candidates.push({ x: desired.x, y: Math.floor(zone.top - rect.height - GAP) });
+    candidates.push({ x: desired.x, y: Math.ceil(zone.bottom + GAP) });
+  }
+  return candidates.filter(safe).sort((a, b) => Math.abs(a.y - desired.y) - Math.abs(b.y - desired.y))[0] ?? null;
+}
+
 export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
   const [position, setPosition] = useState<Point | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const preferredPosition = useRef<Point | null>(null);
+
+  const place = useCallback((button: HTMLButtonElement, preferred: Point) => {
+    const next = clearMarketplaceControls(button, preferred);
+    setBlocked(next === null);
+    if (next) setPosition(previous => previous && previous.x === next.x && previous.y === next.y ? previous : next);
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE);
@@ -52,31 +88,40 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
         suppressClick.current = false;
         setDragging(false);
         setPosition(null);
+        setBlocked(false);
+        preferredPosition.current = null;
         return;
       }
-      setPosition(previous => {
-        const rect = button.getBoundingClientRect();
-        const next = clampPosition(button, previous ?? { x: rect.left, y: rect.top });
-        if (previous && next.x === previous.x && next.y === previous.y) return previous;
-        return next;
-      });
+      const rect = button.getBoundingClientRect();
+      preferredPosition.current ??= { x: rect.left, y: rect.top };
+      place(button, preferredPosition.current);
+    };
+    let frame = 0;
+    const zones = Array.from(document.querySelectorAll<HTMLElement>("[data-munira-clear]"));
+    const onScroll = () => {
+      if (!zones.length || frame) return;
+      frame = window.requestAnimationFrame(() => { frame = 0; constrain(); });
     };
     constrain();
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", constrain);
     media.addEventListener("change", constrain);
     viewport?.addEventListener("resize", constrain);
     viewport?.addEventListener("scroll", constrain);
     const nav = document.querySelector<HTMLElement>('nav[aria-label="تنقل الجوال"]');
-    const observer = nav && typeof ResizeObserver !== "undefined" ? new ResizeObserver(constrain) : null;
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(constrain) : null;
     if (nav) observer?.observe(nav);
+    zones.forEach(zone => observer?.observe(zone));
     return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", constrain);
       media.removeEventListener("change", constrain);
       viewport?.removeEventListener("resize", constrain);
       viewport?.removeEventListener("scroll", constrain);
       observer?.disconnect();
     };
-  }, []);
+  }, [place]);
 
   function start(event: PointerEvent<HTMLButtonElement>) {
     if (!window.matchMedia(MOBILE).matches || !event.isPrimary || event.button !== 0 || gesture.current) return;
@@ -95,7 +140,8 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
     active.moved = true;
     suppressClick.current = true;
     setDragging(true);
-    setPosition(clampPosition(event.currentTarget, { x: active.origin.x + dx, y: active.origin.y + dy }));
+    preferredPosition.current = clampPosition(event.currentTarget, { x: active.origin.x + dx, y: active.origin.y + dy });
+    place(event.currentTarget, preferredPosition.current);
   }
 
   function finish(event: PointerEvent<HTMLButtonElement>, cancelled = false) {
@@ -122,7 +168,7 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
   const style = position ? { "--munira-x": position.x + "px", "--munira-y": position.y + "px" } as CSSProperties : undefined;
   return (
     <button id="public-munira-launch" ref={buttonRef} type="button" className={s.launch}
-      style={style} data-positioned={position ? "true" : undefined} data-dragging={dragging ? "true" : undefined}
+      style={style} data-blocked={blocked ? "true" : undefined} aria-hidden={blocked || undefined} tabIndex={blocked ? -1 : undefined} data-positioned={position ? "true" : undefined} data-dragging={dragging ? "true" : undefined}
       aria-label="اسأل منيرة" title="اسأل منيرة" aria-haspopup="dialog"
       onPointerDown={start} onPointerMove={move} onPointerUp={event => finish(event)}
       onPointerCancel={event => finish(event, true)} onLostPointerCapture={event => finish(event, true)}
