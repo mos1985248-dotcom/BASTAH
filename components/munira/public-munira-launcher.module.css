@@ -1,0 +1,26 @@
+/* Preserve the existing desktop launcher. Mobile uses a small draggable portrait. */
+.launch {
+  position: fixed; z-index: 30; inset-inline-end: 16px; inset-block-end: calc(16px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 7px; padding: 10px 15px; min-height: 46px;
+  border: 1px solid var(--ui-gold); border-radius: var(--ui-pill); background: var(--ui-green-deep);
+  color: var(--ui-white); box-shadow: var(--ui-shadow); font: inherit; cursor: pointer;
+}
+.desktop { display: inline-flex; align-items: center; gap: 7px; }
+.avatar { display: none; }
+.launch:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 3px; }
+@media (max-width: 767px) {
+  .launch {
+    inset-block-end: calc(82px + env(safe-area-inset-bottom, 0px));
+    width: 52px; height: 52px; min-height: 52px; padding: 2px; box-sizing: border-box;
+    justify-content: center; border: 1px solid var(--ui-gold); border-radius: 50%;
+    box-shadow: 0 3px 12px rgb(0 0 0 / 22%); overflow: hidden;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab;
+  }
+  .desktop { display: none; }
+  .avatar { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; }
+  body:has([data-checkout-payment]) .launch { inset-inline-start: 16px; inset-inline-end: auto; inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .launch[data-positioned="true"], body:has([data-checkout-payment]) .launch[data-positioned="true"] {
+    inset: auto; left: var(--munira-x); top: var(--munira-y);
+  }
+  .launch[data-dragging="true"] { cursor: grabbing; }
+}
