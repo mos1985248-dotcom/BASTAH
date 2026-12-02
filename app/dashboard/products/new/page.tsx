@@ -13,6 +13,7 @@ import { calculatePricing, type PricingInput } from "@/lib/pricing/product-prici
 import { uiVars } from "@/components/ui/vars";
 import { DashboardField } from "@/components/dashboard/DashboardField";
 import MuniraDescriptionField from "@/components/dashboard/MuniraDescriptionField";
+import { useProductTranslate } from "@/hooks/useProductTranslate";
 import { MuniraImageButton } from "@/components/dashboard/MuniraImageStudio";
 import NewImagesPicker from "@/components/dashboard/product-new/NewImagesPicker";
 import {
@@ -24,7 +25,7 @@ import s from "@/components/dashboard/forms.module.css";
 
 export default function AddProductPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ nameAr: "", price: "", quantity: "", shortDescAr: "", storeSectionId: "", categoryId: "" });
+  const [form, setForm] = useState({ nameAr: "", nameEn: "", price: "", quantity: "", shortDescAr: "", shortDescEn: "", storeSectionId: "", categoryId: "" });
   const [vatRate, setVatRate] = useState<string | null>(null);
   const [vatError, setVatError] = useState("");
   const [vatLoading, setVatLoading] = useState(false);
@@ -36,6 +37,7 @@ export default function AddProductPage() {
   const [error, setError] = useState("");
   const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { translating, translateToEnglish } = useProductTranslate(form, result => setForm(previous => ({ ...previous, ...result })), setError);
 
   const loadVat = () => {
     if (vatPending.current) return;
@@ -104,9 +106,11 @@ export default function AddProductPage() {
           storeSectionId: form.storeSectionId || undefined,
           pricing: pricing ?? undefined,
           nameAr: form.nameAr,
+          nameEn: form.nameEn.trim() || undefined,
           price: Number(form.price),
           quantity: Number(form.quantity || 0),
           shortDescAr: form.shortDescAr || undefined,
+          shortDescEn: form.shortDescEn.trim() || undefined,
           status: publish ? "ACTIVE" : "DRAFT",
         });
         productId = product.id;
@@ -160,7 +164,10 @@ export default function AddProductPage() {
               </div>
               <MarketCategorySelect value={form.categoryId} onChange={(value) => set("categoryId", value)} disabled={loading} />
               <StoreSectionSelect value={form.storeSectionId} onChange={(value) => set("storeSectionId", value)} disabled={loading} />
-              <MuniraDescriptionField label="وصف مختصر" productName={form.nameAr} categoryId={form.categoryId} value={form.shortDescAr} onChange={v => set("shortDescAr", v)} disabled={loading || !!createdId} />
+              <MuniraDescriptionField label="وصف مختصر" productName={form.nameAr} categoryId={form.categoryId} value={form.shortDescAr} onChange={v => set("shortDescAr", v)} disabled={loading || !!createdId || translating} />
+              <button type="button" className={`${s.cta} ${s.ghost}`} disabled={loading || translating || !!createdId || !form.nameAr.trim()} onClick={translateToEnglish}>{translating ? "منيرة تترجم..." : "ترجم الاسم والوصف مع منيرة (اختياري)"}</button>
+              <label className={s.fieldWrap}><span className={s.fieldLabel}>Product name (English)</span><input dir="ltr" className={s.field} maxLength={150} value={form.nameEn} onChange={e=>set("nameEn",e.target.value)} disabled={loading || translating}/></label>
+              <label className={s.fieldWrap}><span className={s.fieldLabel}>Short description (English)</span><textarea dir="ltr" className={`${s.field} ${s.area}`} maxLength={500} rows={3} value={form.shortDescEn} onChange={e=>set("shortDescEn",e.target.value)} disabled={loading || translating}/></label>
             </fieldset>
           </section>
           <ProductPricingCalculator productName={form.nameAr} categoryId={form.categoryId || null} vatRate={vatRate} onLoad={loadVat} loadError={vatError} loadingData={vatLoading} value={pricing} onChange={setPricing} price={form.price} onPrice={v => set("price", v)} disabled={!!createdId || loading} dirty={pricing !== null} />
@@ -201,8 +208,8 @@ export default function AddProductPage() {
             </div>
           ) : (
             <div className={s.actions}>
-              <button type="button" onClick={() => handleSubmit(false)} disabled={loading} className={`${s.cta} ${s.ghost}`}>حفظ كمسودة</button>
-              <button type="button" onClick={() => handleSubmit(true)} disabled={loading} className={s.cta}>
+              <button type="button" onClick={() => handleSubmit(false)} disabled={loading || translating} className={`${s.cta} ${s.ghost}`}>حفظ كمسودة</button>
+              <button type="button" onClick={() => handleSubmit(true)} disabled={loading || translating} className={s.cta}>
                 {loading ? "جاري الحفظ..." : "حفظ ونشر المنتج"}
               </button>
             </div>
