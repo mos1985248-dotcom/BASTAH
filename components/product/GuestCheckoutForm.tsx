@@ -135,7 +135,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
           </label>
         ))}
       </fieldset>
-      {(bankAvailable || electronicAvailable) ? <label>طريقة الدفع
+      {(bankAvailable || electronicAvailable) ? <label>{tr("طريقة الدفع","Payment method")}
         <select value={paymentMethod} disabled={busy || uncertain || recovering} onChange={e => { setPaymentMethod(e.target.value === "BANK_TRANSFER" ? "BANK_TRANSFER" : e.target.value === "CREDIT_CARD" ? "CREDIT_CARD" : "CASH_ON_DELIVERY"); setQuote(null); setAcceptedTerms(false); }}>
           <option value="CASH_ON_DELIVERY">{tr("الدفع عند الاستلام","Cash on delivery")}</option>
           {bankAvailable && <option value="BANK_TRANSFER">{tr("التحويل البنكي","Bank transfer")}</option>}
