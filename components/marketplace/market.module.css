@@ -204,3 +204,18 @@
   .storesSection .walkway { margin-block-start: 10px; padding-block-start: 36px; }
   .storesSection .walkway .bunting { top: 10px; }
 }
+
+/* Mobile walkway heading: a quiet architectural flourish before the title. */
+.walkwayHeadingOrnament { display: none; }
+@media (max-width: 767px) {
+  .storesSection { margin-block-start: 16px; }
+  .walkwayHeadingOrnament {
+    display: flex; justify-content: center; align-items: center;
+    margin-block: 0 7px; pointer-events: none;
+  }
+  .walkwayHeadingOrnament svg { display: block; width: min(152px, 52%); height: auto; }
+  .ornamentLine, .ornamentGold { stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ornamentLine { stroke: var(--ui-green-deep); opacity: .58; }
+  .ornamentGold { stroke: var(--ui-gold); opacity: .82; }
+  .ornamentDiamond { fill: var(--ui-gold); opacity: .85; }
+}
