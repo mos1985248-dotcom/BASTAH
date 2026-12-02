@@ -24,3 +24,8 @@
   }
   .launch[data-dragging="true"] { cursor: grabbing; }
 }
+
+/* Only when the protected marketplace region fills the available screen. */
+@media (max-width: 767px) {
+  .launch[data-blocked="true"] { opacity: 0; pointer-events: none; }
+}
