@@ -52,7 +52,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
       if (!res.ok) throw new Error(body?.error ?? "فشل رفع الإثبات");
       onSubmitted();
     } catch (err: any) {
-      setError(err.message ?? tr("تعذّر رفع الإثبات","Unable to upload proof"));
+      setError(english?"Unable to upload proof. Check your receipt and reference.":err.message ?? tr("تعذّر رفع الإثبات","Unable to upload proof"));
     } finally {
       setUploading(false);
     }
@@ -102,7 +102,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
             </p>
             {mapsUrl && (
               <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={c.mapLink}>
-                فتح الموقع بخرائط قوقل ←
+                {tr("فتح الموقع بخرائط قوقل ←","Open in Google Maps →")}
               </a>
             )}
           </div>
