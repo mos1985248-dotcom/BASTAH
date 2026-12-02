@@ -51,3 +51,26 @@
   .rowDesc { margin-top: 1px; font-size: 13px; line-height: 1.55; }
 }
 /* basita-font-scale: applied */
+
+/* Heritage: a restrained Najdi geometric detail, warm cards and a framed photograph. */
+
+.title::before {
+  content: ""; display: block; width: 112px; max-width: 100%; height: 12px; margin: 0 0 10px;
+  background:
+    linear-gradient(var(--ui-gold),var(--ui-gold)) center / 100% 1px no-repeat,
+    repeating-conic-gradient(from 45deg, var(--ui-green-deep) 0 25%, transparent 0 50%) center / 16px 12px repeat-x;
+  opacity: .72; pointer-events: none;
+}
+
+.grid { background: color-mix(in srgb, var(--ui-sand) 65%, var(--ui-card)); border-color: color-mix(in srgb, var(--ui-gold) 52%, var(--ui-border)); }
+.visual { border: 3px double var(--ui-gold); box-sizing: border-box; }
+.visual::after { content:""; position:absolute; inset: 8px; border:1px solid color-mix(in srgb, var(--ui-gold) 85%, transparent); border-radius:inherit; pointer-events:none; }
+.list { display:grid; gap:10px; }
+.row, .row:last-child { border:1px solid color-mix(in srgb, var(--ui-gold) 40%, var(--ui-border)); border-inline-start: 3px solid var(--ui-gold); border-radius:12px; background:var(--ui-card); padding:12px 14px; }
+.num { color: var(--ui-green-deep); font-weight:500; }
+@media (max-width:767px) {
+  .title, .lead { text-align:center; }
+  .title::before { margin-inline:auto; margin-block-end:7px; }
+  .row, .row:last-child { padding:7px 8px; gap:8px; }
+  .visual::after { inset:5px; }
+}
