@@ -114,3 +114,22 @@
  .soukGrid > .stall:nth-child(odd) { grid-column:1; }
  .soukGrid > .stall:nth-child(even) { grid-column:3; }
 }
+/* English checkout and account controls use the same theme tokens. */
+.navActions { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; }
+.navActions a { color:var(--ui-green-deep); }
+.purchase { display:grid; gap:14px; }
+.purchase fieldset { display:grid; gap:10px; border:1px solid var(--ui-border); border-radius:10px; padding:12px; min-width:0; }
+.purchase label,.cartLine label { display:grid; gap:6px; font-size:13px; }
+.purchase input:not([type="checkbox"]):not([type="radio"]),.purchase select,.cartLine input { box-sizing:border-box; width:100%; min-width:0; min-height:42px; border:1px solid var(--ui-border); border-radius:8px; background:var(--ui-card); color:var(--ui-ink); font:inherit; padding:8px; }
+.purchase .choice { display:flex; align-items:flex-start; gap:8px; font-size:14px; line-height:1.5; }
+.purchase .choice input { flex:none; margin:3px 0 0; accent-color:var(--ui-green-deep); }
+.purchase button:not([role="radio"]),.card button,.article button { min-height:42px; padding:8px 14px; background:var(--ui-green-deep); color:var(--ui-white); border:1px solid var(--ui-green-deep); border-radius:9px; font:inherit; font-size:13px; cursor:pointer; }
+.purchase button:disabled,.card button:disabled,.article button:disabled { opacity:.5; cursor:not-allowed; }
+.purchase .card { display:grid; gap:12px; }
+.purchase h2 { font-size:19px; color:var(--ui-green-deep); margin:0 0 8px; }
+.priceRow { display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid var(--ui-border); font-size:14px; }
+.priceRow:last-child { font-weight:600; }
+.priceRow dd { margin:0; white-space:nowrap; }
+.cartLine { display:grid; grid-template-columns:minmax(0,1fr) 90px auto; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--ui-border); }
+.cartLine a { color:var(--ui-green-deep); font-weight:500; }
+@media(max-width:767px){.cartLine{grid-template-columns:minmax(0,1fr) 68px;gap:8px}.cartLine button{grid-column:2}.navActions{font-size:12px;gap:8px}.purchase .actions{align-items:stretch}.purchase .actions button{flex:1}}
