@@ -1,5 +1,5 @@
 // components/auth/reset-steps/RequestStep.tsx
-import { KeyRound, ArrowLeft } from "lucide-react";
+import { KeyRound, ArrowLeft, Info } from "lucide-react";
 import AuthField from "../AuthField";
 import AuthButton from "../AuthButton";
 import AuthError from "../AuthError";
@@ -34,8 +34,10 @@ export default function RequestStep({
         onChange={onEmailChange}
         placeholder="example@email.com"
         autoComplete="email"
-        hint="حسابك بالجوال أو Google؟ لا تحتاج كلمة مرور، ادخل مباشرة من صفحة تسجيل الدخول."
+
       />
+
+      <div className={s.notice}><Info size={17} strokeWidth={1.8} aria-hidden="true" /><span>حسابك بالجوال أو Google؟ لا تحتاج كلمة مرور، ادخل مباشرة من صفحة تسجيل الدخول.</span></div>
 
       <AuthError message={error} />
 
