@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 };
 const links = [
   { title:"Discover Bastah Mart", items:[["/en/about","About us"],["/en/story","Our story"],["/en/pricing","Seller plans"],["/blog","Blog (Arabic)"],["/register","Open a shop (Arabic)"]] },
-  { title:"Explore", items:[["/en/marketplace?view=stores","Heritage Souk"],["/en#categories","Shop by category"],["/offers","Offers (Arabic)"],["/login","Sign in (Arabic)"]] },
-  { title:"Help", items:[["/en/faq","Frequently asked questions"],["/dashboard/support","Support (Arabic)"],["/reset-password","Reset password (Arabic)"]] },
+  { title:"Explore", items:[["/en/marketplace?view=stores","Heritage Souk"],["/en#categories","Shop by category"],["/offers","Offers (Arabic)"],["/en/login","Sign in"]] },
+  { title:"Help", items:[["/en/faq","Frequently asked questions"],["/dashboard/support","Support (Arabic)"],["/en/reset-password","Reset password"]] },
   { title:"Legal", items:[["/en/terms","Terms and conditions"],["/en/privacy","Privacy policy"],["/en/shipping-policy","Shipping and delivery"],["/en/returns-policy","Returns and cancellations"],["/en/payment-policy","Payment policy"]] },
 ];
 export default function EnglishLayout({children}:{children:React.ReactNode}) {
@@ -26,7 +26,7 @@ export default function EnglishLayout({children}:{children:React.ReactNode}) {
       <div className={s.top}><span>Safe delivery within available service areas in Saudi Arabia</span><LanguageSwitch english /></div>
       <div className={s.nav}><a href="/en" className={s.brand}><Image src="/images/logo-icon.png" alt="" width={38} height={38}/> <strong>Bastah Mart</strong></a>
       <nav aria-label="Main navigation"><a href="/en">Home</a><a href="/en/marketplace?view=stores">The Souk</a><a href="/en#categories">Categories</a><a href="/en/marketplace">Products</a><a href="/en/story">Our story</a><a href="/en/faq">Help</a></nav>
-      <a href="/account" className={s.account}>Account (Arabic)</a></div>
+      <div className={s.navActions}><a href="/en/cart">Cart</a><a href="/en/favorites">Favourites</a><a href="/en/account">My account</a></div></div>
     </header>
     <main className={s.main} id="english-main">{children}</main>
     <footer className={s.footer}>
