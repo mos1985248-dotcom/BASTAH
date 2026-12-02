@@ -93,3 +93,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .submit { transition: none; } }
 /* basita-font-scale: applied */
+
+/* Preserve Arabic word boundaries and balance the newsletter copy on phones. */
+@media (max-width: 767px) {
+  .newsTitle, .newsText { white-space: normal; word-break: normal; overflow-wrap: normal; hyphens: none; letter-spacing: normal; }
+  .newsTitle { text-wrap: balance; font-size: clamp(20px, 6vw, 26px); }
+  .newsText { text-wrap: pretty; max-width: 100%; }
+}
