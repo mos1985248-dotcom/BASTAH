@@ -66,3 +66,24 @@
 
 .reportControls{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.reportControls label{font-size:13px}.reportControls .field{min-height:42px}.reportControls .cta{min-height:42px;font-size:13px}.advancedBox{border-top:1px solid var(--ui-border);padding-top:16px;display:grid;gap:10px}.planGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:767px){.planGrid{grid-template-columns:1fr}.reportControls>*{flex:1 1 140px}}
 @media print{.reportControls,.advancedBox{display:none!important}.reportScroll{overflow:visible}.reportTable{font-size:10px}.reportTable th,.reportTable td{white-space:normal;padding:4px}}
+
+@media (max-width: 767px) {
+  .cta, .reportControls .cta {
+    min-height: 48px;
+    padding-block: 8px;
+    background: var(--ui-green-deep);
+  }
+  .cta:disabled {
+    opacity: 1;
+    background: var(--ui-sand);
+    color: var(--ui-ink-muted);
+    border: 1px solid var(--ui-border);
+  }
+  .cta:focus-visible { border-radius: var(--ui-pill); }
+  .planGrid input[type="number"]::placeholder { color: var(--ui-ink-muted); opacity: 1; }
+  .planGrid input[type="number"]:focus-visible {
+    border-radius: 13px;
+    outline: 2px solid var(--ui-gold);
+    outline-offset: 2px;
+  }
+}

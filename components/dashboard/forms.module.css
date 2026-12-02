@@ -166,3 +166,12 @@
 
 .thumb { overflow: hidden; }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+@media (max-width: 900px) {
+  .productCard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
+  .productCard .thumb { display: grid; place-items: center; color: var(--ui-kicker); }
+  .productCard .pname { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+  .productCard .cardMeta { margin-block-start: 4px; line-height: 1.6; }
+  [data-new-product] input.field::placeholder { color: var(--ui-ink-muted); opacity: .85; }
+  [data-new-product] input.field:focus-visible { border-radius: 13px; outline: 2px solid var(--ui-gold); }
+}

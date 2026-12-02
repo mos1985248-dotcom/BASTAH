@@ -57,3 +57,22 @@
 .tier span { font-size: .83rem; }
 .tier button { padding-inline: 8px; }
 .market { padding: 12px; border: 1px solid #e8c7a9; border-radius: 12px; }
+
+@media (max-width: 900px) {
+  [data-new-product] .toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 44px;
+    gap: 6px 12px;
+  }
+  [data-new-product] .toggle .calculatorIcon {
+    background: var(--ui-sand);
+    color: var(--ui-green-deep);
+    border: 1px solid var(--ui-gold);
+  }
+  [data-new-product] .toggle > span:last-child { color: var(--ui-green-deep); }
+}
+@media (max-width: 380px) {
+  [data-new-product] .toggle { grid-template-columns: minmax(0, 1fr); }
+  [data-new-product] .toggle > span:last-child { padding-inline-start: 50px; }
+}

@@ -43,6 +43,7 @@
 .kpiHi .kpiValue { color: var(--ui-white); }
 .chg { display: inline-flex; align-items: center; gap: 2px; margin-top: 2px; padding: 0 8px; border-radius: var(--ui-pill); font-size: 11.5px; font-weight: 700; }
 .up { background: var(--ui-sand); color: var(--ui-green); }
+.zeroMessage { display: none; }
 .down { background: var(--ui-danger-bg); color: var(--ui-danger); }
 .kpiHi .up { background: var(--ui-green); color: var(--ui-white); }
 
@@ -91,7 +92,20 @@
   .page { padding: 14px 12px 24px; gap: 12px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kpi { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  .kpis > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kpi:last-child:nth-child(odd) { flex-direction: row; align-items: center; }
   .kpiValue { font-size: 20px; }
+  .desktopChange, .previewLink { display: none; }
+  .zeroMessage {
+    display: inline-block;
+    margin-block-start: 4px;
+    padding: 2px 8px;
+    border-radius: var(--ui-pill);
+    background: var(--ui-sand);
+    color: var(--ui-ink-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
   .hName { font-size: 26.5px; }
   .hActions, .hbtn { width: 100%; justify-content: center; }
   .mini { grid-template-columns: minmax(0, 1fr); }

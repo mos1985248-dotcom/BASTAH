@@ -136,7 +136,7 @@ export default function AddProductPage() {
   };
 
   return (
-    <div className={s.page} style={uiVars}>
+    <div data-new-product className={s.page} style={uiVars}>
       <a href="/dashboard/products" className={s.back}>
         <ChevronRight size={15} strokeWidth={2} aria-hidden="true" />
         منتجاتي
@@ -153,10 +153,10 @@ export default function AddProductPage() {
           <section className={s.panel} aria-labelledby="np-data">
             <div className={s.panelHead}><h2 id="np-data" className={s.panelTitle}>بيانات المنتج</h2></div>
             <fieldset disabled={!!createdId} style={{ border: 0, margin: 0, minWidth: 0 }} className={s.panelBody}>
-              <DashboardField label="اسم المنتج" value={form.nameAr} onChange={(v) => set("nameAr", v)} />
+              <DashboardField label="اسم المنتج" placeholder="مثال: تمر سكري فاخر، ١ كجم" value={form.nameAr} onChange={(v) => set("nameAr", v)} />
               <div className={s.two}>
-                <DashboardField label="السعر (ر.س)" type="number" value={form.price} onChange={(v) => set("price", v)} />
-                <DashboardField label="الكمية" type="number" value={form.quantity} onChange={(v) => set("quantity", v)} />
+                <DashboardField label="السعر (ر.س)" type="number" placeholder="45.50" value={form.price} onChange={(v) => set("price", v)} />
+                <DashboardField label="الكمية" type="number" placeholder="12" value={form.quantity} onChange={(v) => set("quantity", v)} />
               </div>
               <MarketCategorySelect value={form.categoryId} onChange={(value) => set("categoryId", value)} disabled={loading} />
               <StoreSectionSelect value={form.storeSectionId} onChange={(value) => set("storeSectionId", value)} disabled={loading} />

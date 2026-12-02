@@ -62,6 +62,7 @@
   .sheetLabel { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--ui-kicker); }
   .sheetGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .sheetLink { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--ui-border); background: var(--ui-card); color: var(--ui-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .sheetGrid > .sheetLink:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .sheetLink svg { flex: none; color: var(--ui-kicker); }
   .sheetOn { border-color: var(--ui-green); background: var(--ui-sand); color: var(--ui-green-deep); }
 }

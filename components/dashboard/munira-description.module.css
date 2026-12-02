@@ -13,3 +13,12 @@
 .preview small { color: var(--ui-ink-muted); font-size: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .actions button { font-weight: 500; }
+
+@media (max-width: 900px) {
+  [data-new-product] .count {
+    text-align: start;
+    padding-inline: 2px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+}
