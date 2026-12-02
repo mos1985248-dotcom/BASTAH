@@ -263,3 +263,31 @@
 /* Pending satisfaction is a neutral status, not a numeric score. */
 .metricValue.metricPending { font-size: 13px; line-height: 1.5; word-break: normal; overflow-wrap: normal; color: var(--ui-card); }
 @media (max-width: 767px) { .metricValue.metricPending { font-size: 11px; } }
+
+/* Readable manuscript on mobile, with a subtle ticket perforation. */
+.trustHeading {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; min-inline-size: 0;
+}
+.trustLogo {
+  display: grid; place-items: center; flex: none;
+  inline-size: 36px; block-size: 36px; box-sizing: border-box;
+  border: 1px solid var(--ui-gold); border-radius: 10px;
+  background: var(--ui-card) center / cover no-repeat;
+  color: var(--ui-green-deep);
+}
+.trustLogo svg { flex: none; }
+@media (max-width: 767px) {
+  .storyBody { padding-block: 20px 16px; padding-inline: 18px; }
+  .storyText, .storyFull .storyText {
+    inline-size: 100%; box-sizing: border-box; margin-inline: auto;
+    text-align: start; text-indent: 0; font-size: 14px; line-height: 2;
+    padding-block-end: 14px;
+    border-block-end: 1px dotted color-mix(in srgb, var(--ui-kicker) 52%, var(--ui-border));
+  }
+  .storySeal { margin-block-start: 10px; }
+  .trustHeading { inline-size: 100%; gap: 7px; padding-block: 3px; }
+  .trustHeading .trustTitle { inline-size: auto; text-align: start; line-height: 1.5; }
+  .trustLogo { inline-size: 32px; block-size: 32px; border-radius: 8px; }
+  .trustLogo svg { inline-size: 18px; block-size: 18px; }
+}

@@ -1,6 +1,6 @@
 // components/store/StoreStoryAndBadges.tsx
 // الشارات الثابتة تعكس قدرات المنصة الفعلية وليست ميزة خاصة بمتجر معيّن.
-import { BadgeCheck, Clock, Leaf, ShieldCheck, Tag, Truck, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Clock, Leaf, ShieldCheck, Store as StoreIcon, Tag, Truck, type LucideIcon } from "lucide-react";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import sec from "./sections.module.css";
@@ -29,7 +29,7 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
     <section
       aria-label="حكاية أهل البسطة ومزاياها"
       className={sec.section}
-      style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
+      style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth, direction: "inherit" }}
     >
       <div className={`${s.story} ${video ? s.storyHasVideo : s.storyFull}`}>
         <div className={s.storyCard}>
@@ -39,7 +39,7 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
             <span className={s.storyCornerEnd} aria-hidden="true" />
             <div className={s.storyOrnament} aria-hidden="true"><span /><i /><span /></div>
             <h2 className={s.storyTitle}>حكاية أهل البسطة</h2>
-            <p className={s.storyText}>
+            <p className={s.storyText} dir="auto">
               {store.publicInfo?.storyAr || "أهل البسطة لم يرووا حكايتهم بعد."}
             </p>
             <div className={s.storySeal} aria-hidden="true"><span /><i /><span /></div>
@@ -50,7 +50,12 @@ export default function StoreStoryAndBadges({ store }: { store: StoreDetail }) {
       </div>
 
         <div className={s.trust}>
-          <h2 className={s.trustTitle}>تسوّق من بسطتنا بثقة</h2>
+          <div className={s.trustHeading}>
+            <span className={s.trustLogo} aria-hidden="true" style={store.logo ? { backgroundImage: `url(${store.logo})` } : undefined}>
+              {!store.logo && <StoreIcon size={20} strokeWidth={1.7} />}
+            </span>
+            <h2 className={s.trustTitle}>تسوّق من بسطتنا بثقة</h2>
+          </div>
           <ul className={s.badges}>
             {badges.map(({ label, Icon }) => (
               <li key={label} className={s.badge}>
