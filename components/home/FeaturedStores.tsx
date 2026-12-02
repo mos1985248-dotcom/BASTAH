@@ -73,7 +73,7 @@ export default function FeaturedStores() {
 
           {!loading && (
             <div className={s.endCard}>
-              <h3 className={s.endTitle}>اكتشف متاجر تستحق الثقة</h3>
+              <h3 className={s.endTitle}>اكتشف بسطات تستحق الثقة</h3>
               <p className={s.endText}>جودة، أصالة، وتاريخ من شغف الأسر السعودية</p>
               <a href="/marketplace?view=stores#stores" className={s.endCta}>تصفّح جميع المتاجر</a>
             </div>
