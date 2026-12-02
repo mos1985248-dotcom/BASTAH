@@ -110,7 +110,9 @@ const productBaseSchema = z.object({
   categoryId: z.string().cuid().optional(),
   storeSectionId: z.string().cuid().nullable().optional(),
   shortDescAr: z.string().trim().max(160).optional(),
+  shortDescEn: z.string().trim().max(500).optional(),
   descAr: z.string().trim().max(3000).optional(),
+  descEn: z.string().trim().max(3000).optional(),
 
   price: z.coerce.number().positive("السعر يجب أن يكون أكبر من صفر"),
   comparePrice: z.coerce.number().positive().optional(),
