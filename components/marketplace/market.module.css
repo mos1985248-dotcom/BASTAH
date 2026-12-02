@@ -128,3 +128,73 @@
 .cityFilter label { font-weight:500; }
 .cityFilter .select { min-width:140px; max-width:100%; font-size:13px; }
 .resetFilters { border:0; background:none; color:var(--ui-green-deep); text-decoration:underline; font:inherit; cursor:pointer; min-height:44px; }
+
+/* Mobile heritage souk: decorative architecture only; desktop retains its existing layout. */
+.heritageGate, .walkwayClosing { display: none; }
+@media (max-width: 767px) {
+  .storesSection .storesTitle { text-align: center; font-family: var(--font-readex), sans-serif; }
+  .storesSection .toolbar { justify-content: center; }
+  .walkway {
+    --aisle-width: clamp(18px, 6.2vw, 36px);
+    --gate-clay: color-mix(in srgb, var(--ui-gold) 42%, var(--ui-sand));
+    --gate-edge: color-mix(in srgb, var(--ui-gold) 60%, var(--ui-ink));
+    --tile-light: color-mix(in srgb, var(--ui-gold) 13%, var(--ui-sand));
+    --tile-dark: color-mix(in srgb, var(--ui-green-deep) 45%, var(--ui-gold));
+    padding: 24px 4px 18px;
+    border: 1px solid var(--ui-border);
+    border-radius: 18px;
+    background: linear-gradient(90deg, var(--tile-light), var(--ui-sand) 16%, var(--ui-sand) 84%, var(--tile-light));
+  }
+  .walkway .bunting { inset-inline: 8px; top: 4px; height: 19px; background-size: 100% 1px, 72px 18px, 72px 18px, 72px 18px; }
+  .heritageGate { display: block; position: relative; margin: 0 -4px -2px; }
+  .gateArt { display: block; width: 100%; height: auto; max-height: 220px; }
+  .gatePillar, .gateCrown { fill: var(--gate-clay); stroke: var(--gate-edge); stroke-width: 1.5; stroke-linejoin: round; }
+  .gateArchEdge { fill: none; stroke: var(--gate-edge); stroke-width: 30; }
+  .gateArch { fill: none; stroke: var(--gate-clay); stroke-width: 26; }
+  .gatePattern { fill: var(--ui-green-deep); opacity: .92; }
+  .gateChains { fill: none; stroke: var(--gate-edge); stroke-width: 2.5; stroke-dasharray: 3 2; }
+  .lanternGlow { fill: var(--ui-gold); opacity: .28; }
+  .lanternFrame { fill: var(--ui-ink); stroke: var(--gate-edge); stroke-width: 1.4; stroke-linejoin: round; }
+  .lanternLight { fill: var(--ui-sand); stroke: var(--ui-gold); stroke-width: 2; }
+  .welcomeSign {
+    position: absolute; inset-inline: 15%; top: 45%;
+    padding: 8px 5px; border: 3px double var(--ui-gold); border-radius: 10px;
+    background: repeating-linear-gradient(0deg, transparent 0 7px, rgb(0 0 0 / 5%) 7px 8px), color-mix(in srgb, var(--gate-edge) 32%, var(--ui-green-deep));
+    box-shadow: 0 4px 8px rgb(0 0 0 / 14%);
+    color: var(--ui-white); font-family: var(--font-readex), sans-serif;
+    font-size: clamp(12px, 3.9vw, 19px); line-height: 1.65; font-weight: 500; text-align: center;
+  }
+  .walkway .storeGrid {
+    position: relative; column-gap: var(--aisle-width); row-gap: 12px;
+    padding-block: 0 12px;
+  }
+  /* Endless tile runner: remains centered regardless of result count or row height. */
+  .walkway .storeGrid::before {
+    content: ""; position: absolute; inset-block: 0; left: 50%; transform: translateX(-50%);
+    width: calc(var(--aisle-width) - 4px); pointer-events: none;
+    border-inline: 1px solid var(--gate-clay);
+    background:
+      linear-gradient(90deg, var(--tile-dark) 0 2px, transparent 2px calc(100% - 2px), var(--tile-dark) calc(100% - 2px)) center / 100% 100%,
+      repeating-conic-gradient(from 45deg, var(--tile-light) 0 25%, var(--tile-dark) 0 50%) center / 15px 15px;
+    opacity: .65;
+  }
+  .walkway .floor {
+    height: 10px; margin: 0 5px 14px; border-radius: 2px;
+    background: repeating-linear-gradient(135deg, var(--ui-gold) 0 4px, var(--ui-sand) 4px 8px, var(--ui-green-deep) 8px 12px, var(--ui-sand) 12px 16px);
+    opacity: .8;
+  }
+  .walkwayClosing {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: fit-content; max-width: calc(100% - 12px); min-height: 44px; margin: 0 auto; padding: 8px 16px;
+    box-sizing: border-box; border: 3px double var(--ui-gold); border-radius: 9px;
+    background: var(--ui-green-deep); color: var(--ui-white); text-decoration: none;
+    font-family: var(--font-readex), sans-serif; font-size: 13px; font-weight: 500; text-align: center;
+    box-shadow: 0 3px 0 var(--gate-edge);
+  }
+  .walkwayClosing:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 3px; }
+}
+@media (max-width: 359px) {
+  .walkway { --aisle-width: 16px; padding-inline: 2px; }
+  .heritageGate { margin-inline: -2px; }
+  .welcomeSign { padding-block: 5px; }
+}
