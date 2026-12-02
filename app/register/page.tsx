@@ -104,22 +104,25 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title="إنشاء حساب جديد" subtitle="انضم إلى سوق الأسر المنتجة" scene="souq" compact>
+    <AuthShell title="إنشاء حساب جديد" subtitle="افتح بسطتك أو تسوّق من أسرنا المنتجة" scene="souq" compact>
       <div className={`${s.stack} ${s.registerStack}`}>
         <RoleSelect value={form.role} onChange={(v) => set("role", v)} />
 
         <GoogleButton label="التسجيل باستخدام Google" role={form.role} next="/account/terms" />
+
+        <p className={s.divider}>أو</p>
 
         <AuthMethodTabs value={method} onChange={(m) => { setMethod(m); setError(""); }} />
 
         {method === "email" ? (
           <>
             <div className={s.registerFields}>
-              <AuthField label="الاسم الكامل" value={form.name} onChange={(v) => set("name", v)} autoComplete="name" />
+              <AuthField label="الاسم الكامل" placeholder="أدخل اسمك الكامل" value={form.name} onChange={(v) => set("name", v)} autoComplete="name" />
               <AuthField label={form.role === "SELLER" ? "الجوال (مطلوب)" : "الجوال (اختياري)"} required={form.role === "SELLER"} type="tel" value={form.phone} onChange={(v) => set("phone", v)} placeholder="05XXXXXXXX" inputMode="tel" autoComplete="tel" ltr />
-              <AuthField label="البريد الإلكتروني" type="email" value={form.email} onChange={(v) => set("email", v)} autoComplete="email" />
+              <AuthField label="البريد الإلكتروني" placeholder="example@email.com" type="email" value={form.email} onChange={(v) => set("email", v)} autoComplete="email" />
               <AuthField
               label="كلمة المرور (8 أحرف على الأقل)"
+              placeholder="أدخل كلمة المرور"
               type="password"
               value={form.password}
               onChange={(v) => set("password", v)}
@@ -134,7 +137,7 @@ export default function RegisterPage() {
           </>
         ) : (
           <>
-            <AuthField label="الاسم الكامل" value={form.name} onChange={(v) => set("name", v)} autoComplete="name" />
+            <AuthField label="الاسم الكامل" placeholder="أدخل اسمك الكامل" value={form.name} onChange={(v) => set("name", v)} autoComplete="name" />
             <PhoneAuthForm mode="register" name={form.name} role={form.role} redirectTo="/account/terms" />
           </>
         )}
