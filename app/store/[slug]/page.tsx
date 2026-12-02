@@ -1,7 +1,7 @@
 // app/store/[slug]/page.tsx
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
+import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
 import { SITE_URL, absoluteShareImage } from "@/src/config/site";
 import StoreDetailClient from "@/components/store/StoreDetailClient";
 
@@ -12,8 +12,10 @@ interface Props {
 export async function generateMetadata({ params: routeParams }: Props): Promise<Metadata> {
   const params = await routeParams;
   const store = await prisma.store.findFirst({
-    where: { slug: params.slug, status: "ACTIVE", subscription: { status: { in: GOOD_STANDING_STATUSES } } },
-    select: { nameAr: true, shortDesc: true, city: true, coverImage: true, logo: true },
+    // Match the public store detail endpoint: an active storefront may remain visible
+    // even when its subscription does not permit public product listings.
+    where: { slug: params.slug, status: "ACTIVE" },
+    select: { nameAr: true, shortDesc: true, city: true, coverImage: true, logo: true, subscription: { select: { status: true } } },
   });
 
   if (!store) {
@@ -25,6 +27,9 @@ export async function generateMetadata({ params: routeParams }: Props): Promise<
   const canonical = SITE_URL + "/store/" + encodeURIComponent(params.slug);
   const image = absoluteShareImage(store.coverImage ?? store.logo);
   return {
+    // Preserve the existing indexing restriction for inactive subscriptions.
+    ...(store.subscription && isSubscriptionInGoodStanding(store.subscription.status)
+      ? {} : { robots: { index: false, follow: false } }),
     alternates: { canonical },
     twitter: { card: "summary_large_image", title: store.nameAr, description, images: [image] },
     title: `${store.nameAr} | بسطة مارت`,
