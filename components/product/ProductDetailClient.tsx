@@ -118,6 +118,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
                 addedToCart={purchase.addedToCart}
                 checkingOut={purchase.checkingOut}
                 error={purchase.checkoutError}
+                showGuestCheckout={guestEnabled && !purchase.userLoading && !purchase.user}
                 showDisabledGuestCheckout={!guestEnabled && !purchase.userLoading && !purchase.user}
               />
               <ProductStoreCard store={product.store} redirectPath={`/products/${id}`} />
