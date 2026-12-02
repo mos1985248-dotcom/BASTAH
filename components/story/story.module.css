@@ -89,3 +89,52 @@
   .storyBannerContent .lead { font-size: 14px; line-height: 1.85; }
 }
 @media (max-width: 300px) { .storyBannerContent .h1 span { white-space: normal; } }
+
+/* Story only: mobile editorial hierarchy and comfortable reading rhythm. */
+@media (max-width: 767px) {
+  .page { font-family: var(--font-readex), "Readex Pro", system-ui, sans-serif; padding-block-end: 20px; }
+  .wrap { box-sizing: border-box; padding-inline: clamp(14px, 4vw, 24px); }
+  .hero { padding: 20px 0 18px; }
+  .storyBanner { border-radius: 20px; min-height: 0; }
+  .storyBannerContent { padding: 26px 15px; }
+  .storyBannerContent .kicker { margin-block-end: 10px; }
+  .kicker { padding: 4px 12px; font-size: 12px; font-weight: 600; }
+  .storyBannerContent .h1 { font-size: clamp(20px, 5.6vw, 29px); font-weight: 700; line-height: 1.55; margin-block-end: 12px; }
+  .storyBannerContent .h1 span { white-space: normal; text-wrap: balance; }
+  .storyBannerContent .lead { max-width: 44ch; font-size: 14px; font-weight: 400; line-height: 1.85; }
+  .pillars { margin-top: 14px; gap: 8px; }
+  .pillar { min-width: 0; flex-direction: column; justify-content: center; text-align: center; gap: 7px; padding: 12px 8px; border-radius: 14px; font-size: 12px; font-weight: 500; line-height: 1.6; }
+  .pillarIcon { width: 38px; height: 38px; }
+  .pillarIcon svg { max-width: 24px; max-height: 24px; }
+  .block { padding: 26px 0; }
+  .grid, .expTop { gap: 16px; }
+  .media, .closeImg { border-radius: 18px; }
+  .eyebrow { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: var(--ui-pill); background: color-mix(in srgb, var(--ui-gold) 15%, var(--ui-card)); color: var(--ui-green-deep); font-size: 12px; font-weight: 500; line-height: 1.7; }
+  .h2 { font-size: clamp(21px, 5.6vw, 26px); font-weight: 650; line-height: 1.5; margin: 0 0 12px; text-wrap: balance; }
+  .text p { margin: 0 0 10px; font-size: 14px; font-weight: 400; line-height: 1.9; overflow-wrap: break-word; }
+  .text p:last-child { margin-bottom: 0; }
+  .text .strong { font-weight: 500; color: var(--ui-green-deep); }
+  .text .hl, .text .gold { padding: 10px 12px; border-inline-start-width: 3px; border-radius: 10px; font-size: 14px; line-height: 1.85; font-weight: 500; }
+  .text .final { margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 1.85; }
+  .expLead { font-size: 14px; font-weight: 400; line-height: 1.85; }
+  .expGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; margin-top: 16px; gap: 9px; }
+  .expCard { min-width: 0; padding: 12px; border-radius: 16px; }
+  .expIcon { width: 38px; height: 38px; margin-bottom: 9px; }
+  .expIcon svg { width: 19px; height: 19px; }
+  .expTitle { font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 5px; }
+  .expDesc { font-size: 13px; font-weight: 400; line-height: 1.75; overflow-wrap: break-word; }
+  .closeImg { margin-bottom: 16px; }
+  .closeText { text-align: start; }
+  .closeText .eyebrow { display: table; margin: 0 auto 8px; }
+  .final2 { margin-top: 20px; padding: 24px 16px; border-radius: 20px; }
+  .brand { font-size: 28px; font-weight: 700; }
+  .sub { font-size: 16px; font-weight: 600; line-height: 1.65; }
+  .desc { font-size: 14px; font-weight: 400; line-height: 1.85; }
+  .actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 16px; }
+  .actions .btn { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 6px; font-size: 13px; font-weight: 600; line-height: 1.5; text-align: center; scroll-margin-block-end: 150px; }
+}
+@media (max-width: 340px) {
+  .expCard { padding: 10px; }
+  .expGrid { gap: 7px; }
+  .expDesc { font-size: 12px; }
+}
