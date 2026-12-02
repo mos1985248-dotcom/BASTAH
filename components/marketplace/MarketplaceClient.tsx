@@ -13,6 +13,7 @@ import MarketControls, { type MarketView } from "./MarketControls";
 import SortBar from "./SortBar";
 import ProductGrid from "./ProductGrid";
 import StoreGrid from "./StoreGrid";
+import WalkwayHeading from "./WalkwayHeading";
 import Pagination from "./Pagination";
 import type { MarketplaceProduct } from "./ProductCard";
 import { useMarketData } from "./useMarketData";
@@ -74,20 +75,7 @@ function MarketplaceContent() {
             </>
           ) : (
             <section id="stores" data-market-walkway="" aria-labelledby="market-stores-heading" className={s.storesSection}>
-              <div className={s.walkwayHeadingOrnament} aria-hidden="true">
-                <svg viewBox="0 0 192 24" fill="none" focusable="false">
-                  <path d="M1 13H53L61 5L69 13H77M115 13H123L131 5L139 13H191" className={s.ornamentLine}/>
-                  <path d="M53 13L61 21L69 13M123 13L131 21L139 13" className={s.ornamentGold}/>
-                  <path d="M82 17V11Q89 4 96 1Q103 4 110 11V17" className={s.ornamentLine}/>
-                  <path d="M88 17V12L96 6L104 12V17" className={s.ornamentGold}/>
-                  <path d="M96 13L100 17L96 21L92 17Z" className={s.ornamentDiamond}/>
-                  <path d="M37 10L40 13L37 16L34 13Z M155 10L158 13L155 16L152 13Z" className={s.ornamentDiamond}/>
-                </svg>
-              </div>
-              <h2 id="market-stores-heading" className={s.storesTitle} style={{ fontFamily: t.typography.fontFamily.display }}>
-                ممشى البسطات
-              </h2>
-              <p className={s.walkwayWelcome}>يا هلا.. مرّ على البسطات وشوف اللي يطيب خاطرك</p>
+              <WalkwayHeading id="market-stores-heading" titleClassName={s.storesTitle} />
               <SortBar total={stores.pagination.total} unit="بسطة" />
               <StoreGrid stores={stores.items} loading={stores.loading} error={stores.error} onRetry={() => stores.load(1)} />
             </section>
