@@ -74,3 +74,16 @@
 @media (min-width: 1024px) {
   .bandTitle { font-size: 24px; line-height: 1.5; }
 }
+
+/* Mobile only: an uncluttered ledger with consistent readable rows. */
+@media (max-width: 767px) {
+  .grid { gap: 20px; }
+  .copy { gap: 12px; }
+  .lead { font-size: 13px; line-height: 1.7; }
+  .ledger { box-shadow: none; }
+  .binding, .leader { display: none; }
+  .ledgerTitle { padding: 13px 14px; font-size: 20px; }
+  .entry { min-height: 48px; padding: 12px 14px; gap: 10px; box-sizing: border-box; }
+  .entry svg { width: 18px; height: 18px; }
+  .entryLabel { min-width: 0; font-size: 13px; font-weight: 500; line-height: 1.65; overflow-wrap: break-word; }
+}

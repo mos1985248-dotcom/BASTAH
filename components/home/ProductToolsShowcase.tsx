@@ -30,7 +30,7 @@ export default function ProductToolsShowcase() {
             <Calculator className={s.icon} size={22} strokeWidth={1.8} aria-hidden="true" />
             <div>
               <h3><MerchantToolCopy desktop="محرك التسعير" mobile="سعّر على بيّنة" /></h3>
-              <p><MerchantToolCopy desktop="أدخل تكلفة المنتج، وقارن بين ثلاثة أسعار مقترحة حسب هامش الربح." mobile="لا تسعّر بالتخمين. احسب الخامات والتغليف ووقت شغلك، وقارن بين ثلاثة أسعار عشان تعرف وش يبقى لك." /></p>
+              <p><MerchantToolCopy desktop="أدخل تكلفة المنتج، وقارن بين ثلاثة أسعار مقترحة حسب هامش الربح." mobile="احسب تكلفتك واختر سعرك." /></p>
               <ul className={s.tiers} aria-label="خيارات التسعير">
                 <li><MerchantToolCopy desktop="اقتصادي" mobile="سعر خفيف" /></li>
                 <li><MerchantToolCopy desktop="متوازن" mobile="سعر وسط" /></li>
@@ -42,7 +42,7 @@ export default function ProductToolsShowcase() {
             <PackagePlus className={s.icon} size={22} strokeWidth={1.8} aria-hidden="true" />
             <div>
               <h3><MerchantToolCopy desktop="تسجيل المخزون" mobile="جهّز كميّتك بدري" /></h3>
-              <p><MerchantToolCopy desktop="عند وصول بضاعة، سجّل الكمية وسعر الشراء من صفحة المنتج. يُسجَّل التاريخ تلقائيًا." mobile="سجّل الكمية وتكلفتها أول ما تجهز، عشان تعرف وش عندك قبل ما تزيد الطلبات أو يجي الموسم." /></p>
+              <p><MerchantToolCopy desktop="عند وصول بضاعة، سجّل الكمية وسعر الشراء من صفحة المنتج. يُسجَّل التاريخ تلقائيًا." mobile="سجّل كميّتك وتكلفتها أول بأول." /></p>
             </div>
           </li>
         </ul>
