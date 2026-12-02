@@ -102,3 +102,27 @@
   .entry svg { box-sizing: content-box; background: var(--ui-card); color: var(--ui-green-deep); border: 1px solid var(--ui-border); border-radius: 8px; padding: 6px; }
   .entryLabel { font-size: 13px; line-height: 1.6; font-weight: 500; }
 }
+
+/* Heritage ledger: ruled warm paper and a book-like cover. Only the public showcase. */
+
+.title::before {
+  content: ""; display: block; width: 112px; max-width: 100%; height: 12px; margin: 0 0 10px;
+  background:
+    linear-gradient(var(--ui-gold),var(--ui-gold)) center / 100% 1px no-repeat,
+    repeating-conic-gradient(from 45deg, var(--ui-green-deep) 0 25%, transparent 0 50%) center / 16px 12px repeat-x;
+  opacity: .72; pointer-events: none;
+}
+
+.grid { border-color:color-mix(in srgb, var(--ui-gold) 40%, var(--ui-border)); background:color-mix(in srgb, var(--ui-sand) 24%, var(--ui-card)); }
+.ledger { border: 3px double color-mix(in srgb, var(--ui-gold) 70%, var(--ui-ink)); background:var(--ui-sand); box-sizing:border-box; }
+.ledgerTitle { background:var(--ui-green-deep); color:var(--ui-white); border-block-end:3px double var(--ui-gold); text-align:center; font-family:var(--font-readex),sans-serif !important; }
+.binding { background-color:color-mix(in srgb,var(--ui-gold) 20%,var(--ui-sand)); }
+.entries { background: repeating-linear-gradient(0deg, transparent 0 25px, color-mix(in srgb,var(--ui-gold) 13%,transparent) 25px 26px), var(--ui-sand); }
+.entry { background:color-mix(in srgb,var(--ui-card) 82%,transparent); border-color:color-mix(in srgb,var(--ui-gold) 32%,var(--ui-border)); }
+.entry svg { color:var(--ui-green-deep); }
+.band { border:3px double var(--ui-gold); }
+@media (max-width:767px) {
+  .heading { text-align:center; }
+  .title::before { margin-inline:auto; margin-block-end:7px; }
+  .entry, .entry:nth-child(even) { background:color-mix(in srgb,var(--ui-card) 83%,var(--ui-sand)); border-color:color-mix(in srgb,var(--ui-gold) 35%,var(--ui-border)); }
+}
