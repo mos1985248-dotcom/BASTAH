@@ -12,7 +12,7 @@ import { resolveStoreVideo } from "@/lib/store-video";
 const PLATFORM_BADGES: { label: string; Icon: LucideIcon }[] = [
   { label: "منتج سعودي", Icon: Leaf },
   { label: "دفع آمن", Icon: ShieldCheck },
-  { label: "شحن لكل المملكة", Icon: Truck },
+  { label: "شحن آمن", Icon: Truck },
   { label: "استجابة سريعة", Icon: Clock },
 ];
 
