@@ -54,7 +54,7 @@ export default function LoginClient() {
   };
 
   return (
-    <AuthShell title="تسجيل الدخول" subtitle="أهلاً بك مجدداً في بسطة مارت" scene="heritage">
+    <AuthShell title="تسجيل الدخول" subtitle="حيّاك الله من جديد في بسطة مارت" scene="heritage">
       <div className={s.stack}>
         <GoogleButton label="المتابعة باستخدام Google" next={safeRedirect(redirectTo)} />
 
@@ -64,10 +64,11 @@ export default function LoginClient() {
 
         {method === "email" ? (
           <>
-            <AuthField label="البريد الإلكتروني" type="email" value={email} onChange={setEmail} autoComplete="email" />
+            <AuthField label="البريد الإلكتروني" placeholder="example@email.com" type="email" value={email} onChange={setEmail} autoComplete="email" />
 
             <AuthField
               label="كلمة المرور"
+              placeholder="أدخل كلمة المرور"
               type="password"
               value={password}
               onChange={setPassword}
