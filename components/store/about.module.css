@@ -259,3 +259,7 @@
   .metric:nth-child(3) { border-inline-end: 0; }
   .metric:nth-child(n + 4) { border-block-start: 1px solid rgb(255 255 255 / 10%); }
 }
+
+/* Pending satisfaction is a neutral status, not a numeric score. */
+.metricValue.metricPending { font-size: 13px; line-height: 1.5; word-break: normal; overflow-wrap: normal; color: var(--ui-card); }
+@media (max-width: 767px) { .metricValue.metricPending { font-size: 11px; } }
