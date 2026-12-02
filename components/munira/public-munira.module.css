@@ -90,6 +90,16 @@
 .back { align-self:flex-start; display:inline-flex; gap:6px; align-items:center; background:none; border:0; color:var(--ui-green-deep); font:inherit; cursor:pointer; }
 @media(max-width:767px) { .chat { height:min(620px,calc(100dvh - 20px)); } .chatLog { padding:10px; } .chat .profile { padding:10px 54px 10px 12px; } .botBubble,.chat .userBubble { font-size:13px; } .quickActions button { padding:5px 8px; font-size:10.5px; } .bottom { padding-inline:8px; } }
 
+/* Homepage only: keep a compact, legible launcher clear of the mobile navigation. */
+@media (max-width: 767px) {
+  body:has(#product-tools-heading):has(#daftari-heading) .launch {
+    inset-block-end: calc(82px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px; min-height: 44px; box-sizing: border-box;
+    font-size: 13px; gap: 6px;
+  }
+  body:has(#product-tools-heading):has(#daftari-heading) .launch svg { width: 18px; height: 18px; }
+}
+
 /* Separate the floating launcher from both pale cards and the dark footer. */
 @media (max-width: 767px) {
   body:has([data-checkout-payment]) .launch {
