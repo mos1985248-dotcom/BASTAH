@@ -1,0 +1,2 @@
+export const orderStatusEn:Record<string,string>={PENDING:"Pending",CONFIRMED:"Confirmed",PROCESSING:"Preparing",SHIPPED:"Shipped",DELIVERED:"Delivered",CANCELLED:"Cancelled",RETURNED:"Returned",REFUNDED:"Refunded",PAID:"Paid",FAILED:"Failed"};
+export const paymentMethodEn:Record<string,string>={CREDIT_CARD:"Credit card / Mada",APPLE_PAY:"Apple Pay",STCPAY:"STC Pay",CASH_ON_DELIVERY:"Cash on delivery",BANK_TRANSFER:"Bank transfer"};
