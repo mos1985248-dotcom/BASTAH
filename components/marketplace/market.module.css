@@ -255,3 +255,14 @@
   }
   .storesSection .toolbar { margin-block-start: 7px; }
 }
+
+/* The same heading styles apply in the market and the home page. */
+@media (max-width: 767px) {
+  .walkwayHeading { width: 100%; min-width: 0; direction: rtl; text-align: center; }
+  .walkwayHeading .walkwayHeadingTitle {
+    margin: 0 0 5px; font-size: 22px; font-weight: 500; line-height: 1.5;
+    color: var(--ui-green-deep); text-align: center;
+    font-family: var(--font-readex), "Readex Pro", sans-serif !important;
+  }
+  .walkwayDesktopDescription { display: none; }
+}
