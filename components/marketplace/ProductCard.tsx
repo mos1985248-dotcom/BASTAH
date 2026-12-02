@@ -29,12 +29,13 @@ interface ProductCardProps {
 
 export default function ProductCard({ product, badge, isFavorite, onToggleFavorite }: ProductCardProps) {
   const { price, comparePrice } = product;
+  const hasDiscount = typeof comparePrice === "number" && comparePrice > price;
   const discount =
     comparePrice && comparePrice > price ? Math.round((1 - price / comparePrice) * 100) : 0;
 
   return (
     <div className={s.wrap} style={uiVars}>
-      <Link href={`/products/${product.id}`} prefetch={false} className={s.card}>
+      <Link href={`/products/${product.id}`} prefetch={false} className={`${s.card} ${hasDiscount ? s.saleCard : ""}`}>
         <span
           className={s.media}
         >
@@ -45,6 +46,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
               onError={event => { event.currentTarget.style.display = "none"; }} />
           )}
+          {hasDiscount && <span className={s.tagSale}>{discount > 0 ? `خصم ${discount}%` : "عرض"}</span>}
         </span>
 
         <span className={s.body}>
@@ -60,19 +62,16 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
               {product.avgRating.toFixed(1)} ({product.totalReviews})
             </span>
           )}
-          {(badge || discount > 0) && (
-            <span className={s.tags}>
-              {badge && <span className={s.tag}>{badge}</span>}
-              {discount > 0 && <span className={`${s.tag} ${s.tagSale}`}>خصم {discount}%</span>}
-            </span>
+          {badge && (
+            <span className={s.tags}><span className={s.tag}>{badge}</span></span>
           )}
         </span>
 
         <span className={s.foot}>
+          {hasDiscount && <span className={s.compare}>{comparePrice}<small> ر.س</small></span>}
           <span className={s.price}>
             {price}<small>ر.س</small>
           </span>
-          {discount > 0 && <span className={s.compare}>{comparePrice}</span>}
           {typeof product.quantity === "number" && (
             <span className={`${s.stock} ${product.quantity <= 0 ? s.stockOut : ""}`}>
               {product.quantity > 0 ? `المتوفر: ${product.quantity}` : "نفدت الكمية"}

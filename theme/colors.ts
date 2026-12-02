@@ -79,6 +79,9 @@ export const colors = {
     inkMuted: "#6B5B47",
     gold: "#BD993B",
     goldKicker: "#C18E4D",
+    // Offer ticket accents: dark terracotta for white text and a gentle warm wash.
+    terracotta: "#A33F25",
+    terracottaWash: "#F9E5D5",
   },
 
   // ─────────────────────────────────────────

@@ -33,7 +33,13 @@
 }
 .tags { display:flex; flex-wrap:wrap; align-items:center; gap:3px; min-inline-size:0; }
 .tag { max-inline-size:100%; overflow-wrap:anywhere; padding:2px 6px; border-radius:var(--ui-pill); background:var(--ui-gold); color:var(--ui-ink); font-size:10px; font-weight:600; line-height:1.45; }
-.tagSale { background:var(--ui-green-deep); color:var(--ui-white); }
+.tagSale {
+  position:absolute; inset-block-end:4px; inset-inline-start:4px; inset-inline-end:4px;
+  z-index:1; width:max-content; max-inline-size:calc(100% - 8px); box-sizing:border-box;
+  padding:2px 5px; border:1px solid var(--ui-card); border-radius:var(--ui-pill);
+  background:var(--ui-terracotta); color:var(--ui-white); font-size:10px;
+  font-weight:700; text-align:center; line-height:1.4; overflow-wrap:anywhere;
+}
 .rating { display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--ui-ink-muted); line-height:1.4; }
 .rating svg { color:var(--ui-gold); flex:none; }
 .foot {
@@ -50,7 +56,19 @@
 .foot::after { inset-block-end:-1px; border-block-end:0; border-radius:8px 8px 0 0; }
 .price { max-inline-size:100%; font-size:19px; font-weight:700; color:var(--ui-ink); font-variant-numeric:tabular-nums; line-height:1.25; overflow-wrap:anywhere; }
 .price small { margin-inline-start:3px; font-size:11px; font-weight:600; color:var(--ui-ink-muted); white-space:nowrap; }
-.compare { font-size:11px; color:var(--ui-ink-muted); text-decoration:line-through; overflow-wrap:anywhere; }
+.compare { max-inline-size:100%; font-size:11px; color:var(--ui-ink-muted); text-decoration:line-through; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.compare small { font-size:inherit; white-space:nowrap; }
+/* Only a genuine price reduction switches to the offer ticket. */
+.saleCard .foot {
+  background:var(--ui-terracotta-wash);
+  border-start-end-radius:13px; border-end-end-radius:13px;
+}
+.saleCard .compare { text-decoration-color:var(--ui-terracotta); text-decoration-thickness:1.5px; }
+.saleCard .price {
+  box-sizing:border-box; padding:4px 6px; border-radius:7px;
+  background:var(--ui-terracotta); color:var(--ui-white);
+}
+.saleCard .price small { color:var(--ui-white); }
 .stock { max-inline-size:100%; box-sizing:border-box; font-size:11px; font-weight:600; line-height:1.5; padding:4px 7px; border-radius:var(--ui-pill); color:var(--ui-green-deep); background:var(--tag-olive); overflow-wrap:anywhere; }
 .stockOut { color:var(--ui-danger); background:var(--ui-danger-bg); }
 .fav {
