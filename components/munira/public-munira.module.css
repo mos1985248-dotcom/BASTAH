@@ -89,3 +89,8 @@
 .support { flex:1; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:14px; }
 .back { align-self:flex-start; display:inline-flex; gap:6px; align-items:center; background:none; border:0; color:var(--ui-green-deep); font:inherit; cursor:pointer; }
 @media(max-width:767px) { .chat { height:min(620px,calc(100dvh - 20px)); } .chatLog { padding:10px; } .chat .profile { padding:10px 54px 10px 12px; } .botBubble,.chat .userBubble { font-size:13px; } .quickActions button { padding:5px 8px; font-size:10.5px; } .bottom { padding-inline:8px; } }
+
+/* Separate the floating launcher from both pale cards and the dark footer. */
+@media (max-width: 767px) {
+  .launch { border-color: color-mix(in srgb, var(--ui-gold) 65%, var(--ui-white)); box-shadow: 0 4px 14px rgb(0 0 0 / 25%), 0 1px 3px rgb(0 0 0 / 15%); }
+}
