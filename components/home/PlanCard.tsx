@@ -17,6 +17,8 @@ function formatProductLimit(limit: number | null) {
 
 export default function PlanCard({ plan }: { plan: PlanConfig }) {
   const featured = Boolean(plan.badgeAr);
+  const fullName = formatPlatformCopy(plan.nameAr);
+  const shortName = fullName.replace(/^\s*بسطة\s+مارت\s+/, "").trim() || fullName;
   const rows = [
     {
       ok: true,
@@ -43,7 +45,8 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
       {plan.badgeAr && <span className={s.badge}>{formatPlatformCopy(plan.badgeAr)}</span>}
 
       <h3 className={s.name} style={{ fontFamily: t.typography.fontFamily.display }}>
-        {formatPlatformCopy(plan.nameAr)}
+        <span className={s.desktopName}>{fullName}</span>
+        <span className={s.mobileName}>{shortName}</span>
       </h3>
       {plan.taglineAr && <p className={s.tagline}>{formatPlatformCopy(plan.taglineAr)}</p>}
 
