@@ -101,3 +101,33 @@
  .stock,.tag { font-size:11px; }
 }
 @media (prefers-reduced-motion:reduce) { .card,.fav { transition:none; } .card:hover,.card:active { transform:none; } }
+
+/* Quick add is a sibling of the product link, never a nested interactive element. */
+.wrap { display:flex; flex-direction:column; }
+.ticket { position:relative; display:flex; flex:1 1 auto; min-inline-size:0; }
+.ticket .card { flex:1 1 auto; inline-size:100%; height:auto; }
+.withQuickAdd .foot { padding-block-end:50px; }
+.quickAdd {
+  position:absolute; z-index:2; inset-inline-end:4px; inset-block-end:4px;
+  inline-size:calc(clamp(76px,23vw,108px) - 8px); min-block-size:44px;
+  display:flex; align-items:center; justify-content:center;
+  box-sizing:border-box; padding:3px; border:0; border-radius:10px; background:transparent;
+  color:var(--ui-green-deep); font:inherit; cursor:pointer;
+}
+.quickFace {
+  display:flex; align-items:center; justify-content:center; gap:3px;
+  inline-size:100%; min-block-size:30px; padding:3px;
+  box-sizing:border-box; border:1px solid var(--ui-ticket-border);
+  border-radius:var(--ui-pill); background:var(--ui-ticket-ivory);
+  font-size:11px; font-weight:600; line-height:1.35;
+}
+.quickFace svg { flex:none; }
+.quickAdd:focus-visible { outline:2px solid var(--ui-green); outline-offset:1px; }
+.quickAdd:not(:disabled):hover .quickFace { background:var(--ui-sand); }
+.quickAdded .quickFace, .quickAdded:not(:disabled):hover .quickFace {
+  background:var(--ui-green-deep); color:var(--ui-white); border-color:var(--ui-green-deep);
+}
+.quickAdd:disabled { cursor:not-allowed; opacity:.55; }
+.quickAdd[aria-busy="true"] { cursor:progress; }
+.quickMessage { display:block; padding:4px 6px; font-size:12px; line-height:1.6; color:var(--ui-ink-muted); overflow-wrap:anywhere; }
+.quickLive { position:absolute; inline-size:1px; block-size:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

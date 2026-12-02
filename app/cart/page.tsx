@@ -37,10 +37,12 @@ export default function CartPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
+  const refreshCart = useCallback(() => {
     if (!user) return;
-    api.get<{ items: CartItemData[]; couponStores: string[] }>("/api/cart").then((d) => { setItems(d.items); setCouponStores(d.couponStores); }).catch(() => setError(true)).finally(() => setLoading(false));
+    void api.get<{ items: CartItemData[]; couponStores: string[] }>("/api/cart").then((d) => { setItems(d.items); setCouponStores(d.couponStores); setError(false); }).catch(() => setError(true)).finally(() => setLoading(false));
   }, [user]);
+
+  useEffect(() => { refreshCart(); }, [refreshCart]);
 
   useEffect(() => {
     if (!user) return;
@@ -177,7 +179,7 @@ export default function CartPage() {
                 </Fragment>
               ))}
               <CartTrustBar />
-              <CartRelatedProducts excludeProductIds={items.map((i) => i.product.id)} />
+              <CartRelatedProducts excludeProductIds={items.map((i) => i.product.id)} onCartAdded={refreshCart} />
             </>
           )}
         </main>
