@@ -459,3 +459,35 @@
   .walkwayHomeHeader { align-items: center; gap: 8px; margin-block-end: 16px; }
   .walkwayHomeHeader .all { justify-content: center; min-height: 44px; }
 }
+
+/* Homepage mobile souk: the same continuous tiled aisle as the marketplace.
+   Keep the existing two-column stall layout and desktop carousel. */
+@media (max-width: 767px) {
+  .lane {
+    --aisle-width: clamp(18px, 6.2vw, 36px);
+    --aisle-clay: color-mix(in srgb, var(--ui-gold) 42%, var(--ui-sand));
+    --tile-light: color-mix(in srgb, var(--ui-gold) 13%, var(--ui-sand));
+    --tile-dark: color-mix(in srgb, var(--ui-green-deep) 45%, var(--ui-gold));
+    position: relative;
+    isolation: isolate;
+    column-gap: var(--aisle-width);
+  }
+  .lane::before {
+    content: "";
+    position: absolute;
+    inset-block: 8px 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(var(--aisle-width) - 4px);
+    pointer-events: none;
+    z-index: -1;
+    border-inline: 1px solid var(--aisle-clay);
+    background:
+      linear-gradient(90deg, var(--tile-dark) 0 2px, transparent 2px calc(100% - 2px), var(--tile-dark) calc(100% - 2px)) center / 100% 100%,
+      repeating-conic-gradient(from 45deg, var(--tile-light) 0 25%, var(--tile-dark) 0 50%) center / 15px 15px;
+    opacity: .65;
+  }
+}
+@media (max-width: 359px) {
+  .lane { --aisle-width: 16px; }
+}
