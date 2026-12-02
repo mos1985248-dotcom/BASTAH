@@ -7,8 +7,9 @@ import s from "./about.module.css";
 
 export default function StoreAchievements({ store }: { store: StoreDetail }) {
   const info = store.publicInfo;
+  const awaitingReview = store.totalReviews <= 0;
   const items = [
-    { value: info ? `${Math.round(info.satisfactionRate)}%` : "—", label: "رضا العملاء" },
+    { value: awaitingReview ? "بانتظار التقييم" : info ? `${Math.round(info.satisfactionRate)}%` : "—", label: "رضا العملاء" },
     { value: `${info?.completedOrders ?? store.totalOrders}+`, label: "طلبات مكتملة" },
     { value: info?.prepTimeDays ?? "—", label: "متوسط التجهيز" },
     { value: info?.responseSpeed ?? "—", label: "سرعة الرد" },
@@ -23,7 +24,7 @@ export default function StoreAchievements({ store }: { store: StoreDetail }) {
       <ul className={s.metrics}>
         {items.map(({ value, label }) => (
           <li key={label} className={s.metric}>
-            <span className={s.metricValue} dir="auto">{value}</span>
+            <span className={`${s.metricValue}${label === "رضا العملاء" && awaitingReview ? ` ${s.metricPending}` : ""}`} dir="auto">{value}</span>
             <span className={s.metricLabel}>{label}</span>
           </li>
         ))}
