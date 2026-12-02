@@ -2,18 +2,20 @@
 .wrap { position:relative; height:100%; min-inline-size:0; }
 .card {
   --tag-photo:clamp(72px,22vw,96px);
-  --tag-edge:color-mix(in srgb,var(--ui-kicker) 22%,var(--ui-border));
-  --tag-divider:color-mix(in srgb,var(--ui-kicker) 30%,var(--ui-border));
-  --tag-ivory:color-mix(in srgb,var(--ui-card) 85%,var(--ui-sand));
+  --tag-edge:var(--ui-ticket-border);
+  --tag-divider:var(--tag-edge);
+  --tag-stroke:1.5px;
+  --tag-ivory:var(--ui-ticket-ivory);
+  --tag-shadow:0 2px 6px color-mix(in srgb,var(--ui-ticket-border) 22%,transparent);
   --tag-olive:color-mix(in srgb,var(--ui-green) 16%,color-mix(in srgb,var(--ui-gold) 14%,var(--ui-sand)));
   display:flex; flex-direction:row; align-items:stretch; height:100%; box-sizing:border-box;
   min-inline-size:0; min-block-size:108px;
-  border:1px solid var(--tag-edge); border-radius:14px;
+  border:var(--tag-stroke) solid var(--tag-edge); border-radius:14px;
   background:var(--tag-ivory); color:var(--ui-ink); text-decoration:none;
-  box-shadow:0 1px 3px color-mix(in srgb,var(--ui-ink) 5%,transparent);
+  box-shadow:var(--tag-shadow);
   transition:transform .18s var(--ui-ease),border-color .2s var(--ui-ease),box-shadow .2s var(--ui-ease);
 }
-@media (hover:hover) { .card:hover { --tag-edge:color-mix(in srgb,var(--ui-kicker) 55%,var(--ui-border)); transform:translateY(-2px); box-shadow:var(--ui-shadow); } }
+@media (hover:hover) { .card:hover { --tag-edge:color-mix(in srgb,var(--ui-ticket-border) 80%,var(--ui-ink)); transform:translateY(-2px); box-shadow:0 4px 9px color-mix(in srgb,var(--ui-ticket-border) 28%,transparent); } }
 .card:active { transform:translateY(-1px); box-shadow:var(--ui-shadow); }
 .card:focus-visible { outline:2px solid var(--ui-gold); outline-offset:3px; }
 .media {
@@ -45,16 +47,16 @@
 .foot {
   position:relative; flex:0 0 clamp(76px,23vw,108px); min-inline-size:0; box-sizing:border-box;
   display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px;
-  padding:10px 5px; border-inline-start:1px dashed var(--tag-divider); text-align:center;
+  padding:10px 5px; border-inline-start:var(--tag-stroke) dashed var(--tag-divider); text-align:center;
 }
 .foot::before,.foot::after {
-  content:""; position:absolute; inset-inline-start:-6px; inline-size:11px; block-size:6px;
-  box-sizing:border-box; border:1px solid var(--tag-edge);
+  content:""; position:absolute; inset-inline-start:calc(-6px - var(--tag-stroke) / 2); inline-size:12px; block-size:7px;
+  box-sizing:border-box; border:var(--tag-stroke) solid var(--tag-edge);
   background:var(--ui-sand); pointer-events:none;
 }
-.foot::before { inset-block-start:-1px; border-block-start:0; border-radius:0 0 8px 8px; }
-.foot::after { inset-block-end:-1px; border-block-end:0; border-radius:8px 8px 0 0; }
-.price { max-inline-size:100%; font-size:19px; font-weight:700; color:var(--ui-ink); font-variant-numeric:tabular-nums; line-height:1.25; overflow-wrap:anywhere; }
+.foot::before { inset-block-start:calc(-1 * var(--tag-stroke)); border-block-start:0; border-radius:0 0 8px 8px; }
+.foot::after { inset-block-end:calc(-1 * var(--tag-stroke)); border-block-end:0; border-radius:8px 8px 0 0; }
+.price { box-sizing:border-box; min-inline-size:0; max-inline-size:100%; font-size:19px; font-weight:700; color:var(--ui-ink); font-variant-numeric:tabular-nums; line-height:1.25; overflow-wrap:anywhere; }
 .price small { margin-inline-start:3px; font-size:11px; font-weight:600; color:var(--ui-ink-muted); white-space:nowrap; }
 .compare { max-inline-size:100%; font-size:11px; color:var(--ui-ink-muted); text-decoration:line-through; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 .compare small { font-size:inherit; white-space:nowrap; }
@@ -70,7 +72,7 @@
   background:var(--ui-terracotta); color:var(--ui-white);
 }
 .saleCard .price small { color:var(--ui-white); }
-.stock { max-inline-size:100%; box-sizing:border-box; font-size:11px; font-weight:600; line-height:1.5; padding:4px 7px; border-radius:var(--ui-pill); color:var(--ui-green-deep); background:var(--tag-olive); overflow-wrap:anywhere; }
+.stock { min-inline-size:0; max-inline-size:100%; box-sizing:border-box; font-size:11px; font-weight:600; line-height:1.5; padding:4px 7px; border-radius:var(--ui-pill); color:var(--ui-green-deep); background:var(--tag-olive); overflow-wrap:anywhere; }
 .stockOut { color:var(--ui-danger); background:var(--ui-danger-bg); }
 .fav {
   position:absolute; inset-block-start:4px; inset-inline-start:4px; z-index:1;
@@ -86,7 +88,7 @@
 .fav:hover { color:var(--ui-ink); }
 .favOn { color:var(--ui-danger); }
 .fav:focus-visible { outline:2px solid var(--ui-gold); outline-offset:1px; }
-.skeleton { display:flex; align-items:center; min-inline-size:0; min-block-size:108px; overflow:hidden; border-radius:14px; border:1px solid var(--ui-border); background:var(--ui-card); padding:8px; box-sizing:border-box; }
+.skeleton { display:flex; align-items:center; min-inline-size:0; min-block-size:108px; overflow:hidden; border-radius:14px; border:1.5px solid var(--ui-ticket-border); background:var(--ui-ticket-ivory); padding:8px; box-sizing:border-box; }
 .skeleton > :first-child { flex:0 0 80px; inline-size:80px !important; block-size:80px !important; height:80px !important; border-radius:10px !important; }
 .skeletonBody { display:flex; flex:1; min-inline-size:0; flex-direction:column; gap:8px; padding:8px; }
 @media (min-width:768px) {

@@ -82,6 +82,9 @@ export const colors = {
     // Offer ticket accents: dark terracotta for white text and a gentle warm wash.
     terracotta: "#A33F25",
     terracottaWash: "#F9E5D5",
+    // Shared market ticket surface and perforation edge.
+    ticketBorder: "#C2A478",
+    ticketIvory: "#FFFDF9",
   },
 
   // ─────────────────────────────────────────

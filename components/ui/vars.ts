@@ -20,6 +20,8 @@ export const uiVars = {
   "--ui-kicker": h.goldKicker,
   "--ui-terracotta": h.terracotta,
   "--ui-terracotta-wash": h.terracottaWash,
+  "--ui-ticket-border": h.ticketBorder,
+  "--ui-ticket-ivory": h.ticketIvory,
   "--ui-white": t.colors.white,
   "--ui-danger": t.colors.semantic.danger,
   "--ui-danger-bg": t.colors.semantic.dangerBg,
