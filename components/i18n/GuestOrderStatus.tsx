@@ -40,7 +40,7 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setUploadError("");
     try {
-      const result = await api.post<{ paymentUrl?: string; paymentStatus: string }>("/api/guest-checkout/payment", { id, start });
+      const result = await api.post<{ paymentUrl?: string; paymentStatus: string }>("/api/guest-checkout/payment", { id, start, locale:english?"en":"ar" });
       if (start && result.paymentUrl) { window.location.assign(result.paymentUrl); return; }
       setReload(n => n + 1);
     } catch (err) { setUploadError(english?"Unable to verify payment. Check again without paying twice.":err instanceof Error ? err.message : "تعذّر التحقق من الدفع"); }

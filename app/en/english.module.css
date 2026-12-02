@@ -133,3 +133,6 @@
 .cartLine { display:grid; grid-template-columns:minmax(0,1fr) 90px auto; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--ui-border); }
 .cartLine a { color:var(--ui-green-deep); font-weight:500; }
 @media(max-width:767px){.cartLine{grid-template-columns:minmax(0,1fr) 68px;gap:8px}.cartLine button{grid-column:2}.navActions{font-size:12px;gap:8px}.purchase .actions{align-items:stretch}.purchase .actions button{flex:1}}
+
+.englishBottomNav { display:none; }
+@media(max-width:767px){.shell{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}.englishBottomNav{position:fixed;display:flex;justify-content:space-around;align-items:center;bottom:0;inset-inline:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ui-card);border-top:1px solid var(--ui-border);gap:4px}.englishBottomNav a{min-width:48px;display:grid;justify-items:center;gap:4px;font-size:11px;color:var(--ui-ink-muted)}.englishBottomNav a[aria-current="page"]{color:var(--ui-green-deep);font-weight:600}.englishBottomNav a svg{width:20px;height:20px}}

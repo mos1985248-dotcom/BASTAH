@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 
 const schema = z.object({
   email: z.string().trim().max(254).email("بريد إلكتروني غير صحيح").toLowerCase(),
+  locale:z.enum(["ar","en"]).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
   );
 
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}${parsed.data.locale==="en"?"/en":""}/reset-password`,
   });
 
   // عمداً لا نكشف إن كان الإيميل مسجّلاً أم لا (أمان: user enumeration prevention)

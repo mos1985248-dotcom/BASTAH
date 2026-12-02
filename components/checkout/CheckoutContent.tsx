@@ -123,6 +123,7 @@ export default function CheckoutContent({english=false}:{english?:boolean}={}) {
         paymentMethod,
         fulfillmentMethod,
         cartCheckout: !directProduct,
+        locale:english?"en":"ar",
       });
       // الطلب أُنشئ فعلياً في هذه اللحظة — نُفرّغ هذه العناصر من السلة
       if (!directProduct && !result.cartCleanupHandled) await Promise.all(items.map(({ product, variantId }) => {

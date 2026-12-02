@@ -256,6 +256,7 @@ export const shippingRateRequestSchema = z.object({
 // السبب الموثّق أعلاه لـproductBaseSchema). checkout/preview/route.ts
 // يستخدم .omit() على هذا الكائن الأساسي، فلازم يبقى ZodObject خالصاً.
 export const checkoutBaseSchema = z.object({
+  locale:z.enum(["ar","en"]).optional(),
   storeId: z.string().cuid(),
   items: z
     .array(

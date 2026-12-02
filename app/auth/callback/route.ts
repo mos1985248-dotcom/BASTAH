@@ -59,5 +59,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(`${base}/login?error=oauth`);
+  return NextResponse.redirect(`${base}${next?.startsWith("/en/")?"/en":""}/login?error=oauth`);
 }
