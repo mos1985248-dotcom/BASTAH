@@ -47,7 +47,7 @@ export default function MuniraChat() {
           <Avatar size={44} />
           <div>
             <p className={s.chatName}>منيرة</p>
-            <p className={s.chatRole}><MerchantToolCopy desktop="مساعدة ذكية لمتجرك" mobile="أساعدك في شغل بسطتك" /></p>
+            <p className={s.chatRole}><MerchantToolCopy desktop="مساعدة ذكية لبسطتك" mobile="أساعدك في شغل بسطتك" /></p>
           </div>
         </div>
 
