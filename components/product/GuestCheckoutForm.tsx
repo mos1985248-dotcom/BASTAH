@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Info } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import s from "./guest-checkout.module.css";
 import GuestProductSummary, { type GuestProductLine } from "./GuestProductSummary";
@@ -9,11 +10,11 @@ type Quote = { subtotal: number; shippingCost: number; codFee: number; taxAmount
 type Order = { orderId: string; orderNumber: string; total: number; paymentMethod?: string };
 
 const fields = [
-  { key: "name", label: "الاسم الكامل", autoComplete: "name", maxLength: 100 },
-  { key: "phone", label: "الجوال السعودي", autoComplete: "tel", maxLength: 30 },
-  { key: "city", label: "المدينة", autoComplete: "address-level2", maxLength: 100 },
-  { key: "region", label: "المنطقة", autoComplete: "address-level1", maxLength: 100 },
-  { key: "address", label: "عنوان التوصيل", autoComplete: "street-address", maxLength: 300 },
+  { key: "name", label: "الاسم الكامل", placeholder: "أدخل اسمك الكامل", autoComplete: "name", maxLength: 100 },
+  { key: "phone", label: "الجوال السعودي", placeholder: "05XXXXXXXX", autoComplete: "tel", maxLength: 30 },
+  { key: "city", label: "المدينة", placeholder: "مثال: حائل", autoComplete: "address-level2", maxLength: 100 },
+  { key: "region", label: "المنطقة", placeholder: "مثال: منطقة حائل", autoComplete: "address-level1", maxLength: 100 },
+  { key: "address", label: "عنوان التوصيل", placeholder: "الحي، الشارع، رقم المبنى", autoComplete: "street-address", maxLength: 300 },
 ] as const;
 
 export default function GuestCheckoutForm({ storeId, items, redirectPath, onComplete }: {
@@ -118,10 +119,10 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
       <div className={s.productList} aria-label="المنتجات المختارة">{items.map(item => <GuestProductSummary key={`${item.productId}:${item.variantId ?? ""}`} item={item} />)}</div>
       <a href={`/login?redirect=${encodeURIComponent(redirectPath)}`}>لديك حساب؟ سجّل الدخول</a>
       <fieldset disabled={busy || uncertain || recovering}>
-        {fields.map(({ key, label, autoComplete, maxLength }) => (
+        {fields.map(({ key, label, placeholder, autoComplete, maxLength }) => (
           <label key={key}>{label}
             <input
-              required maxLength={maxLength} autoComplete={autoComplete}
+              required maxLength={maxLength} autoComplete={autoComplete} placeholder={placeholder}
               type={key === "phone" ? "tel" : "text"} value={form[key]}
               onChange={(event) => {
                 setForm({ ...form, [key]: event.target.value });
@@ -138,7 +139,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
           {electronicAvailable && <option value="CREDIT_CARD">الدفع الإلكتروني عبر ميسر</option>}
         </select>
       </label> : <p>طريقة الدفع: الدفع عند الاستلام</p>}
-      <p className={s.hint}>لا تحتاج إلى إنشاء حساب. احتفظ برابط متابعة طلبك وافتحه من المتصفح نفسه.</p>
+      <p className={`${s.hint} ${s.guestNotice}`}><Info size={18} strokeWidth={1.7} aria-hidden="true" /><span>لا تحتاج إلى إنشاء حساب. احتفظ برابط متابعة طلبك وافتحه من المتصفح نفسه.</span></p>
       {quote && (
         <dl className={s.totals}>
           {([
