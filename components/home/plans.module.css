@@ -83,3 +83,36 @@
   .desktopName { display: none; }
   .mobileName { display: inline; }
 }
+
+/* Heritage plan signs: keep the real plan data, feature list and prices intact. */
+
+.title::before {
+  content: ""; display: block; width: 112px; max-width: 100%; height: 12px; margin: 0 0 10px;
+  background:
+    linear-gradient(var(--ui-gold),var(--ui-gold)) center / 100% 1px no-repeat,
+    repeating-conic-gradient(from 45deg, var(--ui-green-deep) 0 25%, transparent 0 50%) center / 16px 12px repeat-x;
+  opacity: .72; pointer-events: none;
+}
+
+
+.name {
+  box-sizing: border-box; padding: 8px 10px; text-align: center;
+  border: 3px double color-mix(in srgb, var(--ui-gold) 85%, var(--ui-ink));
+  border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-gold) 18%, var(--ui-sand)), var(--ui-sand));
+  color: var(--ui-green-deep);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ui-gold) 45%, var(--ui-sand));
+  overflow-wrap: anywhere;
+}
+
+.card { border-color: color-mix(in srgb, var(--ui-gold) 70%, var(--ui-border)); background:color-mix(in srgb, var(--ui-sand) 24%, var(--ui-card)); }
+.featured { background:var(--ui-green-deep); border-color:var(--ui-gold); }
+.featured .name { color:var(--ui-green-deep); }
+.name { margin-block-end:8px; font-family:var(--font-readex),sans-serif !important; font-size:clamp(20px,1.85vw,25px); }
+.tagline { text-align:center; }
+.price { justify-content:center; }
+@media (max-width:767px) {
+  .header { text-align:center; margin-inline:auto; }
+  .title::before { margin-inline:auto; }
+  .name { font-size:23px; padding:7px 10px; }
+}
