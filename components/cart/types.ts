@@ -3,7 +3,7 @@
 // الفعلي بالـAPI (كان ناقص variantId/variant رغم أن الـAPI يُرجعهما أصلاً).
 export interface CartItemVariant {
   id: string;
-  nameAr: string;
+  nameAr: string; nameEn?: string | null;
   options: { name: string; value: string }[];
   price: number | null;
   quantity: number;
@@ -17,13 +17,13 @@ export interface CartItemData {
   variant: CartItemVariant | null;
   product: {
     id: string;
-    nameAr: string;
+    nameAr: string; nameEn?: string | null;
     mainImage: string | null;
     price: number;
     quantity: number;
     status: string;
     store: {
-      id: string; nameAr: string; slug: string; city: string; whatsapp: string | null;
+      id: string; nameAr: string; nameEn?: string | null; slug: string; city: string; whatsapp: string | null;
       pickupEnabled: boolean;
       subscription: { bankTransferEnabled: boolean } | null;
     };

@@ -15,7 +15,7 @@ export async function GET(req:NextRequest) {
     const parsed=z.object({storeId:z.string().cuid(),productId:z.string().cuid(),variantId:z.string().cuid().optional(),quantity:z.coerce.number().int().min(1).max(99)}).safeParse({storeId:q.get("storeId"),productId:q.get("productId"),variantId:q.get("variantId")??undefined,quantity:q.get("quantity")});
     if(!parsed.success)return json({error:"بيانات المنتج غير صالحة"},400);
     const {storeId,productId,variantId,quantity}=parsed.data;
-    const product=await prisma.product.findFirst({where:{id:productId,storeId,status:"ACTIVE",store:{status:"ACTIVE",subscription:{status:{in:GOOD_STANDING_STATUSES}}}},select:{id:true,nameAr:true,mainImage:true,price:true,quantity:true,status:true,variants:{select:{id:true,nameAr:true,options:true,price:true,quantity:true,image:true}},store:{select:{id:true,nameAr:true,slug:true,city:true,whatsapp:true,pickupEnabled:true,subscription:{select:{bankTransferEnabled:true}}}}}});
+    const product=await prisma.product.findFirst({where:{id:productId,storeId,status:"ACTIVE",store:{status:"ACTIVE",subscription:{status:{in:GOOD_STANDING_STATUSES}}}},select:{id:true,nameAr:true,nameEn:true,mainImage:true,price:true,quantity:true,status:true,variants:{select:{id:true,nameAr:true,nameEn:true,options:true,price:true,quantity:true,image:true}},store:{select:{id:true,nameAr:true,nameEn:true,slug:true,city:true,whatsapp:true,pickupEnabled:true,subscription:{select:{bankTransferEnabled:true}}}}}});
     if(!product)return json({error:"المنتج غير متاح"},404);
     const {variants,...publicProduct}=product;
     const variant=variantId?variants.find(v=>v.id===variantId):null;

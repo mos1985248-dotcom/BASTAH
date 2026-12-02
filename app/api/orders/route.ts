@@ -24,7 +24,7 @@ const ORDER_LIST_SELECT = {
   paymentStatus: true,
   total: true,
   createdAt: true,
-  store: { select: { nameAr: true, slug: true, logo: true } },
+  store: { select: { nameAr: true, nameEn: true, slug: true, logo: true } },
   buyer: { select: { name: true } },
   items: { select: { nameAr: true, quantity: true }, take: 1 },
   _count: { select: { items: true } },

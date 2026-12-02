@@ -1,6 +1,7 @@
 // components/layout/NavTopBar.tsx
 import { Heart, Truck, type LucideIcon } from "lucide-react";
 import s from "./nav.module.css";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 
 // على الجوال يظهر بند الشحن فقط لتجنّب التمرير الأفقي.
 const ITEMS: { Icon: LucideIcon; label: string; optional?: boolean }[] = [
@@ -18,6 +19,7 @@ export default function NavTopBar() {
             {label}
           </span>
         ))}
+        <LanguageSwitch />
       </div>
     </div>
   );

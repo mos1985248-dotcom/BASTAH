@@ -13,10 +13,12 @@ export default function GoogleButton({
   label,
   role,
   next,
+  english=false,
 }: {
   label: string;
   role?: "SELLER" | "BUYER";
   next?: string | null;
+  english?: boolean;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -39,7 +41,7 @@ export default function GoogleButton({
 
     if (oauthError) {
       setLoading(false);
-      setError("تعذّر الاتصال بـ Google، حاول مجدداً.");
+      setError(english?"Unable to connect to Google. Try again.":"تعذّر الاتصال بـ Google، حاول مجدداً.");
     }
   };
 
@@ -47,7 +49,7 @@ export default function GoogleButton({
     <>
       <button type="button" onClick={handleClick} disabled={loading} className={s.google}>
         <Image src="/images/google-g.svg" alt="" width={20} height={20} />
-        {loading ? "جاري التحويل إلى Google..." : label}
+        {loading ? (english?"Redirecting to Google…":"جاري التحويل إلى Google...") : label}
       </button>
       <AuthError message={error} />
     </>

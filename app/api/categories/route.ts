@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const categories = await prisma.category.findMany({
       where: { isActive: true, parentId: null },
-      select: { id: true, nameAr: true, slug: true, image: true },
+      select: { id: true, nameAr: true, nameEn: true, slug: true, image: true },
       orderBy: [{ sortOrder: "asc" }, { nameAr: "asc" }],
     });
     return NextResponse.json({ categories: categories.map(category => ({ ...category, nameAr: publicCategoryName(category.slug, category.nameAr) })) }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" } });

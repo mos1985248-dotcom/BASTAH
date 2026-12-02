@@ -33,12 +33,15 @@ export default function PhoneAuthForm({
   name = "",
   role,
   redirectTo = null,
+  english=false,
 }: {
   mode: "login" | "register";
   name?: string;
   role?: "SELLER" | "BUYER";
   redirectTo?: string | null;
+  english?:boolean;
 }) {
+  const tr=(ar:string,en:string)=>english?en:ar;
   const router = useRouter();
   const { refresh } = useCurrentUser();
   const [phone, setPhone] = useState("");
@@ -57,12 +60,13 @@ export default function PhoneAuthForm({
   const e164 = normalizeSaudiMobile(phone);
 
   const sendCode = async () => {
+    if (loading || cooldown > 0) return;
     if (mode === "register" && name.trim().length < 2) {
-      setError("اكتب اسمك الكامل أولاً (حرفان على الأقل).");
+      setError(tr("اكتب اسمك الكامل أولاً (حرفان على الأقل).","Enter your full name first (at least two characters)."));
       return;
     }
     if (!e164) {
-      setError("أدخل رقم جوال سعودي صحيح، مثل 0512345678");
+      setError(tr("أدخل رقم جوال سعودي صحيح، مثل 0512345678","Enter a valid Saudi mobile number."));
       return;
     }
 
@@ -79,7 +83,7 @@ export default function PhoneAuthForm({
 
     setLoading(false);
     if (otpError) {
-      setError(sendErrorMessage(otpError));
+      setError(english?"Unable to send the code. Check your Saudi mobile number or try again later.":sendErrorMessage(otpError));
       return;
     }
 
@@ -89,8 +93,9 @@ export default function PhoneAuthForm({
   };
 
   const verify = async () => {
+    if (loading) return;
     if (!e164 || !/^\d{4,10}$/.test(code.trim())) {
-      setError("أدخل رمز التحقق الذي وصلك.");
+      setError(tr("أدخل رمز التحقق الذي وصلك.","Enter the verification code you received."));
       return;
     }
 
@@ -105,24 +110,24 @@ export default function PhoneAuthForm({
 
     if (verifyError) {
       setLoading(false);
-      setError("الرمز غير صحيح أو انتهت صلاحيته.");
+      setError(tr("الرمز غير صحيح أو انتهت صلاحيته.","The code is invalid or expired."));
       return;
     }
 
     const message = await finishLogin(router, refresh, redirectTo);
     setLoading(false);
-    if (message) setError(message);
+    if (message) setError(english?"Unable to access your account. Contact support.":message);
   };
 
   if (step === "code") {
     return (
       <div className={s.stack}>
         <p className={s.stepText}>
-          أرسلنا رمز التحقق إلى <strong dir="ltr">{e164}</strong>
+          {tr("أرسلنا رمز التحقق إلى","We sent a verification code to")} <strong dir="ltr">{e164}</strong>
         </p>
 
         <AuthField
-          label="رمز التحقق"
+          label={tr("رمز التحقق","Verification code")}
           value={code}
           onChange={(v) => setCode(v.replace(/\D/g, ""))}
           onKeyDown={(e) => e.key === "Enter" && verify()}
@@ -139,19 +144,19 @@ export default function PhoneAuthForm({
           loading={loading}
           idleLabel={
             <>
-              تأكيد ومتابعة
+              {tr("تأكيد ومتابعة","Verify and continue")}
               <ArrowLeft size={15} strokeWidth={2} />
             </>
           }
-          loadingLabel="جاري التحقق..."
+          loadingLabel={tr("جاري التحقق...","Verifying…")}
         />
 
         <div className={s.rowBetween}>
           <button type="button" className={s.linkBtn} onClick={() => { setStep("phone"); setError(""); }}>
-            <Pencil size={13} strokeWidth={2} /> تغيير الرقم
+            <Pencil size={13} strokeWidth={2} /> {tr("تغيير الرقم","Change number")}
           </button>
           <button type="button" className={s.linkBtn} disabled={cooldown > 0 || loading} onClick={sendCode}>
-            {cooldown > 0 ? `إعادة الإرسال بعد ${cooldown} ث` : "إعادة إرسال الرمز"}
+            {cooldown > 0 ? (english?`Resend in ${cooldown}s`:`إعادة الإرسال بعد ${cooldown} ث`) : tr("إعادة إرسال الرمز","Resend code")}
           </button>
         </div>
       </div>
@@ -161,7 +166,7 @@ export default function PhoneAuthForm({
   return (
     <div className={s.stack}>
       <AuthField
-        label="رقم الجوال"
+        label={tr("رقم الجوال","Mobile number")}
         type="tel"
         value={phone}
         onChange={setPhone}
@@ -170,7 +175,7 @@ export default function PhoneAuthForm({
         inputMode="tel"
         autoComplete="tel"
         ltr
-        hint="أرقام الجوال السعودية فقط. سنرسل لك رمز تحقق."
+        hint={tr("أرقام الجوال السعودية فقط. سنرسل لك رمز تحقق.","Saudi mobile numbers only. We will send a verification code.")}
       />
 
       <AuthError message={error} />
@@ -180,11 +185,11 @@ export default function PhoneAuthForm({
         loading={loading}
         idleLabel={
           <>
-            إرسال رمز التحقق
+            {tr("إرسال رمز التحقق","Send verification code")}
             <ArrowLeft size={15} strokeWidth={2} />
           </>
         }
-        loadingLabel="جاري الإرسال..."
+        loadingLabel={tr("جاري الإرسال...","Sending…")}
       />
     </div>
   );
