@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import { legalPages } from "@/lib/i18n/legal-en";
+import { editorialPages, faqGroupsEn } from "@/lib/i18n/editorial-en";
+import EnglishPlans from "@/components/i18n/EnglishPlans";
+import { SHIPPING_COMMISSION_SAR } from "@/src/config/site";
+import s from "../english.module.css";
+const pages={...legalPages,...editorialPages};
+const slugs=[...Object.keys(pages),"faq","pricing"];
+type Props={params:Promise<{slug:string}>};
+export function generateStaticParams(){return slugs.map(slug=>({slug}));}
+export const dynamicParams=false;
+export async function generateMetadata({params}:Props):Promise<Metadata>{
+ const {slug}=await params;
+ const title=pages[slug]?.title??(slug==="faq"?"Frequently asked questions":slug==="pricing"?"Seller plans":"Page not found");
+ return {title,alternates:{canonical:"/en/"+slug,languages:{ar:"/"+slug,en:"/en/"+slug}}};
+}
+export default async function EnglishPublicPage({params}:Props){
+ const {slug}=await params;
+ if(slug==="pricing")return <article className={s.wrap}><div className={s.section}><div className={s.heading}><h1>Seller plans</h1><p>No commission on sales. Fixed monthly subscription; SAR {SHIPPING_COMMISSION_SAR} service fee per external-carrier shipment, excluding shipping costs.</p></div><EnglishPlans/><p className={s.note}>For the full feature comparison and subscription process, see <a href="/pricing">pricing in Arabic</a>.</p></div></article>;
+ if(slug==="faq")return <article className={s.article}><h1>Frequently asked questions</h1><p>Help for visitors, shoppers and local business owners.</p>{faqGroupsEn.map(group=><section key={group.title}><h2>{group.title}</h2>{group.items.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>)}<h2>Need more help?</h2><p>Contact the shop about a product or order, or use platform support after signing in.</p><a href="/dashboard/support">Support (Arabic)</a></article>;
+ const page=pages[slug];
+ if(!page||!slugs.includes(slug))notFound();
+ const editorial=slug==="about"||slug==="story";
+ return <article className={s.article}><h1>{page.title}</h1>{editorial&&<Image src={slug==="about"?"/images/about/company-hero.jpg":"/images/story/story-hero.jpg.jpg"} alt={slug==="about"?"Local Saudi business and products":"A traditional Saudi market"} width={780} height={400} style={{width:"100%",height:"auto",borderRadius:12}}/>}
+ {page.sections.map((section,index)=><section key={section.title} id={slug==="terms"&&index===4?"returns":slug==="privacy"&&index===5?"cookies":undefined}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i)=><p key={i}>{paragraph}</p>)}{section.links&&<p>{section.links.map(([href,label],i)=><span key={href}>{i>0?" · ":""}<a href={href}>{label}</a></span>)}</p>}</section>)}
+ <p className={s.note}><a href={"/"+slug} lang="ar">Read the Arabic original</a>{!editorial&&" · English translation for review."}</p></article>;
+}
