@@ -42,3 +42,30 @@
 @media (prefers-reduced-motion: reduce) { .thumb { transition: none; } }
 
 .mainImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.frame {
+  position: relative;
+  max-inline-size: 640px;
+  margin-inline: auto;
+  border: 2px solid var(--ui-ticket-border);
+  border-radius: 22px;
+  background: var(--ui-ticket-ivory);
+  box-shadow: 0 7px 19px var(--ui-ticket-shadow);
+}
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: var(--ui-sand);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.frame::before { inset-inline-start: -8px; }
+.frame::after { inset-inline-end: -8px; }
+.frame .main { aspect-ratio: 4 / 3; max-height: none; border: none; border-radius: 20px; background: var(--ui-ticket-ivory); }
+.frame .mainImage, .frame .video { object-fit: contain; }
+.thumbs { max-inline-size: 640px; margin-inline: auto; }

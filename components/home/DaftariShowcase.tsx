@@ -23,14 +23,15 @@ export default function DaftariShowcase() {
       <div className={s.grid}>
         <div className={s.copy}>
           <div className={s.heading}>
+            <p className={s.kicker}>أرقامك بين يديك</p>
             <h2 id="daftari-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
               دفاتري
             </h2>
-            <p className={s.sub}><MerchantToolCopy desktop="محاسبة بسيطة لمتجرك" mobile="دفتر بسطتك، على راحتك" /></p>
+            <p className={s.sub}><MerchantToolCopy desktop="محاسبة بسيطة لبسطتك" mobile="دفتر بسطتك، على راحتك" /></p>
           </div>
           <p className={s.lead}>
             <MerchantToolCopy
-              desktop="متابعة مبيعاتك ومصروفاتك وأرباحك بلا تعقيد محاسبي، لتبقى أرقام متجرك واضحة أمامك في كل وقت."
+              desktop="متابعة مبيعاتك ومصروفاتك وأرباحك بلا تعقيد محاسبي، لتبقى أرقام بسطتك واضحة أمامك في كل وقت."
               mobile="تابع مبيعاتك ومصاريفك وربحك."
             />
           </p>
@@ -42,6 +43,7 @@ export default function DaftariShowcase() {
           <p className={s.ledgerTitle} style={{ fontFamily: t.typography.fontFamily.display }} aria-hidden="true">
             دفتر البسطة
           </p>
+          <p className={s.ledgerHint}>المبيعات والمصروفات والأرباح في مكان واحد</p>
           <div className={s.entries} role="list" aria-label="ما يتيحه دفاتري">
             {ENTRIES.map(({ Icon, label, mobile }) => (
               <div key={label} role="listitem" className={s.entry}>
@@ -60,7 +62,7 @@ export default function DaftariShowcase() {
             بدون عمولات
           </h3>
           <p className={s.bandText}>
-            جميع متاجر بسطة مارت مرتبطة بحساباتها مباشرة — لا توجد أي عمولة على
+            جميع بسطات بسطة مارت مرتبطة بحساباتها مباشرة — لا توجد أي عمولة على
             المبيعات، فقط رسوم اشتراك ثابتة شهريًا.
           </p>
         </div>

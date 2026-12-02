@@ -5,10 +5,10 @@ import { SingleFlight } from "./single-flight";
 import type { Utm } from "./analytics";
 
 export const productDetailInclude = {
-  store: { select: { id:true, nameAr:true, slug:true, city:true, whatsapp:true, isVerified:true,
+  store: { select: { id:true, nameAr:true, nameEn:true, slug:true, city:true, whatsapp:true, isVerified:true,
     logo:true, coverImage:true, avgRating:true, totalReviews:true, totalFollowers:true, userId:true, status:true,
     publicInfo:true, subscription:{select:{status:true}} } },
-  category:{select:{nameAr:true,slug:true}},
+  category:{select:{nameAr:true,nameEn:true,slug:true}},
   variants:{orderBy:[{createdAt:"asc"},{id:"asc"}]},
   productImages:{orderBy:{position:"asc"}},
 } satisfies Prisma.ProductInclude;
@@ -29,14 +29,14 @@ export function getProductDetail(id: string, publicOnly = false): Promise<Detail
         p."isHandmade", p."requiresShipping", p."avgRating", p."totalReviews", p."totalSold",
         p."viewCount", p."createdAt", p."updatedAt",
         jsonb_build_object(
-          'id',s.id,'nameAr',s."nameAr",'slug',s.slug,'city',s.city,'whatsapp',s.whatsapp,
+          'id',s.id,'nameAr',s."nameAr",'nameEn',s."nameEn",'slug',s.slug,'city',s.city,'whatsapp',s.whatsapp,
           'isVerified',s."isVerified",'logo',s.logo,'coverImage',s."coverImage",'avgRating',s."avgRating",
           'totalReviews',s."totalReviews",'totalFollowers',s."totalFollowers",'userId',s."userId",'status',s.status,
           'publicInfo', CASE WHEN pi.id IS NULL THEN NULL ELSE to_jsonb(pi) ||
             jsonb_build_object('updatedAt',to_char(pi."updatedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) END,
           'subscription',CASE WHEN ss.id IS NULL THEN NULL ELSE jsonb_build_object('status',ss.status) END
         ) AS store,
-        CASE WHEN c.id IS NULL THEN NULL ELSE jsonb_build_object('nameAr',c."nameAr",'slug',c.slug) END AS category,
+        CASE WHEN c.id IS NULL THEN NULL ELSE jsonb_build_object('nameAr',c."nameAr",'nameEn',c."nameEn",'slug',c.slug) END AS category,
         COALESCE((SELECT jsonb_agg(to_jsonb(v) || jsonb_build_object(
           'createdAt',to_char(v."createdAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) ORDER BY v."createdAt",v.id)
           FROM product_variants v WHERE v."productId"=p.id),'[]'::jsonb) AS variants,

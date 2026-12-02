@@ -11,13 +11,13 @@ export async function POST(req:NextRequest) {
   const token = guestSession(req);
   if (!token) return json({error:"الطلب غير متاح"},404);
   try {
-    const parsed = z.object({id:z.string().regex(guestOrderIdPattern),start:z.boolean()}).safeParse(await req.json().catch(()=>null));
+    const parsed = z.object({id:z.string().regex(guestOrderIdPattern),start:z.boolean(),locale:z.enum(["ar","en"]).optional()}).safeParse(await req.json().catch(()=>null));
     if (!parsed.success) return json({error:"طلب غير صالح"},400);
-    const {id,start} = parsed.data;
+    const {id,start,locale} = parsed.data;
     const order = await prisma.order.findFirst({where:{id,buyerId:guestBuyerId(token),paymentMethod:"CREDIT_CARD"},select:{id:true}});
     if (!order) return json({error:"الطلب غير متاح"},404);
     if (!(await checkRateLimit(authRateLimit,"guest-payment:"+id)).allowed) return json({error:"محاولات كثيرة"},429);
-    return json(await syncGuestInvoice(id,start));
+    return json(await syncGuestInvoice(id,start,locale??"ar"));
   } catch(error) {
     if (error instanceof GuestPaymentError) return json({error:error.message},error.status);
     console.error("[guest-payment]",error instanceof Error ? error.name : "error");

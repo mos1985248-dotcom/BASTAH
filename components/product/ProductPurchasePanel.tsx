@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertTriangle, Check, Loader2, ShoppingBag } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
+import ProductTicketPrice from "./ProductTicketPrice";
 import ProductTrustBar from "./ProductTrustBar";
 import ProductVariantSelector from "./ProductVariantSelector";
 import QuantityStepper from "./QuantityStepper";
@@ -30,10 +31,6 @@ interface Props {
 
 export default function ProductPurchasePanel(p: Props) {
   const { product, selectedVariant, effectivePrice, maxQty } = p;
-  const hasCompare = Boolean(product.comparePrice && product.comparePrice > effectivePrice);
-  const discount = hasCompare
-    ? Math.round(((product.comparePrice! - effectivePrice) / product.comparePrice!) * 100)
-    : 0;
   const outOfStock = maxQty === 0;
   const busy = p.addingToCart || p.checkingOut;
 
@@ -45,13 +42,8 @@ export default function ProductPurchasePanel(p: Props) {
     : `${maxQty} قطعة متوفرة`;
 
   return (
-    <div className={s.panel} style={uiVars}>
-      <div className={s.priceRow}>
-        <span className={s.price}>{effectivePrice}</span>
-        <span className={s.unit}>ر.س</span>
-        {hasCompare && <span className={s.compare}>{product.comparePrice} ر.س</span>}
-        {discount > 0 && <span className={s.sale}>خصم {discount}٪</span>}
-      </div>
+    <div className={s.panel} style={uiVars} data-munira-clear>
+      <ProductTicketPrice price={effectivePrice} comparePrice={product.comparePrice} />
       <span className={`${s.stock} ${stockClass}`}>{stockText}</span>
 
       {product.variants.length > 0 && (
@@ -82,7 +74,7 @@ export default function ProductPurchasePanel(p: Props) {
           {p.checkingOut && <Loader2 size={18} strokeWidth={2} aria-hidden="true" />}
           {p.checkingOut ? "جاري التحويل لصفحة الدفع..." : "اشترِ الآن"}
         </button>
-        <button type="button" className={`${s.btn} ${s.btnCart}`} onClick={p.onAddToCart} disabled={outOfStock || busy}>
+        <button type="button" className={`${s.btn} ${s.btnCart} ${s.honeyButton}`} onClick={p.onAddToCart} disabled={outOfStock || busy}>
           {p.addedToCart ? <Check size={18} strokeWidth={2.2} aria-hidden="true" /> : <ShoppingBag size={18} strokeWidth={1.8} aria-hidden="true" />}
           {p.addingToCart ? "جاري الإضافة..." : p.addedToCart ? "أُضيف للسلة" : "أضف إلى السلة"}
         </button>

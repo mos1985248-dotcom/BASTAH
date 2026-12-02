@@ -36,7 +36,7 @@ export default function OffersPage() {
         )}
         {!loading && !error && offers.length === 0 && <p style={{ color: t.colors.text.mid }}>لا توجد عروض فعّالة حالياً — تابعي المتاجر لأحدث الكوبونات</p>}
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: t.spacing["4"] }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: t.spacing["4"] }}>
           {offers.map((o) => (
             <OfferCard key={o.id} offer={o} />
           ))}

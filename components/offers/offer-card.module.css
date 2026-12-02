@@ -1,0 +1,21 @@
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 41%);
+  min-block-size: 94px;
+  border: 1px solid var(--ui-ticket-border);
+  border-radius: 14px;
+  background: var(--ui-ticket-ivory);
+  color: var(--ui-green-deep);
+  box-shadow: 0 4px 12px var(--ui-ticket-shadow);
+  text-decoration: none;
+}
+.ticket:focus-visible { outline: 2px solid var(--ui-green); outline-offset: 3px; }
+.ticket:hover .stub span { text-decoration: underline; }
+.body, .stub { display: grid; align-content: center; gap: 5px; padding: 12px; overflow-wrap: anywhere; min-inline-size: 0; }
+.body strong { font-size: 1.05rem; }
+.body small, .stub span { color: var(--ui-ink-muted); font-size: 0.78rem; }
+.stub { position: relative; border-inline-start: 1px dashed var(--ui-ticket-border); text-align: center; }
+.stub::before, .stub::after { content: ""; position: absolute; inset-inline-start: -5px; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--ui-sand); }
+.stub::before { inset-block-start: -5px; }
+.stub::after { inset-block-end: -5px; }
+.stub code { color: var(--ui-green-deep); }

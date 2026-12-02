@@ -26,6 +26,7 @@ export interface ProductImageItem {
 export interface ProductVariantItem {
   id: string;
   nameAr: string;
+  nameEn?: string | null;
   options: {
     name: string;
     value: string;
@@ -56,6 +57,7 @@ export interface ProductStorePublicInfo {
 export interface ProductStore {
   id: string;
   nameAr: string;
+  nameEn?: string | null;
   slug: string;
   city: string | null;
   whatsapp: string | null;
@@ -82,6 +84,7 @@ export interface ProductStore {
 export interface ProductDetail {
   id: string;
   nameAr: string;
+  nameEn?: string | null;
   descAr: string | null;
 
   price: number;
@@ -105,6 +108,7 @@ export interface ProductDetail {
 
   category: {
     nameAr: string;
+  nameEn?: string | null;
     slug: string;
   } | null;
 

@@ -110,7 +110,9 @@ const productBaseSchema = z.object({
   categoryId: z.string().cuid().optional(),
   storeSectionId: z.string().cuid().nullable().optional(),
   shortDescAr: z.string().trim().max(160).optional(),
+  shortDescEn: z.string().trim().max(500).optional(),
   descAr: z.string().trim().max(3000).optional(),
+  descEn: z.string().trim().max(3000).optional(),
 
   price: z.coerce.number().positive("السعر يجب أن يكون أكبر من صفر"),
   comparePrice: z.coerce.number().positive().optional(),
@@ -254,6 +256,7 @@ export const shippingRateRequestSchema = z.object({
 // السبب الموثّق أعلاه لـproductBaseSchema). checkout/preview/route.ts
 // يستخدم .omit() على هذا الكائن الأساسي، فلازم يبقى ZodObject خالصاً.
 export const checkoutBaseSchema = z.object({
+  locale:z.enum(["ar","en"]).optional(),
   storeId: z.string().cuid(),
   items: z
     .array(

@@ -32,7 +32,7 @@ export default function StoryBlogCTARow({ startStoreHref }: { startStoreHref?: "
   const display = t.typography.fontFamily.display;
   return (
     <section
-      aria-label="قصتنا والمدونة وابدأ متجرك"
+      aria-label="قصتنا والمدونة وابدأ بسطتك"
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
@@ -53,20 +53,15 @@ export default function StoryBlogCTARow({ startStoreHref }: { startStoreHref?: "
           <a href={startStoreHref} className={`${s.card} ${s.start}`}>
             <p className={s.kicker}>الباقة المجانية</p>
             <h3 className={`${s.title} ${s.startTitle}`} style={{ fontFamily: display }}>
-              <span className={s.desktopCopy}>ابدأ متجرك مجانًا</span>
-              <span className={s.mobileCopy}>ابدأ بسطتك مجانًا</span>
+              ابدأ بسطتك مجانًا
             </h3>
             <p className={s.text}>
-              <span className={s.desktopCopy}>{startStoreHref === "/register"
-                ? "سجّل حساب تاجر مجانًا، ثم أنشئ متجرك على بسطة مارت."
-                : "أنشئ متجرك المجاني باستخدام حسابك الحالي على بسطة مارت."}</span>
-              <span className={s.mobileCopy}>{startStoreHref === "/register"
+              {startStoreHref === "/register"
                 ? "سجّل حساب تاجر مجانًا، ثم أنشئ بسطتك على بسطة مارت."
-                : "أنشئ بسطتك المجانية باستخدام حسابك الحالي على بسطة مارت."}</span>
+                : "أنشئ بسطتك المجانية باستخدام حسابك الحالي على بسطة مارت."}
             </p>
             <span className={s.startCta}>
-              <span className={s.desktopCopy}>{startStoreHref === "/register" ? "سجّل كتاجر مجانًا" : "أنشئ متجرك مجانًا"}</span>
-              <span className={s.mobileCopy}>{startStoreHref === "/register" ? "سجّل كتاجر مجانًا" : "أنشئ بسطتك مجانًا"}</span>
+              {startStoreHref === "/register" ? "سجّل كتاجر مجانًا" : "أنشئ بسطتك مجانًا"}
             </span>
           </a>
         )}

@@ -1,35 +1,37 @@
-// components/offers/OfferCard.tsx
-import { t } from "@/theme";
+import { displayName, sar } from "@/lib/i18n/catalog-en";
+import { uiVars } from "@/components/ui/vars";
+import s from "./offer-card.module.css";
 
 export interface Offer {
-  id: string; code: string; discountType: string; discountValue: number;
-  minOrderAmt: number | null; expiresAt: string | null;
-  store: { nameAr: string; slug: string };
+  id: string;
+  code: string;
+  discountType: string;
+  discountValue: number;
+  minOrderAmt: number | null;
+  expiresAt: string | null;
+  store: { nameAr: string; nameEn?: string | null; slug: string };
 }
 
-export default function OfferCard({ offer }: { offer: Offer }) {
-  const discountLabel = offer.discountType === "percentage" ? `خصم ${offer.discountValue}٪` : `خصم ${offer.discountValue} ر.س`;
-
+export default function OfferCard({ offer, english = false }: { offer: Offer; english?: boolean }) {
+  const { code, discountType, discountValue, expiresAt, minOrderAmt, store } = offer;
+  const discount = english
+    ? (discountType === "percentage" ? `${discountValue}% off` : `${sar(discountValue)} off`)
+    : (discountType === "percentage" ? `خصم ${discountValue}٪` : `خصم ${discountValue} ر.س`);
+  const expiry = expiresAt
+    ? new Date(expiresAt).toLocaleDateString(english ? "en-GB" : "ar-SA", english ? { timeZone: "Asia/Riyadh" } : undefined)
+    : null;
   return (
-    <a href={`/store/${offer.store.slug}`} style={{ textDecoration: "none" }}>
-      <div style={{ background: t.colors.white, border: `1.5px dashed ${t.colors.gold[600]}`, borderRadius: t.radius.lg, padding: t.spacing["4"] }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: t.spacing["2"] }}>
-          <span style={{ fontSize: t.typography.fontSize.lg, fontWeight: t.typography.fontWeight.bold, color: t.colors.gold[700] }}>{discountLabel}</span>
-          <span style={{ fontFamily: "monospace", fontSize: t.typography.fontSize.sm, background: t.colors.cream.warm, padding: "3px 10px", borderRadius: t.radius.sm, color: t.colors.text.dark }}>
-            {offer.code}
-          </span>
-        </div>
-        <p style={{ margin: 0, fontSize: t.typography.fontSize.sm, color: t.colors.text.mid }}>{offer.store.nameAr}</p>
-        {offer.minOrderAmt && (
-          <p style={{ margin: `${t.spacing["1"]} 0 0`, fontSize: t.typography.fontSize.xs, color: t.colors.text.light }}>
-            بحد أدنى {offer.minOrderAmt} ر.س للطلب
-          </p>
-        )}
-        {offer.expiresAt && (
-          <p style={{ margin: `${t.spacing["1"]} 0 0`, fontSize: t.typography.fontSize.xs, color: t.colors.text.light }}>
-            ينتهي في {new Date(offer.expiresAt).toLocaleDateString("ar-SA")}
-          </p>
-        )}
+    <a className={s.ticket} style={uiVars} dir={english ? "ltr" : "rtl"}
+      href={english ? `/en/store/${encodeURIComponent(store.slug)}` : `/store/${store.slug}`}>
+      <div className={s.body}>
+        <strong>{discount}</strong>
+        <span><bdi>{english ? displayName(store) : store.nameAr}</bdi></span>
+        {minOrderAmt !== null && <small>{english ? `Minimum order: ${sar(minOrderAmt)}` : `بحد أدنى ${minOrderAmt} ر.س للطلب`}</small>}
+        {expiry && <small>{english ? `Expires: ${expiry}` : `ينتهي في ${expiry}`}</small>}
+      </div>
+      <div className={s.stub}>
+        <code dir="ltr">{code}</code>
+        <span>{english ? "Visit shop" : "زيارة البسطة"}</span>
       </div>
     </a>
   );

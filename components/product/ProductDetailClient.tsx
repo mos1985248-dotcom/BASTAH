@@ -68,7 +68,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
   return (
     <SiteShell>
       <div style={{ background: t.colors.heritage.sand }}>
-        <main className={s.page} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
+        <main data-product-detail className={s.page} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
           <nav aria-label="مسار التصفح">
             <ol className={s.crumbs}>
               <li><a href="/">الرئيسية</a></li>

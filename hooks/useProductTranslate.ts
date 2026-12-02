@@ -3,7 +3,7 @@
 // فقط لإبقاء الصفحة ضمن حد الأسطر بعد إضافة بطاقة المتغيرات.
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export function useProductTranslate(
   form: { nameAr: string; shortDescAr: string },
@@ -11,9 +11,13 @@ export function useProductTranslate(
   onError: (message: string) => void
 ) {
   const [translating, setTranslating] = useState(false);
+  const pending = useRef(false);
+  const current = useRef(form);
+  current.current = form;
 
   const translateToEnglish = async () => {
-    if (!form.nameAr) return;
+    if (pending.current || !form.nameAr.trim()) return;
+    pending.current = true;
     setTranslating(true);
     onError("");
     try {
@@ -24,10 +28,14 @@ export function useProductTranslate(
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "فشل الترجمة");
-      onResult({ nameEn: data.title ?? "", shortDescEn: data.description ?? "" });
+      if (current.current.nameAr !== form.nameAr || current.current.shortDescAr !== form.shortDescAr) throw new Error("تغيّرت بيانات المنتج، أعد الترجمة.");
+      if (typeof data.title !== "string" || !data.title.trim() || data.title.length > 150 || (typeof data.description === "string" && data.description.length > 500)) throw new Error("راجع طول الترجمة وأعد المحاولة.");
+      if (form.shortDescAr.trim() && (typeof data.description !== "string" || !data.description.trim() || data.description.trim() === form.shortDescAr.trim())) throw new Error("لم يكتمل وصف المنتج بالإنجليزية، أعد المحاولة.");
+      onResult({ nameEn: data.title.trim(), shortDescEn: typeof data.description === "string" ? data.description.trim() : "" });
     } catch (err: any) {
       onError(err.message ?? "تعذّر الترجمة");
     } finally {
+      pending.current = false;
       setTranslating(false);
     }
   };

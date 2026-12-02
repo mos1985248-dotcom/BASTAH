@@ -55,3 +55,30 @@
 @media (max-width: 767px) {
   .emptyState h3 { font-size: 17px; font-weight: 500; } .comment { font-size: 14px; font-weight: 400; }
 }
+
+/* Reviews share the same paper surface and warm outlines as the product ticket. */
+.layout { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; }
+.summary, .review, .emptyState > div {
+  min-inline-size: 0;
+  background: var(--ui-ticket-ivory);
+  border: 1.5px solid var(--ui-ticket-border);
+  border-radius: 18px;
+  box-shadow: 0 3px 10px var(--ui-ticket-shadow);
+}
+.reviewHead { padding-block-end: 9px; border-block-end: 1px dashed var(--ui-ticket-border); }
+.avatar { border-color: var(--ui-ticket-border); }
+.avgNum { font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 600; }
+.track { background: var(--ui-sand); }
+.bar { grid-template-columns: max-content minmax(0, 1fr) minmax(28px, max-content); }
+.bar > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
+.reply { background: color-mix(in srgb, var(--ui-gold) 9%, var(--ui-ticket-ivory)); border-inline-start-color: var(--ui-ticket-border); }
+.name, .comment, .about, .replyText { overflow-wrap: anywhere; }
+.more { background: var(--ui-ticket-ivory); }
+.emptyState > div { padding: 24px 16px; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .layout, .list { gap: 12px; }
+  .summary, .review { padding: 14px; border-radius: 16px; }
+  .avgNum { font-size: 36px; }
+  .emptyState > div { padding: 20px 14px; border-radius: 16px; }
+}

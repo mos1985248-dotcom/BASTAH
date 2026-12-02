@@ -20,9 +20,11 @@ interface Props {
   pickupInfo: PickupInfo | null | undefined;
   bankTransferSubmittedAt: string | null;
   onSubmitted: () => void;
+  english?: boolean;
 }
 
-export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, bankTransferSubmittedAt, onSubmitted }: Props) {
+export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, bankTransferSubmittedAt, onSubmitted, english=false }: Props) {
+  const tr=(ar:string,en:string)=>english?en:ar;
   const [referenceNumber, setReferenceNumber] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -36,7 +38,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
 
   const handleSubmit = async () => {
     if (!file) {
-      setError("صورة إثبات التحويل مطلوبة");
+      setError(tr("صورة إثبات التحويل مطلوبة","A receipt image is required"));
       return;
     }
     setUploading(true);
@@ -50,7 +52,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
       if (!res.ok) throw new Error(body?.error ?? "فشل رفع الإثبات");
       onSubmitted();
     } catch (err: any) {
-      setError(err.message ?? "تعذّر رفع الإثبات");
+      setError(english?"Unable to upload proof. Check your receipt and reference.":err.message ?? tr("تعذّر رفع الإثبات","Unable to upload proof"));
     } finally {
       setUploading(false);
     }
@@ -70,18 +72,18 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
     <section className={c.card} style={uiVars} aria-labelledby="bank-title">
       <div className={c.cardHead}>
         <Landmark size={19} strokeWidth={1.7} aria-hidden="true" />
-        <h2 id="bank-title" className={c.cardTitle}>الدفع بتحويل بنكي</h2>
+        <h2 id="bank-title" className={c.cardTitle}>{tr("الدفع بتحويل بنكي","Bank transfer")}</h2>
       </div>
 
       <div className={`${c.cardBody} ${c.bank}`}>
         {bankAccount && (
           <div className={c.info}>
-            <InfoRow label="اسم صاحب الحساب" value={bankAccount.accountHolder} />
-            <InfoRow label="البنك" value={bankAccount.bankName} />
-            <InfoRow label="رقم الآيبان" value={bankAccount.iban} dir="ltr">
+            <InfoRow label={tr("اسم صاحب الحساب","Account holder")} value={bankAccount.accountHolder} />
+            <InfoRow label={tr("البنك","Bank")} value={bankAccount.bankName} />
+            <InfoRow label={tr("رقم الآيبان","IBAN")} value={bankAccount.iban} dir="ltr">
               {bankAccount.iban && (
                 <button type="button" className={c.copy} onClick={copyIban}>
-                  {copied ? "تم النسخ" : "نسخ"}
+                  {copied ? tr("تم النسخ","Copied") : tr("نسخ","Copy")}
                 </button>
               )}
             </InfoRow>
@@ -92,7 +94,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
           <div className={c.pickup}>
             <p className={c.pickupTitle}>
               <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
-              استلام شخصي من موقع التاجر
+              {tr("استلام شخصي من موقع التاجر","Pickup from the shop")}
             </p>
             <p className={c.pickupText}>
               {pickupInfo.city}
@@ -100,7 +102,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
             </p>
             {mapsUrl && (
               <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={c.mapLink}>
-                فتح الموقع بخرائط قوقل ←
+                {tr("فتح الموقع بخرائط قوقل ←","Open in Google Maps →")}
               </a>
             )}
           </div>
@@ -109,22 +111,22 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
         {bankTransferSubmittedAt ? (
           <p className={c.sent} role="status">
             <CheckCircle2 size={18} strokeWidth={1.8} aria-hidden="true" />
-            تم رفع إثبات التحويل — بانتظار مراجعة التاجر لتأكيد الطلب
+            {tr("تم رفع إثبات التحويل — بانتظار مراجعة التاجر لتأكيد الطلب","Proof uploaded — awaiting merchant confirmation")}
           </p>
         ) : (
           <>
-            <p className={c.proofNote}>بعد إتمام التحويل، ارفع رقم العملية وصورة الإيصال:</p>
+            <p className={c.proofNote}>{tr("بعد إتمام التحويل، ارفع رقم العملية وصورة الإيصال:","After transferring, enter the reference and attach your receipt:")}</p>
             <input
               value={referenceNumber}
               onChange={(e) => setReferenceNumber(e.target.value)}
-              placeholder="الرقم المرجعي للتحويل"
-              aria-label="الرقم المرجعي للتحويل"
-              dir="rtl"
+              placeholder={tr("الرقم المرجعي للتحويل","Transfer reference")}
+              aria-label={tr("الرقم المرجعي للتحويل","Transfer reference")}
+              dir={english?"ltr":"rtl"}
               className={c.input}
             />
             <label className={c.upload}>
               <UploadCloud size={18} strokeWidth={1.8} aria-hidden="true" />
-              {file ? file.name : "اختيار صورة إيصال التحويل"}
+              {file ? file.name : tr("اختيار صورة إيصال التحويل","Choose receipt image")}
               <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </label>
             {error && (
@@ -139,7 +141,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
               disabled={uploading || referenceNumber.trim().length < 3 || !file}
               className={c.submit}
             >
-              {uploading ? "جاري الرفع..." : "رفع إثبات التحويل"}
+              {uploading ? tr("جاري الرفع...","Uploading…") : tr("رفع إثبات التحويل","Upload proof of transfer")}
             </button>
           </>
         )}
