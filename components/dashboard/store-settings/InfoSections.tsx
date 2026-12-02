@@ -28,6 +28,20 @@ export function ContactSection({ ctx }: { ctx: StoreSettingsCtx }) {
           <span className={s.note}>رابط بسطتك لا يتغير عند تعديل الاسم، فتبقى الروابط المشاركة تعمل.</span>
         </div>
 
+        <label className={`${f.fieldWrap} ${s.full}`}>
+          <span className={s.lblBlock}>نبذة البسطة (البايو)</span>
+          <textarea
+            className={`${f.field} ${f.area}`}
+            value={form.shortDesc}
+            onChange={(event) => set("shortDesc", event.target.value)}
+            maxLength={160}
+            rows={2}
+            dir="rtl"
+            placeholder="مثال: نقدم تمور القصيم من مزارع الأسرة."
+          />
+          <span className={s.note}>تظهر تحت اسم بسطتك للزوار. حتى 160 حرفًا.</span>
+        </label>
+
         <Field
           label={<IconLabel icon={MessageCircle} text="واتساب البسطة" />}
           value={form.whatsapp}

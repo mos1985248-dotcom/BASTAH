@@ -44,6 +44,7 @@ export const createStoreSchema = z.object({
 });
 
 export const updateStoreSchema = createStoreSchema.partial().extend({
+  shortDesc: createStoreSchema.shape.shortDesc.nullable(),
   logo: publicMediaUrl.optional(),
   coverImage: publicMediaUrl.optional(),
 });
