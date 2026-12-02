@@ -117,3 +117,29 @@
   .tiers { gap: 5px; margin-block-start: 10px; }
   .tiers li { background: var(--ui-card); border-color: var(--ui-border); min-height: 32px; font-size: clamp(10px, 3vw, 12px); }
 }
+
+/* Two distinct product-tool cards, with a compact visual summary of each workflow. */
+.card { background:linear-gradient(145deg,var(--ui-card),color-mix(in srgb,var(--ui-sand) 58%,var(--ui-card))); border-color:color-mix(in srgb,var(--ui-gold) 65%,var(--ui-border)); gap:20px; }
+.heading { min-width:0; }
+.heading h2 { font-family:var(--font-readex),sans-serif !important; font-size:clamp(26px,3vw,36px); }
+.heading h2::before { display:none; }
+.kicker { color:var(--ui-green-deep); font-size:13px; font-weight:500; margin:0 0 4px; }
+.subtitle { font-size:14px; color:var(--ui-ink-muted); line-height:1.7; margin:6px 0 0; }
+.features { border:0; padding:0; gap:14px; }
+.feature,.feature + .feature { grid-template-columns:minmax(0,1fr); border:1px solid color-mix(in srgb,var(--ui-gold) 55%,var(--ui-border)); border-radius:18px; padding:18px; background:var(--ui-card); gap:12px; }
+.feature > div { min-width:0; }
+.feature .icon { color:var(--ui-white); background:var(--ui-green-deep); border:2px double var(--ui-gold); padding:10px; border-radius:12px; width:22px; height:22px; }
+.feature h3 { font-size:19px; font-weight:500; }
+.detailLabel { margin:15px 0 7px !important; font-size:12px !important; font-weight:500; color:var(--ui-green-deep) !important; }
+.tiers,.stockSteps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:0; margin:0; list-style:none; }
+.tiers li,.stockSteps li { display:grid; place-items:center; min-width:0; min-height:42px; box-sizing:border-box; padding:7px 4px; border:1px solid color-mix(in srgb,var(--ui-gold) 40%,var(--ui-border)); border-radius:10px; color:var(--ui-green-deep); background:var(--ui-sand); font-size:12px; font-weight:500; text-align:center; line-height:1.5; }
+.tiers li:nth-child(2) { background:var(--ui-green-deep); color:var(--ui-white); border-color:var(--ui-gold); }
+@media (max-width:767px) {
+  .card { padding:15px; gap:16px; }
+  .header { align-items:center; text-align:center; }
+  .features { gap:10px; }
+  .feature,.feature + .feature { padding:14px; gap:10px; grid-template-columns:minmax(0,1fr); }
+  .feature h3 { font-size:17px; }
+  .feature .icon { padding:8px; }
+  .tiers li,.stockSteps li { font-size:11px; min-height:36px; }
+}

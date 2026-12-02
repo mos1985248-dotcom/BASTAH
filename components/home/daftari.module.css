@@ -126,3 +126,30 @@
   .title::before { margin-inline:auto; margin-block-end:7px; }
   .entry, .entry:nth-child(even) { background:color-mix(in srgb,var(--ui-card) 83%,var(--ui-sand)); border-color:color-mix(in srgb,var(--ui-gold) 35%,var(--ui-border)); }
 }
+
+/* Public ledger: cover, ruled pages and feature tiles. */
+.grid { padding:clamp(18px,3vw,32px); gap:clamp(18px,3vw,32px); border-color:color-mix(in srgb,var(--ui-gold) 65%,var(--ui-border)); }
+.copy { grid-template-columns:minmax(0,1fr); gap:12px; align-content:center; }
+.heading .title { font-family:var(--font-readex),sans-serif !important; font-size:clamp(28px,3vw,40px); }
+.heading .title::before { display:none; }
+.heading .kicker { font-size:13px; font-weight:500; color:var(--ui-green-deep); }
+.ledger { border:4px double var(--ui-gold); border-radius:18px; box-shadow:0 8px 18px rgb(51 67 39 / 8%); }
+.binding { display:block; height:24px; background-color:var(--ui-green-deep); border:0; background-image:radial-gradient(circle 4px at 50% 50%,var(--ui-gold) 90%,transparent); background-size:26px 24px; }
+.ledgerTitle { font-size:21px; padding:10px 12px; }
+.ledgerHint { margin:0; padding:10px 12px; text-align:center; color:var(--ui-ink-muted); font-size:12px; background:var(--ui-sand); }
+.entries { padding:10px; gap:8px; }
+.entry,.entry:nth-child(even) { border:1px solid color-mix(in srgb,var(--ui-gold) 38%,var(--ui-border)); border-radius:12px; min-height:66px; padding:10px; background:var(--ui-card); }
+.entry svg { box-sizing:content-box; padding:7px; width:19px; height:19px; color:var(--ui-white); background:var(--ui-green-deep); border-radius:10px; flex:none; }
+.entryLabel { font-size:13px; font-weight:500; line-height:1.6; }
+.leader { display:none; }
+@media (min-width:900px) { .grid { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; } }
+@media (max-width:767px) {
+  .grid { padding:15px; gap:16px; }
+  .copy,.heading { text-align:center; }
+  .heading .kicker { justify-content:center; }
+  .entries { grid-template-columns:repeat(2,minmax(0,1fr)); padding:8px; gap:7px; }
+  .entry,.entry:nth-child(even) { flex-direction:column; justify-content:center; text-align:center; min-height:98px; padding:8px 4px; gap:6px; }
+  .entryLabel { font-size:12px; }
+  .band { margin-top:22px; }
+}
+@media (max-width:350px) { .entry,.entry:nth-child(even) { min-height:110px; } }
