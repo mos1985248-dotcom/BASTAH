@@ -83,8 +83,9 @@ export const colors = {
     terracotta: "#A33F25",
     terracottaWash: "#F9E5D5",
     // Shared market ticket surface and perforation edge.
-    ticketBorder: "#C2A478",
-    ticketIvory: "#FFFDF9",
+    ticketBorder: "#A98656",
+    ticketIvory: "#FFFDF8",
+    ticketShadow: "rgba(92, 66, 36, 0.08)",
   },
 
   // ─────────────────────────────────────────

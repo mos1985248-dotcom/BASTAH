@@ -4,9 +4,10 @@
   --tag-photo:clamp(72px,22vw,96px);
   --tag-edge:var(--ui-ticket-border);
   --tag-divider:var(--tag-edge);
-  --tag-stroke:1.5px;
+  --tag-stroke:2px;
+  --tag-divider-stroke:1.5px;
   --tag-ivory:var(--ui-ticket-ivory);
-  --tag-shadow:0 2px 6px color-mix(in srgb,var(--ui-ticket-border) 22%,transparent);
+  --tag-shadow:0 3px 10px var(--ui-ticket-shadow);
   --tag-olive:color-mix(in srgb,var(--ui-green) 16%,color-mix(in srgb,var(--ui-gold) 14%,var(--ui-sand)));
   display:flex; flex-direction:row; align-items:stretch; height:100%; box-sizing:border-box;
   min-inline-size:0; min-block-size:108px;
@@ -47,10 +48,10 @@
 .foot {
   position:relative; flex:0 0 clamp(76px,23vw,108px); min-inline-size:0; box-sizing:border-box;
   display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px;
-  padding:10px 5px; border-inline-start:var(--tag-stroke) dashed var(--tag-divider); text-align:center;
+  padding:10px 5px; border-inline-start:var(--tag-divider-stroke) dashed var(--tag-divider); text-align:center;
 }
 .foot::before,.foot::after {
-  content:""; position:absolute; inset-inline-start:calc(-6px - var(--tag-stroke) / 2); inline-size:12px; block-size:7px;
+  content:""; position:absolute; inset-inline-start:calc(-6px - var(--tag-divider-stroke) / 2); inline-size:12px; block-size:7px;
   box-sizing:border-box; border:var(--tag-stroke) solid var(--tag-edge);
   background:var(--ui-sand); pointer-events:none;
 }
@@ -64,7 +65,7 @@
 .saleCard .foot {
   gap:3px; padding-block:7px;
   background:var(--ui-terracotta-wash);
-  border-start-end-radius:13px; border-end-end-radius:13px;
+  border-start-end-radius:12px; border-end-end-radius:12px;
 }
 .saleCard .compare { text-decoration-color:var(--ui-terracotta); text-decoration-thickness:1.5px; }
 .saleCard .price {
@@ -88,7 +89,7 @@
 .fav:hover { color:var(--ui-ink); }
 .favOn { color:var(--ui-danger); }
 .fav:focus-visible { outline:2px solid var(--ui-gold); outline-offset:1px; }
-.skeleton { display:flex; align-items:center; min-inline-size:0; min-block-size:108px; overflow:hidden; border-radius:14px; border:1.5px solid var(--ui-ticket-border); background:var(--ui-ticket-ivory); padding:8px; box-sizing:border-box; }
+.skeleton { display:flex; align-items:center; min-inline-size:0; min-block-size:108px; overflow:hidden; border-radius:14px; border:2px solid var(--ui-ticket-border); background:var(--ui-ticket-ivory); padding:8px; box-sizing:border-box; }
 .skeleton > :first-child { flex:0 0 80px; inline-size:80px !important; block-size:80px !important; height:80px !important; border-radius:10px !important; }
 .skeletonBody { display:flex; flex:1; min-inline-size:0; flex-direction:column; gap:8px; padding:8px; }
 @media (min-width:768px) {

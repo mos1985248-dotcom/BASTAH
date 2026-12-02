@@ -97,11 +97,12 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
       place(button, preferredPosition.current);
     };
     let frame = 0;
-    const zones = Array.from(document.querySelectorAll<HTMLElement>("[data-munira-clear]"));
-    const onScroll = () => {
-      if (!zones.length || frame) return;
+    let zones = Array.from(document.querySelectorAll<HTMLElement>("[data-munira-clear]"));
+    const schedule = () => {
+      if (frame) return;
       frame = window.requestAnimationFrame(() => { frame = 0; constrain(); });
     };
+    const onScroll = () => { if (zones.length) schedule(); };
     constrain();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", constrain);
@@ -112,6 +113,17 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(constrain) : null;
     if (nav) observer?.observe(nav);
     zones.forEach(zone => observer?.observe(zone));
+    // Storefront products can mount after the initial loading shell. Track newly
+    // mounted protected regions so the floating portrait never covers their cards.
+    const mutation = typeof MutationObserver !== "undefined" ? new MutationObserver(() => {
+      const next = Array.from(document.querySelectorAll<HTMLElement>("[data-munira-clear]"));
+      if (next.length === zones.length && next.every((zone, index) => zone === zones[index])) return;
+      zones.forEach(zone => observer?.unobserve(zone));
+      zones = next;
+      zones.forEach(zone => observer?.observe(zone));
+      schedule();
+    }) : null;
+    mutation?.observe(document.body, { childList: true, subtree: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
@@ -120,6 +132,7 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
       viewport?.removeEventListener("resize", constrain);
       viewport?.removeEventListener("scroll", constrain);
       observer?.disconnect();
+      mutation?.disconnect();
     };
   }, [place]);
 
