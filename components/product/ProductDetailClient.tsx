@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, UserRound, ShoppingBag } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { useProductPurchase } from "@/hooks/useProductPurchase";
 import { t } from "@/theme";
@@ -54,10 +54,11 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
 
   const purchase = useProductPurchase(product, id);
   const [guestOpen, setGuestOpen] = useState(false);
+  const [choiceOpen, setChoiceOpen] = useState(false);
   const guestEnabled = process.env.NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED === "true";
   const buyNow = () => {
     if (purchase.userLoading || purchase.maxQty < 1) return;
-    if (guestEnabled && !purchase.user) { setGuestOpen(true); return; }
+    if (guestEnabled && !purchase.user) { setChoiceOpen(true); return; }
     void purchase.handleBuyNow();
   };
 
@@ -119,6 +120,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
                 checkingOut={purchase.checkingOut}
                 error={purchase.checkoutError}
                 showGuestCheckout={guestEnabled && !purchase.userLoading && !purchase.user}
+                onGuestCheckout={() => { if (!purchase.userLoading && !purchase.user && guestEnabled && purchase.maxQty > 0) setGuestOpen(true); }}
                 showDisabledGuestCheckout={!guestEnabled && !purchase.userLoading && !purchase.user}
               />
               <ProductStoreCard store={product.store} redirectPath={`/products/${id}`} />
@@ -148,6 +150,22 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
         </main>
       </div>
 
+      {guestEnabled && choiceOpen && !purchase.user && (
+        <GuestCheckoutDialog label="اختر طريقة الشراء" onClose={() => setChoiceOpen(false)}>
+          <section className={s.checkoutChoice} dir="rtl">
+            <h2>كيف ترغب في إتمام الشراء؟</h2>
+            <p>اختر الطريقة الأنسب لك.</p>
+            <a className={s.choicePrimary} href={`/login?redirect=${encodeURIComponent(`/products/${id}`)}`}>
+              <UserRound size={20} aria-hidden="true" />
+              <span>تسجيل الدخول<small>لديك حساب؟ تابع باستخدام حسابك.</small></span>
+            </a>
+            <button type="button" className={s.choiceSecondary} onClick={() => { setChoiceOpen(false); setGuestOpen(true); }}>
+              <ShoppingBag size={20} aria-hidden="true" />
+              <span>الشراء كزائر<small>تابع دون إنشاء حساب.</small></span>
+            </button>
+          </section>
+        </GuestCheckoutDialog>
+      )}
       {guestEnabled && guestOpen && !purchase.user && (
         <GuestCheckoutDialog onClose={() => setGuestOpen(false)}>
           <GuestCheckoutForm key={`${id}-${purchase.selectedVariantId}-${purchase.qty}`} storeId={product.store.id}

@@ -24,6 +24,7 @@ interface Props {
   checkingOut: boolean;
   error: string;
   showGuestCheckout?: boolean;
+  onGuestCheckout?: () => void;
   showDisabledGuestCheckout?: boolean;
 }
 
@@ -87,7 +88,7 @@ export default function ProductPurchasePanel(p: Props) {
         </button>
         {p.showGuestCheckout && (
           <div className={s.guestOption}>
-            <button type="button" className={`${s.btn} ${s.guestBuy}`} onClick={p.onBuyNow} disabled={outOfStock || busy}>
+            <button type="button" className={`${s.btn} ${s.guestBuy}`} onClick={p.onGuestCheckout} disabled={outOfStock || busy}>
               اشترِ كزائر
             </button>
             <p className={s.guestUnavailable}>لا تحتاج إلى إنشاء حساب.</p>
