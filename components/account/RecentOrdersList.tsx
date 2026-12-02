@@ -5,7 +5,7 @@ import s from "./account.module.css";
 
 export interface BuyerOrder {
   id: string; orderNumber: string; status: string; total: number; createdAt: string;
-  store: { nameAr: string; slug: string };
+  store: { nameAr: string; nameEn?: string|null; slug: string };
   items: { nameAr: string }[];
 }
 
