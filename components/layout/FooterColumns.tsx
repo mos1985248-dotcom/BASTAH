@@ -8,14 +8,14 @@ const COLUMNS = [
       { href: "/about", label: "من نحن" },
       { href: "/story", label: "قصتنا" },
       { href: "/pricing", label: "الأسعار" },
-      { href: "/register", label: "ابدأ متجرك" },
+      { href: "/register", label: "ابدأ بسطتك" },
       { href: "/blog", label: "المدونة" },
     ],
   },
   {
     title: "روابط سريعة",
     links: [
-      { href: "/marketplace", label: "تصفح المتاجر" },
+      { href: "/marketplace?view=stores#stores", label: "ممشى البسطات" },
       { href: "/marketplace#categories", label: "الأقسام" },
       { href: "/offers", label: "العروض" },
       { href: "/login", label: "تسجيل الدخول" },
