@@ -87,6 +87,7 @@ function MarketplaceContent() {
               <h2 id="market-stores-heading" className={s.storesTitle} style={{ fontFamily: t.typography.fontFamily.display }}>
                 ممشى البسطات
               </h2>
+              <p className={s.walkwayWelcome}>يا هلا.. مرّ على البسطات وشوف اللي يطيب خاطرك</p>
               <SortBar total={stores.pagination.total} unit="بسطة" />
               <StoreGrid stores={stores.items} loading={stores.loading} error={stores.error} onRetry={() => stores.load(1)} />
             </section>
