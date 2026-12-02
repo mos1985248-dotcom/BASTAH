@@ -8,6 +8,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { useCurrentUser } from "@/app/providers";
 import { uiVars } from "@/components/ui/vars";
 import s from "./public-munira.module.css";
+import PublicMuniraLauncher from "./PublicMuniraLauncher";
 
 const Modal = dynamic(() => import("@/components/ui/BastahModal"), { ssr: false });
 type Mode = "ask" | "draft" | "support";
@@ -124,9 +125,7 @@ export default function PublicMunira() {
   }
 
   return <div style={uiVars}>
-    <button id="public-munira-launch" type="button" className={s.launch} aria-haspopup="dialog" onClick={() => { setOpened(true); setOpen(true); }}>
-      <MessageCircle size={21} aria-hidden="true"/>اسأل منيرة
-    </button>
+    <PublicMuniraLauncher onOpen={() => { setOpened(true); setOpen(true); }} />
     {opened && <Modal open={open} label="اسأل منيرة" onClose={() => setOpen(false)} compactMobile chatLayout>
       <div className={s.chat}>
         <header className={s.profile}>
