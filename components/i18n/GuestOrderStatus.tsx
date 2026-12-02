@@ -67,7 +67,7 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
         <h2>{tr("متابعة طلب الزائر","Track guest order")}</h2>
         {error ? <p role="alert">{tr("الطلب غير متاح في هذه الجلسة.","This order is unavailable in this browser session.")}</p> : order ? (
           <div role="status">
-            <p>رقم الطلب <bdi>{order.orderNumber}</bdi></p>
+            <p>{tr("رقم الطلب","Order number")} <bdi>{order.orderNumber}</bdi></p>
             <p>{(english?statusEn:states)[order.status] ?? order.status}</p>
             <div className={s.productList}>{order.items?.map(item => <GuestProductSummary key={`${item.productId}:${item.variantId ?? ""}`} item={{ ...item, variantId: item.variantId ?? undefined, name: item.nameAr }} showStock={false} english={english} />)}</div>
             <p>{tr("الإجمالي","Total")} {order.total.toFixed(2)} {english?"SAR":"ر.س"}</p>
@@ -87,7 +87,7 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
                   <p>{tr("حوّل المبلغ إلى حساب البسطة، ثم أرفق الإيصال.","Transfer the amount to the shop’s account, then attach your receipt.")}</p>
                   <p>{tr("البنك:","Bank:")} {order.bankAccount.bankName}</p>
                   <p>{tr("اسم صاحب الحساب:","Account holder:")} {order.bankAccount.accountHolder}</p>
-                  <p>الآيبان: <bdi>{order.bankAccount.iban}</bdi></p>
+                  <p>{tr("الآيبان:","IBAN:")} <bdi>{order.bankAccount.iban}</bdi></p>
                   <label>{tr("الرقم المرجعي","Reference number")}<input value={reference} maxLength={100} onChange={e => setReference(e.target.value)} disabled={busy} /></label>
                   <label>{tr("صورة الإيصال","Receipt image")}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files?.[0] ?? null)} disabled={busy} /></label>
                   {uploadError && <p role="alert">{uploadError}</p>}
