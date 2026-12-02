@@ -564,3 +564,28 @@
   .walkwayHomeHeader { flex-direction: column; align-items: center; gap: 12px; margin-block-end: 20px; text-align: center; }
   .walkwayHomeHeader .all { justify-content: center; }
 }
+/* Mobile homepage: reuse the market entrance and its heritage palette. */
+.mobileGateWrap { display: none; }
+@media (max-width: 767px) {
+  .laneWrap {
+    border: 1px solid var(--ui-border); border-radius: 18px;
+    padding: 0 4px 4px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ui-gold) 13%, var(--ui-sand)), var(--ui-sand) 16%, var(--ui-sand) 84%, color-mix(in srgb, var(--ui-gold) 13%, var(--ui-sand)));
+  }
+  .mobileGateWrap {
+    --gate-clay: color-mix(in srgb, var(--ui-gold) 42%, var(--ui-sand));
+    --gate-edge: color-mix(in srgb, var(--ui-gold) 60%, var(--ui-ink));
+    display: block; position: relative; padding-top: 24px;
+  }
+  .mobileGateWrap::before {
+    content: ""; position: absolute; inset-inline: 4px; top: 4px; height: 19px; pointer-events: none;
+    background:
+      linear-gradient(var(--ui-ink-muted), var(--ui-ink-muted)) top / 100% 1px no-repeat,
+      conic-gradient(from 150deg at 16.667% 2px, var(--ui-green) 0 60deg, transparent 0) 0 0 / 72px 18px repeat-x,
+      conic-gradient(from 150deg at 50% 2px, var(--ui-gold) 0 60deg, transparent 0) 0 0 / 72px 18px repeat-x,
+      conic-gradient(from 150deg at 83.333% 2px, var(--ui-green-deep) 0 60deg, transparent 0) 0 0 / 72px 18px repeat-x;
+  }
+  .lane { padding-block-start: 0; }
+  .lane::before { inset-block-start: 0; }
+}
+@media (max-width: 359px) { .laneWrap { padding-inline: 2px; } }
