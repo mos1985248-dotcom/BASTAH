@@ -198,3 +198,9 @@
   .heritageGate { margin-inline: -2px; }
   .welcomeSign { padding-block: 5px; }
 }
+
+/* Breathing room between the count, bunting, and the heritage arch. */
+@media (max-width: 767px) {
+  .storesSection .walkway { margin-block-start: 10px; padding-block-start: 36px; }
+  .storesSection .walkway .bunting { top: 10px; }
+}

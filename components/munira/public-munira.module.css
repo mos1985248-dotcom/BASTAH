@@ -99,3 +99,12 @@
   }
   .launch { border-color: color-mix(in srgb, var(--ui-gold) 65%, var(--ui-white)); box-shadow: 0 4px 14px rgb(0 0 0 / 25%), 0 1px 3px rgb(0 0 0 / 15%); }
 }
+
+/* Walkway only: preserve the existing launcher and leave a gap above navigation. */
+@media (max-width: 767px) {
+  body:has([data-market-walkway]) .launch {
+    inset-block-end: calc(var(--home-bottom-nav-space, calc(72px + env(safe-area-inset-bottom, 0px))) + 10px);
+    border: 1px solid color-mix(in srgb, var(--ui-gold) 65%, var(--ui-white));
+    box-shadow: 0 4px 14px rgb(0 0 0 / 25%), 0 1px 3px rgb(0 0 0 / 15%);
+  }
+}
