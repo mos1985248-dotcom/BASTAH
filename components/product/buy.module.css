@@ -86,3 +86,15 @@
 @media (min-width: 1024px) {
   .name { font-size: clamp(24px, 2.3vw, 28px); }
 }
+
+/* Guest checkout remains explicitly discoverable without competing with the fixed buy action. */
+.guestOption { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.guestBuy { width: 100%; box-sizing: border-box; background: var(--ui-sand); color: var(--ui-green-deep); border-color: var(--ui-border); font-size: 14px; font-weight: 500; min-height: 44px; }
+.guestBuy:hover:not(:disabled) { border-color: var(--ui-green); }
+.guestOption .guestUnavailable { margin: 0; }
+@media (max-width: 900px) {
+  /* Same breakpoint as StickyBuyBar: one primary buy action on mobile. */
+  .buttons .btnBuy { display: none; }
+  .buttons .btnCart { min-height: 44px; font-size: 14px; font-weight: 500; }
+  .buttons { margin-top: 14px; }
+}
