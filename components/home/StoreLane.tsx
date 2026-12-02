@@ -5,6 +5,7 @@ import { useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import s from "./stalls.module.css";
 import DesktopHeritageGate from "@/components/marketplace/DesktopHeritageGate";
+import MobileHeritageGate from "@/components/marketplace/MobileHeritageGate";
 
 export default function StoreLane({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -20,6 +21,7 @@ export default function StoreLane({ children }: { children: ReactNode }) {
   return (
     <div className={s.laneWrap}>
       <DesktopHeritageGate />
+      <div className={s.mobileGateWrap}><MobileHeritageGate /></div>
       <div ref={ref} className={s.lane} tabIndex={0} role="group" aria-label="بسطات السوق" data-home-reveal-group>
         {children}
       </div>
