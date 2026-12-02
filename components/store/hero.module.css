@@ -120,3 +120,23 @@
   .bio { margin-block-start: 11px; margin-inline: auto; padding-block: 9px; padding-inline: 12px; }
   .bio .desc { font-size: 13px; line-height: 1.85; }
 }
+
+/* Local storefront signature: wrap without clipping the location or shipping text. */
+.locationMeta {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 7px;
+  min-inline-size: 0; max-inline-size: 100%;
+}
+.locationMeta .metaItem { min-inline-size: 0; max-inline-size: 100%; }
+.locationMeta .metaItem svg { flex: none; }
+.locationMeta .metaItem bdi { min-inline-size: 0; overflow-wrap: anywhere; }
+.localLabel {
+  display: inline-block; max-inline-size: 100%; box-sizing: border-box;
+  padding: 2px 7px; border: 1px solid var(--ui-border); border-radius: var(--ui-pill);
+  background: color-mix(in srgb, var(--ui-gold) 9%, var(--ui-card));
+  color: var(--ui-ink-muted); font-size: 11px; font-weight: 500; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .locationMeta { justify-content: center; gap: 3px 6px; }
+  .localLabel { padding-inline: 6px; }
+}

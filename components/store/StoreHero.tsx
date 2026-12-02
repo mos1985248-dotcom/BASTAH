@@ -6,6 +6,7 @@ import { uiVars } from "@/components/ui/vars";
 import { useStoreFollow } from "@/hooks/useStoreFollow";
 import { yearsActiveFrom } from "@/lib/store-helpers";
 import { storeBioLabel } from "@/lib/store-bio-label";
+import { storeLocalLabel } from "@/lib/store-local-label";
 import StoreInfoGrid from "./StoreInfoGrid";
 import StoreHeroActions from "./StoreHeroActions";
 import type { StoreDetail } from "./types";
@@ -23,6 +24,7 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
   const initial = store.nameAr.trim().charAt(0);
   const info = store.publicInfo;
   const bioLabel = storeBioLabel(store);
+  const localLabel = storeLocalLabel(store);
   const video = resolveStoreVideo(info?.videoUrl);
 
   const stats: { value: string; label: string }[] = [
@@ -54,10 +56,12 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
             </h1>
             <span className={s.nameOrnament} aria-hidden="true" />
             <p className={s.meta}>
-              <span className={s.metaItem}>
-                <MapPin size={15} strokeWidth={1.9} aria-hidden="true" />
-                {store.city ?? "المملكة العربية السعودية"}
-                {store.region ? `، ${store.region}` : ""}
+              <span className={s.locationMeta}>
+                <span className={s.metaItem}>
+                  <MapPin size={15} strokeWidth={1.9} aria-hidden="true" />
+                  <bdi>{store.city ?? "المملكة العربية السعودية"}{store.region ? `، ${store.region}` : ""}</bdi>
+                </span>
+                <bdi className={s.localLabel}>{localLabel}</bdi>
               </span>
               <span className={s.metaItem}>
                 <Truck size={15} strokeWidth={1.9} aria-hidden="true" />
