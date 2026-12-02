@@ -23,6 +23,7 @@ interface Props {
   addedToCart: boolean;
   checkingOut: boolean;
   error: string;
+  showGuestCheckout?: boolean;
   showDisabledGuestCheckout?: boolean;
 }
 
@@ -84,6 +85,14 @@ export default function ProductPurchasePanel(p: Props) {
           {p.addedToCart ? <Check size={18} strokeWidth={2.2} aria-hidden="true" /> : <ShoppingBag size={18} strokeWidth={1.8} aria-hidden="true" />}
           {p.addingToCart ? "جاري الإضافة..." : p.addedToCart ? "أُضيف للسلة" : "أضف إلى السلة"}
         </button>
+        {p.showGuestCheckout && (
+          <div className={s.guestOption}>
+            <button type="button" className={`${s.btn} ${s.guestBuy}`} onClick={p.onBuyNow} disabled={outOfStock || busy}>
+              اشترِ كزائر
+            </button>
+            <p className={s.guestUnavailable}>لا تحتاج إلى إنشاء حساب.</p>
+          </div>
+        )}
         {p.showDisabledGuestCheckout && (
           <>
             <button type="button" className={`${s.btn} ${s.btnCart}`} disabled aria-describedby="guest-checkout-availability">
