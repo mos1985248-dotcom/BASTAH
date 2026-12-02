@@ -9,10 +9,11 @@ import type { EditableStoreData, SettingsForm } from "./types";
 
 export function useStoreSettings(
   store: EditableStoreData,
-  onSaved?: (saved: { nameAr: string }) => void,
+  onSaved?: (saved: Pick<EditableStoreData, "nameAr" | "shortDesc">) => void,
 ) {
   const [form, setForm] = useState<SettingsForm>({
     nameAr: store.nameAr ?? "",
+    shortDesc: store.shortDesc ?? "",
     logo: store.logo ?? "",
     coverImage: store.coverImage ?? "",
     whatsapp: store.whatsapp ?? "",
@@ -119,10 +120,11 @@ export function useStoreSettings(
       return;
     }
 
+    const identity = { nameAr: form.nameAr.trim(), shortDesc: form.shortDesc.trim() || null };
     try {
       await Promise.all([
         api.patch(`/api/stores/${store.slug}`, {
-          nameAr: form.nameAr.trim(),
+          ...identity,
           whatsapp: form.whatsapp || undefined,
           city: form.city || undefined,
           latitude: hasCoords ? Number(form.latitude) : undefined,
@@ -142,7 +144,7 @@ export function useStoreSettings(
         }),
       ]);
       setSavedMsg("تم حفظ التغييرات بنجاح، وستظهر على صفحة بسطتك مباشرة.");
-      onSaved?.({ nameAr: form.nameAr.trim() });
+      onSaved?.(identity);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "تعذّر حفظ التغييرات.");
     } finally {
