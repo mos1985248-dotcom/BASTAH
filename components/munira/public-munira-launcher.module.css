@@ -29,3 +29,13 @@
 @media (max-width: 767px) {
   .launch[data-blocked="true"] { opacity: 0; pointer-events: none; }
 }
+
+/* On the homepage, show the real portrait in the desktop launch button too. */
+@media (min-width: 768px) {
+  body:has(#munira-heading) .launch { padding-block: 4px; padding-inline: 6px 14px; }
+  body:has(#munira-heading) .avatar {
+    display:block; order:-1; inline-size:38px; block-size:38px; flex:none;
+    object-fit:cover; border-radius:50%; border:1px solid var(--ui-gold); pointer-events:none;
+  }
+  body:has(#munira-heading) .desktop svg { display:none; }
+}

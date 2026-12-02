@@ -8,6 +8,7 @@ import {
   Tag,
   type LucideIcon,
 } from "lucide-react";
+import Image from "next/image";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import MuniraChat from "./MuniraChat";
@@ -32,10 +33,17 @@ export default function MuniraShowcase() {
       <div className={`${s.card} ${s.showcase}`}>
         <div className={s.copy}>
           <div className={s.intro} data-home-reveal>
-            <p className={s.kicker}>رفيقة بسطتك</p>
-            <h2 id="munira-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
-              منيرة
-            </h2>
+            <div className={s.portraitHeading}>
+              <span className={s.showcasePortrait}>
+                <Image src="/images/munira-avatar.png" alt="صورة منيرة" width={128} height={128} sizes="(max-width: 767px) 70px, 84px" />
+              </span>
+              <div>
+                <p className={s.kicker}>رفيقة بسطتك</p>
+                <h2 id="munira-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
+                  منيرة
+                </h2>
+              </div>
+            </div>
             <p className={s.lead}><MerchantToolCopy desktop="مساعدتك الذكية في إدارة بسطتك ومتابعة مبيعاتك" mobile="منيرة مساعدتك الذكية كل يوم. تساعدك تكتب وصف يشوّق الزبون، وتقترح لك أسماء مرتّبة، وتنسّق صورك، وتخلّيك تتابع مبيعاتك بسهولة." /></p>
           </div>
 

@@ -157,3 +157,20 @@ button.cta { border: 0; font-family: inherit; cursor: pointer; }
   .showcase .cta { width:100%; box-sizing:border-box; }
   .showcase .chatHead { padding:12px; }
 }
+
+/* Use the existing Munira portrait, rather than a generic assistant symbol. */
+.portraitHeading { display:flex; align-items:center; gap:14px; margin-block-end:12px; }
+.portraitHeading > div { min-inline-size:0; }
+.showcasePortrait {
+  display:block; flex:none; overflow:hidden; box-sizing:border-box;
+  inline-size:84px; block-size:84px; border-radius:50%;
+  border:3px double var(--ui-gold); background:var(--ui-green-deep);
+}
+.showcasePortrait img { display:block; inline-size:100%; block-size:100%; object-fit:cover; }
+.showcase .portraitHeading .title { margin-block-end:0; }
+@media(max-width:767px) {
+  .portraitHeading { justify-content:center; gap:10px; margin-block-end:9px; }
+  .showcasePortrait { inline-size:70px; block-size:70px; }
+  .portraitHeading > div { text-align:start; }
+  .showcase .portraitHeading .title { text-align:start; }
+}
