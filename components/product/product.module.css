@@ -43,3 +43,14 @@
 @media (min-width: 1024px) {
   .sectionTitle, .compactSectionTitle { font-size: var(--type-section); }
 }
+
+/* Purchase method choice: existing native modal, separate from order form. */
+.checkoutChoice { display: grid; gap: 12px; padding: 24px 18px 18px; color: var(--ui-ink); font-family: var(--font-readex), sans-serif; }
+.checkoutChoice h2 { margin: 0; padding-inline-end: 38px; font-size: 20px; line-height: 1.6; font-weight: 500; color: var(--ui-green-deep); }
+.checkoutChoice p { margin: 0 0 6px; font-size: 13px; color: var(--ui-ink-muted); }
+.choicePrimary, .choiceSecondary { display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--ui-gold); text-align: start; font: inherit; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.choicePrimary { background: var(--ui-green-deep); color: var(--ui-white); }
+.choiceSecondary { background: var(--ui-sand); color: var(--ui-green-deep); }
+.choicePrimary svg, .choiceSecondary svg { flex: none; }
+.checkoutChoice small { display: block; font-size: 12px; font-weight: 400; line-height: 1.6; margin-top: 4px; }
+.choicePrimary:focus-visible, .choiceSecondary:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
