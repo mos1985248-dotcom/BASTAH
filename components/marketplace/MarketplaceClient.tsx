@@ -73,7 +73,7 @@ function MarketplaceContent() {
               <ProductGrid products={products.items} loading={products.loading} error={products.error} onRetry={() => products.load(1)} />
             </>
           ) : (
-            <section id="stores" aria-labelledby="market-stores-heading" className={s.storesSection}>
+            <section id="stores" data-market-walkway="" aria-labelledby="market-stores-heading" className={s.storesSection}>
               <h2 id="market-stores-heading" className={s.storesTitle} style={{ fontFamily: t.typography.fontFamily.display }}>
                 ممشى البسطات
               </h2>
