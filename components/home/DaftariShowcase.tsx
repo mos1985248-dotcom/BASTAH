@@ -40,7 +40,7 @@ export default function DaftariShowcase() {
         <div className={s.ledger}>
           <div className={s.binding} aria-hidden="true" />
           <p className={s.ledgerTitle} style={{ fontFamily: t.typography.fontFamily.display }} aria-hidden="true">
-            دفتر المتجر
+            دفتر البسطة
           </p>
           <div className={s.entries} role="list" aria-label="ما يتيحه دفاتري">
             {ENTRIES.map(({ Icon, label, mobile }) => (
