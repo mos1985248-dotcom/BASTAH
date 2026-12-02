@@ -63,3 +63,10 @@
 .stickyCart:disabled { opacity:.55; cursor:not-allowed; }
 .stickyCart:focus-visible { outline:2px solid var(--ui-gold); outline-offset:2px; }
 @media(max-width:767px) { .sticky { padding:8px 12px; gap:8px; } .stickyBuy { font-size:14px; font-weight:500; min-height:48px; } }
+
+/* Related products: balanced two-column rows, including a single centered card. */
+@media (max-width: 767px) {
+  .related { align-items: stretch; grid-auto-rows: 1fr; }
+  .related > * { min-width: 0; }
+  .related > :only-child { grid-column: 1 / -1; justify-self: center; width: calc((100% - 12px) / 2); }
+}
