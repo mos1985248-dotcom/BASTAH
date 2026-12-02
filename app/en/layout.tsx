@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { uiVars } from "@/components/ui/vars";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
+import EnglishDocument from "@/components/i18n/EnglishDocument";
+import { SOCIAL_LINKS } from "@/lib/social-links";
+import s from "./english.module.css";
+
+export const metadata: Metadata = {
+  title: { default:"Bastah Mart | Authentic Saudi Creations", template:"%s | Bastah Mart" },
+  description:"Discover Saudi artisan products and local family businesses in a heritage-inspired marketplace.",
+  openGraph:{locale:"en_US",alternateLocale:"ar_SA",siteName:"Bastah Mart",type:"website"},
+  // Keep the unfinished English experience out of search until the entire buying journey is localized.
+  robots:{index:false,follow:false},
+};
+const links = [
+  { title:"Discover Bastah Mart", items:[["/en/about","About us"],["/en/story","Our story"],["/en/pricing","Seller plans"],["/blog","Blog (Arabic)"],["/register","Open a shop (Arabic)"]] },
+  { title:"Explore", items:[["/marketplace?view=stores#stores","Heritage Souk (Arabic)"],["/en#categories","Shop by category"],["/offers","Offers (Arabic)"],["/login","Sign in (Arabic)"]] },
+  { title:"Help", items:[["/en/faq","Frequently asked questions"],["/dashboard/support","Support (Arabic)"],["/reset-password","Reset password (Arabic)"]] },
+  { title:"Legal", items:[["/en/terms","Terms and conditions"],["/en/privacy","Privacy policy"],["/en/shipping-policy","Shipping and delivery"],["/en/returns-policy","Returns and cancellations"],["/en/payment-policy","Payment policy"]] },
+];
+export default function EnglishLayout({children}:{children:React.ReactNode}) {
+  return <div lang="en" dir="ltr" className={s.shell} style={uiVars}>
+    <EnglishDocument />
+    <header className={s.header}>
+      <div className={s.top}><span>Safe delivery within available service areas in Saudi Arabia</span><LanguageSwitch english /></div>
+      <div className={s.nav}><a href="/en" className={s.brand}><Image src="/images/logo-icon.png" alt="" width={38} height={38}/> <strong>Bastah Mart</strong></a>
+      <nav aria-label="Main navigation"><a href="/en">Home</a><a href="/en#souk">The Souk</a><a href="/en#categories">Categories</a><a href="/en/story">Our story</a><a href="/en/faq">Help</a></nav>
+      <a href="/account" className={s.account}>Account (Arabic)</a></div>
+    </header>
+    <main className={s.main} id="english-main">{children}</main>
+    <footer className={s.footer}>
+      <div className={s.footerInner}><div className={s.footerBrand}><Image src="/images/logo-icon.png" alt="" width={44} height={44}/><h2>Bastah Mart</h2><p>A Saudi marketplace bringing family businesses, artisans and their authentic creations together in the spirit of a traditional souk.</p><LanguageSwitch english /></div>
+      {links.map(group=><nav key={group.title} aria-label={group.title}><h2>{group.title}</h2>{group.items.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav>)}</div>
+      <div className={s.footerBottom}><span>Bastah Mart © 2026. All rights reserved.</span><div>{Object.entries(SOCIAL_LINKS).filter(([,url])=>Boolean(url)).map(([name,url])=><a key={name} href={String(url)} target="_blank" rel="noopener noreferrer">{name}</a>)}</div></div>
+    </footer>
+  </div>;
+}
