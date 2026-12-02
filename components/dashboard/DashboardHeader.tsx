@@ -52,7 +52,7 @@ export default function DashboardHeader({
         )}
         <a href={`/store/${storeSlug}`} className={s.hbtn}>
           <ExternalLink size={16} strokeWidth={1.9} aria-hidden="true" />
-          انظر كيف تبدو بسطتك
+          معاينة البسطة
         </a>
       </div>
     </section>

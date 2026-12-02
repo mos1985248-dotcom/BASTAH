@@ -91,9 +91,23 @@
 @media (max-width: 600px) {
   .page { padding: 14px 12px 24px; gap: 12px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .kpi { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  .kpi {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 4px 6px;
+    align-content: start;
+    padding: 10px 12px;
+  }
+  .kpiBody { display: contents; }
+  .kpiIcon { width: 26px; height: 26px; }
+  .kpiIcon svg { width: 16px; height: 16px; }
+  .kpiLabel { grid-column: 2; }
+  .kpiValue, .chg, .zeroMessage { grid-column: 1 / -1; justify-self: start; }
+  .kpiValue { overflow-wrap: anywhere; max-width: 100%; }
+
   .kpis > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .kpi:last-child:nth-child(odd) { flex-direction: row; align-items: center; }
+  .kpi:last-child:nth-child(odd) { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .kpi:last-child:nth-child(odd) .kpiValue { grid-column: 3; }
   .kpiValue { font-size: 20px; }
   .desktopChange, .previewLink { display: none; }
   .zeroMessage {
@@ -106,11 +120,25 @@
     font-size: 12px;
     line-height: 1.6;
   }
-  .hName { font-size: 26.5px; }
-  .hActions, .hbtn { width: 100%; justify-content: center; }
+  .header { order: -3; padding: 10px 14px; gap: 6px 12px; }
+  .header > div:first-child { flex: 1 1 128px; min-width: 0; }
+  .hName { font-size: 21px; overflow-wrap: anywhere; }
+  .hStatus { min-height: 28px; margin-top: 2px; }
+  .hActions { max-width: 100%; }
+  .hbtn { justify-content: center; padding-inline: 12px; font-size: 13px; }
+  .page > .err { order: -2; }
   .mini { grid-template-columns: minmax(0, 1fr); }
-  .actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-  .act { flex: none; }
+  .actions {
+    order: -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 16px) / 3);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .act { justify-content: center; padding-inline: 4px; gap: 4px; font-size: 13px; scroll-snap-align: start; }
+  .act:first-child { background: var(--ui-green-deep); color: var(--ui-white); }
+  .act:first-child svg { color: var(--ui-white); }
 }
 @media (prefers-reduced-motion: reduce) { .act { transition: none; } }
 /* basita-font-scale: applied */
