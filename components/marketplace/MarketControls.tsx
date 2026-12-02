@@ -28,7 +28,7 @@ export default function MarketControls({
     { id: "stores", label: "ممشى البسطات" },
   ];
   return (
-    <div className={s.controls} id="categories">
+    <div className={s.controls} id="categories" data-munira-clear="">
       <div className={s.tabs} role="tablist" aria-label="عرض السوق">
         {tabs.map((tab) => (
           <button
