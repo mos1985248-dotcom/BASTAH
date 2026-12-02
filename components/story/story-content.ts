@@ -101,7 +101,7 @@ export const BLOCKS_BEFORE: StoryBlockData[] = [
 ];
 
 export const EXPERIENCE = {
-  eyebrow: "تجربة المتجر",
+  eyebrow: "تجربة البسطة",
   title: "البسطة ليست مجرد قائمة منتجات",
   lead: "لكل بسطة مساحة تحكي قصتها بصورها وذاكرتها وهويتها، لا مجرد صفحة أسعار.",
   img: { src: "/images/story/story-experience.jpg.jpg", alt: "تفاصيل من تجربة بسطة محلية ومنتجاتها" },
