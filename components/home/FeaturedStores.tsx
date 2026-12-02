@@ -9,6 +9,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import type { HomeStore } from "./StoreCard";
 import StallCard from "./StallCard";
 import StoreLane from "./StoreLane";
+import WalkwayHeading from "@/components/marketplace/WalkwayHeading";
 import s from "./stalls.module.css";
 
 export default function FeaturedStores() {
@@ -33,13 +34,10 @@ export default function FeaturedStores() {
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
-      <div className={s.header}>
-        <div>
-          <h2 id="stores-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
-            ممشى البسطات
-          </h2>
-          <p className={s.sub}>اكتشف بسطات الأسر المنتجة ومنتجات سعودية أصيلة</p>
-        </div>
+      <div className={`${s.header} ${s.walkwayHomeHeader}`} data-munira-clear="">
+        <WalkwayHeading id="stores-heading" titleClassName={s.title}
+          desktopDescription={<p className={s.sub}>اكتشف بسطات الأسر المنتجة ومنتجات سعودية أصيلة</p>}
+        />
         <a href="/marketplace?view=stores#stores" className={s.all}>كل البسطات</a>
       </div>
 
