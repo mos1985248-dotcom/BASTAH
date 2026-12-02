@@ -48,11 +48,11 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
         </span>
 
         <span className={s.body}>
-          <span className={s.store}>
-            {product.store.nameAr} · {product.store.city}
-          </span>
           <span className={s.name}>
             {product.nameAr}
+          </span>
+          <span className={s.store}>
+            {product.store.nameAr} · {product.store.city}
           </span>
           {product.totalReviews > 0 && (
             <span className={s.rating}>

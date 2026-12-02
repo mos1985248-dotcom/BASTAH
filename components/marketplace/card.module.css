@@ -1,15 +1,20 @@
-/* Basṭah Tag — shared horizontal product card, existing theme tokens only. */
+/* Basṭah Tag — warm ivory, brown typography and olive availability. Theme tokens only. */
 .wrap { position:relative; height:100%; min-inline-size:0; }
 .card {
   --tag-photo:clamp(72px,22vw,96px);
-  --tag-edge:var(--ui-border);
+  --tag-edge:color-mix(in srgb,var(--ui-kicker) 22%,var(--ui-border));
+  --tag-divider:color-mix(in srgb,var(--ui-kicker) 30%,var(--ui-border));
+  --tag-ivory:color-mix(in srgb,var(--ui-card) 85%,var(--ui-sand));
+  --tag-olive:color-mix(in srgb,var(--ui-green) 16%,color-mix(in srgb,var(--ui-gold) 14%,var(--ui-sand)));
   display:flex; flex-direction:row; align-items:stretch; height:100%; box-sizing:border-box;
   min-inline-size:0; min-block-size:108px;
   border:1px solid var(--tag-edge); border-radius:14px;
-  background:var(--ui-card); color:var(--ui-ink); text-decoration:none;
-  transition:border-color .2s var(--ui-ease),box-shadow .2s var(--ui-ease);
+  background:var(--tag-ivory); color:var(--ui-ink); text-decoration:none;
+  box-shadow:0 1px 3px color-mix(in srgb,var(--ui-ink) 5%,transparent);
+  transition:transform .18s var(--ui-ease),border-color .2s var(--ui-ease),box-shadow .2s var(--ui-ease);
 }
-@media (hover:hover) { .card:hover { --tag-edge:var(--ui-gold); box-shadow:var(--ui-shadow); } }
+@media (hover:hover) { .card:hover { --tag-edge:color-mix(in srgb,var(--ui-kicker) 55%,var(--ui-border)); transform:translateY(-2px); box-shadow:var(--ui-shadow); } }
+.card:active { transform:translateY(-1px); box-shadow:var(--ui-shadow); }
 .card:focus-visible { outline:2px solid var(--ui-gold); outline-offset:3px; }
 .media {
   position:relative; display:flex; align-items:center; justify-content:center;
@@ -21,10 +26,10 @@
   display:flex; flex:1 1 0; flex-direction:column; justify-content:center;
   min-inline-size:0; gap:4px; padding-block:10px; padding-inline:9px;
 }
-.store { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; color:var(--ui-ink-muted); line-height:1.6; }
+.store { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--ui-ink-muted); line-height:1.6; }
 .name {
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-  overflow-wrap:anywhere; font-size:14px; font-weight:600; line-height:1.5;
+  overflow-wrap:anywhere; font-size:15px; font-weight:700; line-height:1.5; color:var(--ui-ink);
 }
 .tags { display:flex; flex-wrap:wrap; align-items:center; gap:3px; min-inline-size:0; }
 .tag { max-inline-size:100%; overflow-wrap:anywhere; padding:2px 6px; border-radius:var(--ui-pill); background:var(--ui-gold); color:var(--ui-ink); font-size:10px; font-weight:600; line-height:1.45; }
@@ -34,19 +39,19 @@
 .foot {
   position:relative; flex:0 0 clamp(76px,23vw,108px); min-inline-size:0; box-sizing:border-box;
   display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px;
-  padding:10px 5px; border-inline-start:1px dashed color-mix(in srgb,var(--ui-gold) 60%,var(--ui-border)); text-align:center;
+  padding:10px 5px; border-inline-start:1px dashed var(--tag-divider); text-align:center;
 }
 .foot::before,.foot::after {
-  content:""; position:absolute; inset-inline-start:-4px; inline-size:7px; block-size:7px;
-  box-sizing:border-box; border:1px solid var(--tag-edge); border-radius:50%;
+  content:""; position:absolute; inset-inline-start:-6px; inline-size:11px; block-size:6px;
+  box-sizing:border-box; border:1px solid var(--tag-edge);
   background:var(--ui-sand); pointer-events:none;
 }
-.foot::before { inset-block-start:-4px; clip-path:inset(50% 0 0); }
-.foot::after { inset-block-end:-4px; clip-path:inset(0 0 50%); }
-.price { max-inline-size:100%; font-size:17px; font-weight:700; color:var(--ui-green-deep); font-variant-numeric:tabular-nums; line-height:1.25; overflow-wrap:anywhere; }
+.foot::before { inset-block-start:-1px; border-block-start:0; border-radius:0 0 8px 8px; }
+.foot::after { inset-block-end:-1px; border-block-end:0; border-radius:8px 8px 0 0; }
+.price { max-inline-size:100%; font-size:19px; font-weight:700; color:var(--ui-ink); font-variant-numeric:tabular-nums; line-height:1.25; overflow-wrap:anywhere; }
 .price small { margin-inline-start:3px; font-size:11px; font-weight:600; color:var(--ui-ink-muted); white-space:nowrap; }
 .compare { font-size:11px; color:var(--ui-ink-muted); text-decoration:line-through; overflow-wrap:anywhere; }
-.stock { max-inline-size:100%; box-sizing:border-box; font-size:10px; font-weight:600; line-height:1.5; padding:3px 5px; border-radius:var(--ui-pill); color:var(--ui-green-deep); background:color-mix(in srgb,var(--ui-green) 10%,var(--ui-card)); overflow-wrap:anywhere; }
+.stock { max-inline-size:100%; box-sizing:border-box; font-size:11px; font-weight:600; line-height:1.5; padding:4px 7px; border-radius:var(--ui-pill); color:var(--ui-green-deep); background:var(--tag-olive); overflow-wrap:anywhere; }
 .stockOut { color:var(--ui-danger); background:var(--ui-danger-bg); }
 .fav {
   position:absolute; inset-block-start:4px; inset-inline-start:4px; z-index:1;
@@ -66,9 +71,9 @@
 @media (min-width:768px) {
  .card { --tag-photo:94px; min-block-size:116px; }
  .body { padding-inline:12px; }
- .name { font-size:15px; }
+ .name { font-size:16px; }
  .store,.rating { font-size:12px; }
- .price { font-size:18px; }
+ .price { font-size:20px; }
  .stock,.tag { font-size:11px; }
 }
-@media (prefers-reduced-motion:reduce) { .card,.fav { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .card,.fav { transition:none; } .card:hover,.card:active { transform:none; } }
