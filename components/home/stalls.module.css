@@ -559,3 +559,8 @@
   .lane > .endCard .endCta { align-self: center; }
   .arrows { display: none; }
 }
+/* Align the desktop home walkway heading with the market welcome. */
+@media (min-width: 768px) {
+  .walkwayHomeHeader { flex-direction: column; align-items: center; gap: 12px; margin-block-end: 20px; text-align: center; }
+  .walkwayHomeHeader .all { justify-content: center; }
+}
