@@ -20,7 +20,7 @@ export default function StorePreviewCard({ store }: { store: StorePreview }) {
           <h2 id="store-preview-title" className={s.cardTitle}>معاينة واجهة بسطتك</h2>
           <p className={s.cardSub}>نظرة سريعة على شكل بسطتك</p>
         </div>
-        <a href={`/store/${store.slug}`} target="_blank" rel="noopener noreferrer" className={s.more}>
+        <a href={`/store/${store.slug}`} target="_blank" rel="noopener noreferrer" className={`${s.more} ${s.previewLink}`}>
           <Eye size={15} strokeWidth={1.9} aria-hidden="true" />
           انظر كيف تبدو بسطتك
         </a>

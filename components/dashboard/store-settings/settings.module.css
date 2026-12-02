@@ -54,6 +54,7 @@
 .saveHint { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ui-ink-muted); }
 .saveBar .save { min-width: 220px; }
 @media (min-width: 901px) { .saveBar { position: sticky; bottom: 12px; z-index: 5; box-shadow: 0 8px 28px color-mix(in srgb, var(--ui-ink) 14%, transparent); } }
+@media (max-width: 600px) { .preview { display: none; } }
 @media (max-width: 520px) { .saveBar .save { width: 100%; } }
 
 /* Scoped typography also covers the shared upload and map controls. */

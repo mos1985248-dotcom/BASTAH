@@ -162,7 +162,7 @@ function CheckoutContent() {
     <SiteShell>
       <div style={{ background: t.colors.heritage.sand }}>
         <CheckoutStepper current="payment" />
-        <main className={c.page} style={{ ...uiVars, maxWidth: 1160 }}>
+        <main data-checkout-payment className={c.page} style={{ ...uiVars, maxWidth: 1160 }}>
           <h1 className={c.title} style={{ fontFamily: t.typography.fontFamily.display }}>إتمام الدفع</h1>
 
           <div className={c.grid}>
@@ -195,7 +195,7 @@ function CheckoutContent() {
                 onFulfillmentChange={setFulfillmentMethod}
               />
               {(couponsAvailable || coupon.savedCode) && <CheckoutCouponField coupon={coupon} disabled={placing} />}
-              {previewError && <p role="alert">{previewError}</p>}
+              {previewError && <p className={c.previewNotice} role="alert">{previewError}</p>}
               <CheckoutConfirmPanel
                 agreedToTerms={agreedToTerms}
                 onAgreeChange={setAgreedToTerms}

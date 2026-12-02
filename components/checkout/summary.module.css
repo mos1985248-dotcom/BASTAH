@@ -39,3 +39,20 @@
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
 .badge { padding: 3px 10px; border-radius: var(--ui-pill); border: 1px solid var(--ui-border); font-size: 11.5px; font-weight: 600; color: var(--ui-ink-muted); }
 @media (max-width: 600px) { .item { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; } .thumb { width: 52px; height: 52px; } }
+
+@media (max-width: 767px) {
+  .badges {
+    justify-content: center;
+    gap: 8px;
+    max-inline-size: 23rem;
+    margin-inline: auto;
+  }
+  .badge {
+    box-sizing: border-box;
+    flex: 0 0 calc((100% - 16px) / 3);
+    min-inline-size: min(5rem, 100%);
+    padding: 5px 4px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}

@@ -3,7 +3,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, PackageOpen, Plus, Search } from "lucide-react";
+import { AlertTriangle, Package, PackageOpen, Plus, Search } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { uiVars } from "@/components/ui/vars";
 import ProductStatusBadge from "@/components/dashboard/ProductStatusBadge";
@@ -137,8 +137,12 @@ export default function SellerProductsPage() {
           <ul className={s.cards}>
             {visible.map((p) => (
               <li key={p.id}>
-                <Link prefetch={false} href={`/dashboard/products/${p.id}/edit`} className={s.card}>
-                  <span className={s.thumb} aria-hidden="true">{p.mainImage && <img src={p.mainImage} alt="" width={52} height={52} loading="lazy" decoding="async" />}</span>
+                <Link prefetch={false} href={`/dashboard/products/${p.id}/edit`} className={`${s.card} ${s.productCard}`}>
+                  <span className={s.thumb} aria-hidden="true">
+                    {p.mainImage
+                      ? <img src={p.mainImage} alt="" width={52} height={52} loading="lazy" decoding="async" />
+                      : <Package size={22} strokeWidth={1.6} />}
+                  </span>
                   <span className={s.cardBody}>
                     <span className={s.pname} style={{ display: "block" }}>{p.nameAr}</span>
                     <span className={s.cardMeta} style={{ display: "block" }}>{p.price} ر.س · {p.variants.length > 0 ? `الكمية الكلية: ${p.quantity}` : `الكمية: ${p.quantity}`}</span>

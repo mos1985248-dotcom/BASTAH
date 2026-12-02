@@ -113,8 +113,10 @@ export default function SellerDashboard() {
         <KpiGridSkeleton />
       ) : summary ? (
         <div className={s.kpis}>
-          <KpiCard icon={Wallet} value={`${summary.totalSales.value.toFixed(0)} ر.س`} label="إجمالي المبيعات (هذا الشهر)" changePct={summary.totalSales.changePct} highlighted />
-          <KpiCard icon={Receipt} value={String(summary.totalOrders.value)} label="عدد الطلبات" changePct={summary.totalOrders.changePct} />
+          <KpiCard icon={Wallet} value={`${summary.totalSales.value.toFixed(0)} ر.س`} label="إجمالي المبيعات (هذا الشهر)" changePct={summary.totalSales.changePct}
+            zeroMessage={summary.totalSales.value === 0 ? "بانتظار مبيعات هذا الشهر" : undefined} highlighted />
+          <KpiCard icon={Receipt} value={String(summary.totalOrders.value)} label="عدد الطلبات" changePct={summary.totalOrders.changePct}
+            zeroMessage={summary.totalOrders.value === 0 ? "بانتظار طلبات هذه الفترة" : undefined} />
           <KpiCard icon={PackageCheck} value={String(summary.totalProducts.value)} label="عدد المنتجات" changePct={summary.totalProducts.changePct} />
           <KpiCard icon={Eye} value={String(summary.totalVisitors.value)} label="الزوار (٣٠ يوم)" changePct={summary.totalVisitors.changePct} />
           <KpiCard icon={Star} value={summary.rating.avg.toFixed(1)} label={`التقييمات (${summary.rating.count})`} />

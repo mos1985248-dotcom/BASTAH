@@ -20,7 +20,21 @@ export default function AdvancedTools(){
   {months&&<div className={s.reportScroll}><table className={s.reportTable}><thead><tr><th>الشهر</th><th>المبيعات المسلّمة</th><th>المستردات بعد التسليم</th><th>صافي المبيعات</th></tr></thead><tbody>{months.map(m=><tr key={m.period}><td>{m.period}</td><td>{m.sales.toFixed(2)}</td><td>{m.deliveredRefunds.toFixed(2)}</td><td>{m.netSales.toFixed(2)}</td></tr>)}</tbody></table></div>}
   <h3 className={s.panelTitle}>حاسبة نقطة التعادل والتخطيط</h3>
   <p className={s.sub}>سيناريو تقديري لمنتج واحد أو متوسط مزيج ثابت، دون ضريبة. أدخل تكاليفك الفعلية المتوقعة؛ لا يُحفظ كقيد محاسبي.</p>
-  <div className={s.planGrid}>{([["fixed","المصروفات الثابتة الشهرية"],["price","سعر بيع الوحدة"],["variable","التكلفة المتغيرة للوحدة"],["units","الوحدات المتوقع بيعها"]] as const).map(([key,label])=><label key={key} className={s.fieldWrap}><span className={s.fieldLabel}>{label}</span><input className={s.field} type="number" min="0" max="10000000" step={key==="units"?"1":"0.01"} value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))}/></label>)}</div>
+  <div className={s.planGrid}>
+    {([
+      ["fixed", "المصروفات الثابتة الشهرية", "مثل 1500 ر.س"],
+      ["price", "سعر بيع الوحدة", "مثل 40 ر.س"],
+      ["variable", "التكلفة المتغيرة للوحدة", "مثل 15 ر.س"],
+      ["units", "الوحدات المتوقع بيعها", "مثل 100 وحدة"],
+    ] as const).map(([key, label, placeholder]) => (
+      <label key={key} className={s.fieldWrap}>
+        <span className={s.fieldLabel}>{label}</span>
+        <input className={s.field} type="number" min="0" max="10000000"
+          placeholder={placeholder} step={key==="units"?"1":"0.01"}
+          value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))} />
+      </label>
+    ))}
+  </div>
   {result&&<div><p>نقطة التعادل: {result.breakEvenUnits===null?"لا يمكن تحقيقها بهذا الهامش":result.breakEvenUnits+" وحدة"}</p><p>الإيرادات المتوقعة: {result.revenue.toFixed(2)} ر.س</p><p>نتيجة السيناريو: {result.profit.toFixed(2)} ر.س</p></div>}
   <CashTools/>
   <BudgetTools/>

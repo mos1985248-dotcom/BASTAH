@@ -47,7 +47,7 @@ export default function MuniraDescriptionField({ label, productName, categoryId,
       </button>
     </div>
     <textarea id={id} className={`${s.field} ${s.area}`} rows={3} value={value} onChange={e => onChange(e.target.value)} maxLength={PRODUCT_DESCRIPTION_LIMIT} disabled={disabled} aria-describedby={id + "-count"} />
-    <span id={id + "-count"} className={m.count}>{value.length} / {PRODUCT_DESCRIPTION_LIMIT} حرف</span>
+    <span id={id + "-count"} className={m.count}><bdi dir="ltr">{value.length} / {PRODUCT_DESCRIPTION_LIMIT}</bdi> حرف</span>
     {open && <div className={m.assistant} id={id + "-assistant"}>
       <div className={m.intro}><Image src="/images/munira-avatar.png" alt="" width={32} height={32} className={m.avatar} /><div><strong>منيرة</strong><p>أساعدك في صياغة وصف مختصر بناءً على بيانات المنتج.</p></div></div>
       {productName.trim().length < 2 && <p className={s.help}>اكتب اسم المنتج أولًا.</p>}

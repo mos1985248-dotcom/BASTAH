@@ -8,12 +8,14 @@ export default function KpiCard({
   value,
   label,
   changePct,
+  zeroMessage,
   highlighted,
 }: {
   icon: LucideIcon;
   value: string;
   label: string;
   changePct?: number;
+  zeroMessage?: string;
   highlighted?: boolean;
 }) {
   const positive = (changePct ?? 0) >= 0;
@@ -23,8 +25,9 @@ export default function KpiCard({
       <div className={s.kpiBody}>
         <span className={s.kpiLabel}>{label}</span>
         <span className={s.kpiValue}>{value}</span>
+        {zeroMessage && <span className={s.zeroMessage}>{zeroMessage}</span>}
         {changePct !== undefined && (
-          <span className={`${s.chg} ${positive ? s.up : s.down}`} aria-label={`${positive ? "ارتفاع" : "انخفاض"} ${Math.abs(changePct)}٪`}>
+          <span className={`${s.chg} ${positive ? s.up : s.down} ${zeroMessage ? s.desktopChange : ""}`} aria-label={`${positive ? "ارتفاع" : "انخفاض"} ${Math.abs(changePct)}٪`}>
             {positive ? <TrendingUp size={12} strokeWidth={2.2} aria-hidden="true" /> : <TrendingDown size={12} strokeWidth={2.2} aria-hidden="true" />}
             {Math.abs(changePct)}٪
           </span>
