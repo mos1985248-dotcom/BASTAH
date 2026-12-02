@@ -87,3 +87,18 @@
   .entry svg { width: 18px; height: 18px; }
   .entryLabel { min-width: 0; font-size: 13px; font-weight: 500; line-height: 1.65; overflow-wrap: break-word; }
 }
+
+/* Mobile ledger: a clear branded heading and four equal, readable feature rows. */
+@media (max-width: 767px) {
+  .grid { padding: 16px; gap: 16px; }
+  .copy { gap: 8px; }
+  .copy .title, .ledgerTitle { font-family: var(--font-readex), sans-serif !important; }
+  .sub { font-size: 16px; font-weight: 500; line-height: 1.65; }
+  .lead { font-size: 13px; }
+  .ledger { border-radius: 16px; background: var(--ui-card); }
+  .ledgerTitle { background: var(--ui-green-deep); color: var(--ui-white); font-size: 17px; padding: 12px 14px; border-block-end: 2px solid var(--ui-gold); }
+  .entries { padding: 8px; gap: 6px; }
+  .entry, .entry:nth-child(even) { border: 1px solid var(--ui-border); border-radius: 10px; padding: 9px 10px; min-height: 50px; gap: 10px; background: color-mix(in srgb, var(--ui-card) 65%, var(--ui-sand)); }
+  .entry svg { box-sizing: content-box; background: var(--ui-card); color: var(--ui-green-deep); border: 1px solid var(--ui-border); border-radius: 8px; padding: 6px; }
+  .entryLabel { font-size: 13px; line-height: 1.6; font-weight: 500; }
+}
