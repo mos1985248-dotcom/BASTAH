@@ -45,12 +45,6 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
               onError={event => { event.currentTarget.style.display = "none"; }} />
           )}
-          {(badge || discount > 0) && (
-            <span className={s.tags}>
-              {badge && <span className={s.tag}>{badge}</span>}
-              {discount > 0 && <span className={`${s.tag} ${s.tagSale}`}>خصم {discount}%</span>}
-            </span>
-          )}
         </span>
 
         <span className={s.body}>
@@ -60,20 +54,30 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           <span className={s.name}>
             {product.nameAr}
           </span>
-          {typeof product.quantity === "number" && <span className={s.stock}>{product.quantity > 0 ? `المتوفر: ${product.quantity}` : "نفدت الكمية"}</span>}
-          <span className={s.foot}>
-            <span className={s.price}>
-              {price}
-              <small>ر.س</small>
-              {discount > 0 && <span className={s.compare}>{comparePrice}</span>}
+          {product.totalReviews > 0 && (
+            <span className={s.rating}>
+              <Star size={14} strokeWidth={1.8} fill="currentColor" aria-hidden="true" />
+              {product.avgRating.toFixed(1)} ({product.totalReviews})
             </span>
-            {product.totalReviews > 0 && (
-              <span className={s.rating}>
-                <Star size={14} strokeWidth={1.8} fill="currentColor" aria-hidden="true" />
-                {product.avgRating.toFixed(1)} ({product.totalReviews})
-              </span>
-            )}
+          )}
+          {(badge || discount > 0) && (
+            <span className={s.tags}>
+              {badge && <span className={s.tag}>{badge}</span>}
+              {discount > 0 && <span className={`${s.tag} ${s.tagSale}`}>خصم {discount}%</span>}
+            </span>
+          )}
+        </span>
+
+        <span className={s.foot}>
+          <span className={s.price}>
+            {price}<small>ر.س</small>
           </span>
+          {discount > 0 && <span className={s.compare}>{comparePrice}</span>}
+          {typeof product.quantity === "number" && (
+            <span className={`${s.stock} ${product.quantity <= 0 ? s.stockOut : ""}`}>
+              {product.quantity > 0 ? `المتوفر: ${product.quantity}` : "نفدت الكمية"}
+            </span>
+          )}
         </span>
       </Link>
 
