@@ -1,5 +1,5 @@
 /* components/store/sections.module.css — رأس الأقسام + المنتجات + الختام */
-.section { margin: 0 auto; padding: 48px 16px 8px; direction: rtl; }
+.section { margin: 0 auto; padding: 36px 16px 8px; direction: inherit; }
 .head { margin-bottom: 24px; }
 .kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ui-kicker); }
 .kicker::before { content: ""; width: 28px; height: 2px; border-radius: 2px; background: var(--ui-gold); }
@@ -27,7 +27,7 @@
 .closingCta:focus-visible { outline: 2px solid var(--ui-card); outline-offset: 3px; }
 
 @media (max-width: 767px) {
-  .section { padding: 28px 12px 4px; }
+  .section { padding: 24px 12px 4px; }
   .section[id] { scroll-margin-top: 128px; }
   .head { margin-bottom: 18px; }
   .kicker { font-size: 13px; }
@@ -61,4 +61,28 @@
   .title { font-size: var(--type-section); }
   .closingTitle { font-size: clamp(24px, 2.4vw, 30px); }
   .rowTitle { font-size: 19px; }
+}
+
+/* Shared rhythm for catalogue, reviews and the closing invitation. */
+.head { margin-block-end: 18px; }
+.title { font-family: var(--font-readex), sans-serif; font-weight: 600; }
+.rowTitle { color: var(--ui-green-deep); }
+.rowHead { padding-block-end: 8px; border-block-end: 1px dashed color-mix(in srgb, var(--ui-ticket-border) 65%, var(--ui-border)); }
+.count { padding: 3px 8px; border-radius: var(--ui-pill); background: var(--ui-ticket-ivory); border: 1px solid var(--ui-border); }
+.sectionFilter:not([aria-pressed="true"]) { background: var(--ui-ticket-ivory); border-color: color-mix(in srgb, var(--ui-ticket-border) 60%, var(--ui-border)); }
+.closing {
+  border: 1px solid var(--ui-ticket-border); border-radius: 20px;
+  box-shadow: 0 3px 10px var(--ui-ticket-shadow);
+}
+.closingTitle { color: color-mix(in srgb, var(--ui-gold) 70%, var(--ui-white)); }
+.closingText { opacity: 1; }
+.closingCta { box-sizing: border-box; max-inline-size: 100%; text-align: center; }
+@media (max-width: 767px) {
+  .head { margin-block-end: 14px; }
+  .title { font-size: 20px; font-weight: 600; }
+  .rows { gap: 24px; }
+  .rowHead { margin-block-end: 12px; align-items: center; }
+  .count { font-size: 11px; padding-inline: 7px; }
+  .closing { padding: 18px 16px; gap: 14px; border-radius: 18px; }
+  .closingCta { padding-inline: 14px; }
 }
