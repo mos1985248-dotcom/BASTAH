@@ -53,15 +53,20 @@ export default function StoryBlogCTARow({ startStoreHref }: { startStoreHref?: "
           <a href={startStoreHref} className={`${s.card} ${s.start}`}>
             <p className={s.kicker}>الباقة المجانية</p>
             <h3 className={`${s.title} ${s.startTitle}`} style={{ fontFamily: display }}>
-              ابدأ متجرك مجانًا
+              <span className={s.desktopCopy}>ابدأ متجرك مجانًا</span>
+              <span className={s.mobileCopy}>ابدأ بسطتك مجانًا</span>
             </h3>
             <p className={s.text}>
-              {startStoreHref === "/register"
+              <span className={s.desktopCopy}>{startStoreHref === "/register"
                 ? "سجّل حساب تاجر مجانًا، ثم أنشئ متجرك على بسطة مارت."
-                : "أنشئ متجرك المجاني باستخدام حسابك الحالي على بسطة مارت."}
+                : "أنشئ متجرك المجاني باستخدام حسابك الحالي على بسطة مارت."}</span>
+              <span className={s.mobileCopy}>{startStoreHref === "/register"
+                ? "سجّل حساب تاجر مجانًا، ثم أنشئ بسطتك على بسطة مارت."
+                : "أنشئ بسطتك المجانية باستخدام حسابك الحالي على بسطة مارت."}</span>
             </p>
             <span className={s.startCta}>
-              {startStoreHref === "/register" ? "سجّل كتاجر مجانًا" : "أنشئ متجرك مجانًا"}
+              <span className={s.desktopCopy}>{startStoreHref === "/register" ? "سجّل كتاجر مجانًا" : "أنشئ متجرك مجانًا"}</span>
+              <span className={s.mobileCopy}>{startStoreHref === "/register" ? "سجّل كتاجر مجانًا" : "أنشئ بسطتك مجانًا"}</span>
             </span>
           </a>
         )}
