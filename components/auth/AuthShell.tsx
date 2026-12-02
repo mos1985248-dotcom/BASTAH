@@ -4,7 +4,8 @@
 import Image from "next/image";
 import { uiVars } from "@/components/ui/vars";
 import s from "./auth.module.css";
-import ReturnToBastah from "./ReturnToBastah";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import AuthHeritageVideo from "./AuthHeritageVideo";
 
 const SCENES = {
@@ -44,15 +45,17 @@ export default function AuthShell({
     <div className={`${s.root}${compact ? ` ${s.compactRegister}` : ""}`} style={uiVars}>
       <main className={s.main}>
         <div className={s.panel}>
-          {title && <h1 className={s.title}>{title}</h1>}
-          {subtitle && <p className={s.sub}>{subtitle}</p>}
-          <div className={s.card}>{children}</div>
-          <div className={s.returnHomeRow}><ReturnToBastah /></div>
+          <div className={s.card}>
+            {title && <h1 className={s.title}>{title}</h1>}
+            {subtitle && <p className={s.sub}>{subtitle}</p>}
+            {children}
+          </div>
         </div>
       </main>
 
       <aside className={s.aside} aria-label="عن بسطة مارت">
         <div className={s.brandRow}>
+          <Link href="/" className={s.homeArrow} aria-label="العودة إلى بسطة مارت"><ArrowRight size={22} strokeWidth={1.8} aria-hidden="true" /></Link>
           <div className={s.brand}>
             <span className={s.logoBox}>
               <Image src="/images/logo-icon.png" alt="" width={36} height={36} />

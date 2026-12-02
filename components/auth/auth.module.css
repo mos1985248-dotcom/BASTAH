@@ -303,3 +303,48 @@
 .authVideoFailed { opacity: 0; }
 .videoToggle { z-index: 2; }
 .videoHint { position: absolute; inset-inline-start: 8px; bottom: 10px; z-index: 1; max-width: 55%; padding: 5px 8px; border-radius: 8px; background: var(--ui-card); color: var(--ui-green-deep); font-size: 11px; line-height: 1.4; }
+
+/* Unified heritage authentication — presentation only. */
+.homeArrow { position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; color: color-mix(in srgb, var(--ui-gold) 70%, var(--ui-white)); text-decoration: none; }
+.homeArrow:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.brandRow { align-items: center; padding-inline: 48px; }
+.brand { min-width: 0; }
+.root .card { background: var(--ui-white); box-shadow: none; }
+.root .btn, .root .roleOn { background: var(--ui-green-deep); color: color-mix(in srgb, var(--ui-gold) 55%, var(--ui-white)); }
+.root .btn:hover:not(:disabled) { background: var(--ui-green-hover); color: var(--ui-white); }
+.root .roleOn { border-color: var(--ui-green-deep); }
+.root .roles { background: var(--ui-sand); padding: 4px; border: 1px solid var(--ui-border); border-radius: 14px; gap: 4px; }
+.root .role { border: 0; border-radius: 10px; }
+.root .role:not(.roleOn) { background: transparent; }
+.root .tabs { border-radius: 14px; }
+.root .tab { border-radius: 10px; }
+.root .tabOn, .root .tabOn:hover { background: var(--ui-green-deep); color: var(--ui-white); box-shadow: none; }
+.root .google { background: var(--ui-white); }
+.root .input { background: var(--ui-white); }
+.notice { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 12px; background: var(--ui-sand); color: var(--ui-ink-muted); font-size: 13px; line-height: 1.75; }
+.notice svg { flex: none; margin-top: 3px; color: var(--ui-green-deep); }
+@media (max-width: 900px) {
+  .root .aside, .compactRegister:has(.registerStack) .aside { min-height: 64px; padding: 10px 16px; }
+  .root .brandName { font-size: 19px; font-weight: 500; }
+  .root .brandTag { font-size: 10px; }
+  .root .logoBox { width: 36px; height: 36px; }
+  .root .main, .compactRegister:has(.registerStack) .main { padding: 16px 14px max(24px, env(safe-area-inset-bottom)); }
+  .root .panel { max-width: 460px; }
+  .root .card, .compactRegister:has(.registerStack) .card { padding: 18px; border-radius: 20px; }
+  .root .title, .root .stepTitle, .compactRegister:has(.registerStack) .title { font-size: 23px; font-weight: 500; line-height: 1.5; }
+  .root .sub, .compactRegister:has(.registerStack) .sub { font-size: 13px; line-height: 1.65; margin: 4px 0 20px; }
+  .root .stack, .compactRegister .registerStack, .compactRegister .registerStack .registerFields { gap: 14px; }
+  .root .label, .compactRegister .registerStack .label { font-size: 13px; font-weight: 400; margin-bottom: 5px; line-height: 1.5; }
+  .root .input, .compactRegister .registerStack .input { height: 48px; border-radius: 12px; }
+  .root .btn, .root .google, .compactRegister .registerStack .btn, .compactRegister .registerStack .google { min-height: 48px; font-size: 14px; }
+  .root .footerLinks { gap: 0; }
+  .root .foot { line-height: 1.7; }
+  .root .step { gap: 14px; }
+  .root .stepText { font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .root .brandTag { display: none; }
+  .root .brandName { font-size: 17px; }
+  .root .card, .compactRegister:has(.registerStack) .card { padding: 14px; }
+  .root .tab { font-size: 11px; gap: 4px; }
+}
