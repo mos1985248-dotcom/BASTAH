@@ -428,3 +428,13 @@
 @media (prefers-reduced-motion: reduce) {
   .lane > .stall, .lane .cover, .lane .enter, .lane .enter svg:last-child { transition: none; }
 }
+
+/* Marketplace mobile only: equal card rows and a stable two-line description slot. */
+@media (max-width: 767px) {
+  .compact.fluid { align-self: stretch; }
+  .compact.fluid .stallLink, .compact.fluid .stallFrame, .compact.fluid .info { flex: 1 0 auto; }
+  .compact.fluid .info { display: grid; grid-template-rows: 20px minmax(2.9em, 1fr) auto; font-size: 11.5px; gap: 4px; }
+  .compact.fluid .infoTop { grid-row: 1; min-width: 0; }
+  .compact.fluid .desc { grid-row: 2; min-height: 0; max-height: 2.9em; line-height: 1.45; word-break: normal; overflow-wrap: break-word; }
+  .compact.fluid .enter { grid-row: 3; align-self: end; box-sizing: border-box; margin-top: 0; min-height: 36px; white-space: nowrap; font-size: clamp(10px, 3.1vw, 12px); }
+}
