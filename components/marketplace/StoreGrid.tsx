@@ -6,6 +6,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import StallCard from "@/components/home/StallCard";
 import type { HomeStore } from "@/components/home/StoreCard";
 import s from "./market.module.css";
+import DesktopHeritageGate from "./DesktopHeritageGate";
 
 export default function StoreGrid({
   stores,
@@ -38,6 +39,7 @@ export default function StoreGrid({
         </svg>
         <div className={s.welcomeSign}>حيّاك في ممشى بسطاتنا</div>
       </div>
+      <DesktopHeritageGate />
       {grid}
       <div className={s.floor} aria-hidden="true" />
       {showClosing && <a className={s.walkwayClosing} href="#categories">تصفّح المزيد من بسطاتنا <span aria-hidden="true">←</span></a>}
