@@ -1,90 +1,76 @@
-// hooks/useNotifications.ts
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 export interface AppNotification {
   id: string;
   type: string;
   titleAr: string;
-  titleEn: string | null;
   bodyAr: string;
-  bodyEn: string | null;
-  data: Record<string, unknown>;
+  action?: { href: string; label: string } | null;
   isRead: boolean;
-  readAt: string | null;
   createdAt: string;
 }
 
 export function useNotifications(userId: string | undefined) {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [unreadCount, setUnreadCount]     = useState(0);
-  const [loading, setLoading]             = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [writeError, setWriteError] = useState(false);
+  const request = useRef<AbortController | null>(null);
 
-  // ── initial fetch ─────────────────────────────────────
-  const fetchNotifications = useCallback(async () => {
-    if (!userId) { setLoading(false); return; }
+  const refetch = useCallback(async () => {
+    if (!userId) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     try {
-      const res = await fetch("/api/notifications?limit=30");
-      if (!res.ok) return;
+      const res = await fetch("/api/notifications?limit=30", { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) throw new Error("Notifications unavailable");
       const data = await res.json();
-      setNotifications(data.notifications ?? []);
-      setUnreadCount(data.unreadCount ?? 0);
+      if (!controller.signal.aborted) {
+        setNotifications(data.notifications ?? []);
+        setUnreadCount(data.unreadCount ?? 0);
+        setError(false);
+      }
+    } catch {
+      if (!controller.signal.aborted) setError(true);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [userId]);
 
-  useEffect(() => { fetchNotifications(); }, [fetchNotifications]);
-
-  // ── Supabase Realtime subscription ────────────────────
   useEffect(() => {
-    if (!userId) return;
+    void refetch();
+    return () => request.current?.abort();
+  }, [refetch]);
+
+  useEffect(() => {
+    if (!userId || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
     const supabase = getSupabaseBrowserClient();
-
-    // إضافة قيمة عشوائية فريدة لاسم القناة لمنع تداخل القنوات المخزنة مؤقتاً
-    const channelName = `notifications:${userId}_${Math.random().toString(36).substring(2, 9)}`;
-
-    const channel = supabase
-      .channel(channelName)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => {
-          const newNotif = payload.new as AppNotification;
-          setNotifications((prev) => [newNotif, ...prev]);
-          setUnreadCount((c) => c + 1);
-        }
-      )
+    // Use the authenticated API for canonical payloads and counts rather than trusting realtime row casing.
+    const channel = supabase.channel(`notifications:${userId}:${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `userId=eq.${userId}` }, () => { void refetch(); })
       .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [refetch, userId]);
 
-    return () => { 
-      supabase.removeChannel(channel); 
-    };
-  }, [userId]);
-
-  // ── mark read ─────────────────────────────────────────
   const markRead = useCallback(async (ids?: string[]) => {
-    await fetch("/api/notifications/mark-read", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(ids ? { ids } : {}),
-    });
-    setNotifications((prev) =>
-      prev.map((n) =>
-        !ids || ids.includes(n.id) ? { ...n, isRead: true, readAt: new Date().toISOString() } : n
-      )
-    );
-    setUnreadCount(ids ? (prev) => Math.max(0, prev - ids.length) : 0);
-  }, []);
+    try {
+      setWriteError(false);
+      const res = await fetch("/api/notifications/mark-read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ids ? { ids } : {}),
+      });
+      if (!res.ok) throw new Error("Notification read state not saved");
+      await refetch();
+    } catch {
+      setWriteError(true);
+    }
+  }, [refetch]);
 
-  const markAllRead = useCallback(() => markRead(), [markRead]);
-
-  return { notifications, unreadCount, loading, markRead, markAllRead, refetch: fetchNotifications };
+  return { notifications, unreadCount, loading, error, writeError, markRead, refetch };
 }

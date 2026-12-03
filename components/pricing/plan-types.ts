@@ -44,3 +44,9 @@ export function muniraImageLabel(plan: PlanConfig): string {
   const monthly = plan.muniraMonthlyImages ?? 0;
   return monthly > 0 ? `${monthly} صورة شهريًا (قريبًا)` : "غير متاحة";
 }
+
+// Display only: legacy plan names can still include either brand prefix.
+export function publicPlanNameAr(plan: Pick<PlanConfig, "nameAr" | "plan">): string {
+  return plan.nameAr.replace(/[⭐🌟✨★☆✦✧]\uFE0F?/gu, "").trim().replace(/^بسطة(?:\s+مارت)?(?:\s+|$)/u, "").trim()
+    || ({ FREE: "بداية", STARTER: "نمو", GROWTH: "انطلاق", PRO: "ازدهار" } as const)[plan.plan];
+}

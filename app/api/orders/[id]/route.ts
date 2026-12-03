@@ -296,8 +296,8 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       createNotification({
         userId: order.buyerId,
         type: "ORDER",
-        titleAr: "طلبك في الطريق إليك! 🚚",
-        bodyAr: `طلبك ${order.orderNumber} شُحن — ${trackingNumber ? `رقم التتبع: ${trackingNumber}` : "ترقّبيه قريباً"}`,
+        titleAr: "طلبك في الطريق إليك",
+        bodyAr: `شُحن طلبك ${order.orderNumber}.${trackingNumber ? ` رقم التتبع: ${trackingNumber}` : ""}`,
         data: { orderId: order.id, trackingNumber: trackingNumber ?? null },
       }).catch(() => {});
     }
@@ -305,8 +305,8 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       createNotification({
         userId: order.buyerId,
         type: "ORDER",
-        titleAr: "تم توصيل طلبك! 📦",
-        bodyAr: `طلبك ${order.orderNumber} وصل بنجاح — شاركينا رأيك بتقييم المنتج`,
+        titleAr: "تم توصيل طلبك",
+        bodyAr: `وصل طلبك ${order.orderNumber}. يمكنك مشاركة رأيك من صفحة المنتج.`,
         data: { orderId: order.id },
       }).catch(() => {});
     }

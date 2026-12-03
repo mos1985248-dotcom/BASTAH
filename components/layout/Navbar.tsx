@@ -108,7 +108,7 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
           <NavIconLinks {...counts} />
           {user && (
             <span className={s.bellWrap}>
-              <NotificationBell userId={user.id} />
+              <NotificationBell key={user.id} userId={user.id} />
             </span>
           )}
           <NavAuthArea user={user} loading={loading} />

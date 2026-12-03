@@ -57,7 +57,7 @@ export async function POST(req: NextRequest, { params: routeParams }: { params: 
         userId: ticket.userId,
         type: "SYSTEM",
         titleAr: "ردّ جديد على تذكرتك",
-        bodyAr: "فريق الدعم ردّ على تذكرتك — افتحيها لرؤية الرد",
+        bodyAr: "وصل ردّ جديد من فريق الدعم. افتح الطلب للاطّلاع عليه.",
         data: { ticketId: params.id },
       });
     }

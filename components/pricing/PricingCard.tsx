@@ -7,11 +7,13 @@ import { Check, MessageCircle, Image as ImageIcon } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingCard.module.css";
 import { formatPlatformCopy } from "@/lib/brand";
-import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, type PlanConfig } from "./plan-types";
 import { useCurrentUser } from "@/app/providers";
 
 function cardText(text: string) {
-  return formatPlatformCopy(text).replace(/[⭐🌟✨★☆✦✧]\uFE0F?/gu, "").trim();
+  return formatPlatformCopy(text)
+    .replace(/(^|[^\p{L}\p{N}_])بسطة مارت\s+(?=(?:بداية|نمو|انطلاق|انطلاقة|إطلاق|ازدهار|أزهار)(?![\p{L}\p{N}_]))/gu, "$1")
+    .replace(/[⭐🌟✨★☆✦✧]\uFE0F?/gu, "").trim();
 }
 
 export default function PricingCard({
@@ -77,7 +79,7 @@ export default function PricingCard({
     <article dir="rtl" className={styles.card} data-highlighted={Boolean(badge)} style={uiVars}>
       <header className={styles.header}>
         <div className={styles.badgeSlot}>{badge && <span className={styles.badge}>{badge}</span>}</div>
-        <h3>{cardText(plan.nameAr)}</h3>
+        <h3>{publicPlanNameAr(plan)}</h3>
         {plan.taglineAr && <p>{cardText(plan.taglineAr)}</p>}
       </header>
 

@@ -1,5 +1,5 @@
 
-import { Store, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingHeader.module.css";
 
@@ -17,13 +17,6 @@ export default function PricingHeader({
       style={uiVars}
     >
       <div className={styles.inner}>
-        <div
-          aria-hidden="true"
-          className={styles.mark}
-        >
-          <Store size={22} strokeWidth={1.6} />
-        </div>
-
         <h1 className={styles.title}>
           اختر الباقة التي تناسب بسطتك
         </h1>

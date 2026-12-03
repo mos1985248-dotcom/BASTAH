@@ -54,15 +54,15 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
     createNotification({
       userId: order.buyerId,
       type: "PAYMENT",
-      titleAr: "تم تأكيد طلبك! 🎉",
-      bodyAr: `طلبك ${order.orderNumber} مدفوع ومُؤكَّد — قيد التجهيز الآن`,
+      titleAr: "تم تأكيد طلبك",
+      bodyAr: `استلمنا دفعة الطلب ${order.orderNumber}. البسطة تجهّز طلبك الآن.`,
       data: { orderId: order.id, orderNumber: order.orderNumber },
     }).catch(() => {});
     createNotification({
       userId: order.store.userId,
       type: "ORDER",
-      titleAr: "طلب جديد وصلك! 🛍️",
-      bodyAr: `طلب ${order.orderNumber} بانتظار تجهيزك`,
+      titleAr: "وصلك طلب جديد",
+      bodyAr: `الطلب ${order.orderNumber} بانتظار التجهيز.`,
       data: { orderId: order.id, orderNumber: order.orderNumber },
     }).catch(() => {});
     // ⚠️ هذا المسار وحده (result.count > 0) يعني تحوّلاً فعلياً لمدفوع —
@@ -150,7 +150,7 @@ export async function applyMoyasarPaymentStatus(orderId: string, moyasarStatus: 
       userId: order.buyerId,
       type: "PAYMENT",
       titleAr: "تم استرداد مبلغ طلبك",
-      bodyAr: `تم استرداد مبلغ طلبك ${order.orderNumber} بنجاح`,
+      bodyAr: `استُردّ مبلغ الطلب ${order.orderNumber}.`,
       data: { orderId: order.id, orderNumber: order.orderNumber },
     }).catch(() => {});
     return { applied: true, changed: true, orderStatus: "REFUNDED", paymentStatus: "REFUNDED" };

@@ -4,6 +4,33 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
 
+export async function GET(_req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const { id } = await routeParams;
+  try {
+    const user = await requireUser();
+    const ticket = await prisma.supportTicket.findFirst({
+      where: { id, userId: user.id },
+      select: {
+        id: true, ticketNumber: true, subject: true, category: true, status: true, createdAt: true,
+        messages: {
+          where: { isInternal: false },
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true, content: true, createdAt: true, isInternal: true,
+            user: { select: { name: true, role: true } },
+          },
+        },
+      },
+    });
+    if (!ticket) return NextResponse.json({ error: "طلب الدعم غير موجود" }, { status: 404 });
+    const { messages, ...details } = ticket;
+    return NextResponse.json({ ticket: { ...details, _count: { messages: messages.length } }, messages }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (err) {
+    if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
+    return NextResponse.json({ error: "تعذّر تحميل طلب الدعم" }, { status: 500 });
+  }
+}
+
 export async function POST(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
   const params = await routeParams;
   try {

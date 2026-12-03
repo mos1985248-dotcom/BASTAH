@@ -195,7 +195,7 @@
   .brandName { font-size: 25.5px; }
   .tagline { display: none; }
   .actions { gap: 6px; }
-  .actions :global(.basita-fav-icon), .bellWrap { display: none; }
+  .actions :global(.basita-fav-icon) { display: none; }
 }
 @media (max-width: 380px) { .brandName { font-size: 23px; } .logo { gap: 8px; } }
 @media (max-width: 340px) {
@@ -423,3 +423,15 @@
 .bottomAccountItem:hover, .bottomAccountItem:focus-visible { background: var(--ui-sand); }
 .bottomAccountLogout, .bottomAccountError { color: #a32d2d; }
 .bottomAccountError { font-size: 12px; padding: 4px 10px; }
+
+
+/* Put notifications next to search on mobile without shifting the centered logo. */
+@media (max-width: 767px) {
+  .header .main:not(.menuOpen) .actions:not(.guestActions) {
+    display: flex;
+    grid-area: search;
+    justify-self: end;
+    margin-inline-end: 42px;
+  }
+  .header .main:not(.menuOpen) .actions > :not(.bellWrap) { display: none; }
+}

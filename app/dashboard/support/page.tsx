@@ -1,7 +1,7 @@
 // app/dashboard/support/page.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Plus, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api-client";
 import NewTicketForm from "@/components/dashboard/support/NewTicketForm";
@@ -33,16 +33,22 @@ export default function SupportPage() {
     }
   };
 
-  const loadDetail = async (ticket: Ticket) => {
-    // ملاحظة: المشتري يستخدم نفس endpoint تفاصيل تذكرة الأدمن (يرجّع فقط الرسائل المسموح له رؤيتها)
-    const d = await api.get<{ ticket: any }>(`/api/admin/tickets/${ticket.id}`).catch(() => null);
-    if (d) setSelected({ ticket: d.ticket, messages: d.ticket.messages.filter((m: TicketMessage) => !m.isInternal) });
-    setView("detail");
-  };
+  const loadDetail = useCallback(async (id: string) => {
+    setError("");
+    try {
+      const data = await api.get<{ ticket: Ticket; messages: TicketMessage[] }>(`/api/support/tickets/${encodeURIComponent(id)}/messages`);
+      setSelected(data);
+      setView("detail");
+    } catch {
+      setError("تعذّر فتح طلب الدعم. حاول مرة أخرى.");
+    }
+  }, []);
 
   useEffect(() => {
-    loadTickets();
-  }, []);
+    void loadTickets();
+    const ticket = new URLSearchParams(window.location.search).get("ticket");
+    if (ticket && ticket.length <= 128 && /^[a-zA-Z0-9_-]+$/.test(ticket)) void loadDetail(ticket);
+  }, [loadDetail]);
 
   const handleCreate = async () => {
     if (!form.subject.trim() || !form.message.trim()) {
@@ -69,7 +75,7 @@ export default function SupportPage() {
     try {
       await api.post(`/api/support/tickets/${selected.ticket.id}/messages`, { content: reply });
       setReply("");
-      await loadDetail(selected.ticket);
+      await loadDetail(selected.ticket.id);
     } catch (e: any) {
       setError(e.message ?? "حدث خطأ");
     } finally {
@@ -108,7 +114,10 @@ export default function SupportPage() {
           />
         )}
 
-        {view === "list" && <TicketList tickets={tickets} loading={loading} onSelect={loadDetail} />}
+        {view === "list" && <>
+            {error && <p role="alert">{error}</p>}
+            <TicketList tickets={tickets} loading={loading} onSelect={ticket => { void loadDetail(ticket.id); }} />
+          </>}
 
         {view === "detail" && selected && (
           <TicketDetail
