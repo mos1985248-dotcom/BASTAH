@@ -1,3 +1,5 @@
+const { previewCspHeaders } = require("./lib/csp-preview.cjs");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -37,6 +39,7 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
         ],
       },
+      ...previewCspHeaders(),
     ];
   },
 
