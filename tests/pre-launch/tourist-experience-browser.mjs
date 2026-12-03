@@ -111,7 +111,7 @@ try {
     for (const english of [false,true]) {
       await page.goto(base+(english?"/en":"")+"/marketplace?view=stores",{waitUntil:"domcontentloaded"});
       await page.getByRole("heading",{level:1,name:english?"Shop from Saudi homes":"تسوّق من بيوت سعودية",exact:true}).waitFor();
-      const aisle = page.locator("[data-stall-walkway-grid]");
+      const aisle = page.locator("[data-stall-walkway-grid]").filter({visible:true});
       const card = aisle.getByRole("link",{name:english?"Explore Qassim Dates Fixture":"ادخل بسطة تمور من القصيم",exact:true});
       await card.waitFor();
       assert.equal(new URL(await card.getAttribute("href"),base).pathname,(english?"/en":"")+"/store/"+encodeURIComponent(store.slug));
