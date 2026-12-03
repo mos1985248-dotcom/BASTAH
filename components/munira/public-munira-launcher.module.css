@@ -33,3 +33,37 @@
 @media (min-width: 768px) {
   body:has([data-product-detail]) .launch { inset-inline-start: 16px; inset-inline-end: auto; }
 }
+
+.dock { display: contents; }
+.welcome {
+  position: fixed; z-index: 31; inset-inline-end: 16px; inset-block-end: 73px;
+  box-sizing: border-box; inline-size: min(288px, calc(100vw - 28px));
+  display: flex; align-items: flex-start; gap: 6px; padding: 12px;
+  background: #fffdf6; color: var(--ui-green-deep); border: 1px solid var(--ui-gold);
+  border-radius: 15px; box-shadow: 0 7px 24px rgb(29 51 36 / 15%);
+  font-size: 13px; line-height: 1.55; text-align: start;
+}
+.welcomeText { flex: 1; min-width: 0; }
+.welcomeText strong { display: block; font-size: 14px; }
+.welcomeText p { margin: 3px 0 0; color: var(--ui-ink); }
+.welcomeTools { display: flex; flex: none; gap: 2px; }
+.welcomeTools button {
+  display: grid; place-items: center; inline-size: 34px; block-size: 34px; padding: 0;
+  border: 1px solid var(--ui-border); border-radius: 50%; color: inherit; background: var(--ui-card); cursor: pointer;
+}
+.welcomeTools button:hover { background: var(--ui-sand); }
+.welcomeTools button:focus-visible { outline: 2px solid var(--ui-green-deep); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .welcome { inset-block-end: calc(144px + env(safe-area-inset-bottom)); }
+  .welcomeTools button { inline-size: 40px; block-size: 40px; }
+}
+@media (min-width: 768px) {
+  body:has([data-product-detail]) .welcome { inset-inline-start: 16px; inset-inline-end: auto; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .dock[data-travel="true"] .launch { inset-block-start: var(--munira-desktop-top); inset-block-end: auto; }
+  .dock[data-travel="true"] .welcome {
+    inset-inline-end: 168px; inset-block-end: auto;
+    inset-block-start: clamp(16px, var(--munira-desktop-top), calc(100dvh - 160px));
+  }
+}

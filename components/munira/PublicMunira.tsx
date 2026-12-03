@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, SendHorizontal, RotateCcw, Headphones, Store, ArrowRight } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
@@ -70,6 +71,9 @@ function ReplyContent({ answer, draft, locale, onError }: { answer: Answer; draf
 export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
   const copy = publicMuniraCopy[locale];
   const english = locale === "en";
+  const pathname = usePathname();
+  const home = pathname === "/" || pathname === "/en";
+  const welcomeAllowed = home || /^\/(?:en\/)?(?:marketplace|store|products|offers|blog|story)(?:\/|$)/.test(pathname);
   const { user } = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -147,7 +151,7 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
   }
 
   return <div style={uiVars}>
-    <PublicMuniraLauncher label={copy.label} onOpen={() => { setOpened(true); setOpen(true); }} />
+    <PublicMuniraLauncher copy={copy} locale={locale} travel={home} welcomeAllowed={welcomeAllowed} onOpen={() => { setOpened(true); setOpen(true); }} />
     {opened && <Modal open={open} label={copy.label} direction={english ? "ltr" : "rtl"} closeLabel={copy.close} onClose={() => setOpen(false)} compactMobile chatLayout>
       <div className={s.chat} lang={locale} dir={english ? "ltr" : "rtl"}>
         <header className={s.profile}>

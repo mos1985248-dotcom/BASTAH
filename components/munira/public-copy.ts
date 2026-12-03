@@ -18,6 +18,9 @@ export const publicMuniraCopy = {
     draftPrompt: "اسم بسطتك، وش تبيع، وإيش يميزها؟", prompt: "اكتب رسالتك لمنيرة…", send: "إرسال الرسالة",
     clipboard: "تعذّر النسخ تلقائيًا. يمكنك تحديد النص ونسخه.", copy: "نسخ المسودة", soldOut: "نفدت الكمية",
     error: "تعذّر الاتصال. حاول مرة أخرى.",
+    welcomeTitle: "حياك في بسطة مارت!",
+    welcomeText: "أنا منيرة. إذا تدور على هدية أو بسطة معيّنة، اسألني.",
+    dismissWelcome: "إخفاء ترحيب منيرة", welcomeSound: "صوت ترحيب منيرة",
   },
   en: {
     label: "Ask Munira", name: "Munira", subtitle: "Your Bastah Mart shopping guide", close: "Close chat",
@@ -32,5 +35,8 @@ export const publicMuniraCopy = {
     prompt: "Ask a shopping question…", send: "Send message",
     clipboard: "Couldn't copy automatically. Select the text to copy it.", copy: "Copy draft", soldOut: "Out of stock",
     error: "Couldn't connect. Please try again.",
+    welcomeTitle: "Welcome to the souk!",
+    welcomeText: "I’m Munira. Looking for a Saudi gift or a local stall? Just ask.",
+    dismissWelcome: "Dismiss Munira’s welcome", welcomeSound: "Munira welcome sound",
   },
 } as const;
