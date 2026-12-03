@@ -24,15 +24,37 @@ try {
     assert.equal(await en.count(),1,"one change-language button in the header");
     const oldBox = await en.boundingBox();
     if (width >= 1024) {
-      assert.ok(oldBox.x > width/2 && oldBox.height>=44,"desktop English switch is at the right of the main Arabic header");
+      const search = top.getByRole("button",{name:"بحث",exact:true});
+      const searchBox = await search.boundingBox();
+      const gap = searchBox.x - (oldBox.x + oldBox.width);
+      assert.ok(gap >= 0 && gap <= 16 && oldBox.height >= 44,
+        "desktop English switch is immediately to the left of the Arabic search button");
+      assert.ok(Math.abs(oldBox.y + oldBox.height / 2 - searchBox.y - searchBox.height / 2) <= 2);
+      const shoppingCart = top.getByRole("link",{name:/سلة التسوق/}).first();
+      const cartBox = await shoppingCart.boundingBox();
+      assert.ok(cartBox.x + cartBox.width <= oldBox.x,"the language switch sits between the cart and search");
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       await en.click();
       await page.waitForURL(url => url.pathname === "/en/marketplace" && url.searchParams.get("view")==="stores");
       const replacement = page.locator("header").getByRole("link",{name:"العربية",exact:true});
       await replacement.waitFor();
       const newBox = await replacement.boundingBox();
-      assert.ok(Math.abs(oldBox.x+oldBox.width-newBox.x-newBox.width)<=2,"both desktop controls share their actual right edge");
+      assert.ok(newBox.x > width/2,"the English header keeps its Arabic switch on the right");
     } else {
       assert.ok(oldBox.height < 44,"mobile/tablet control remains in the top strip");
+    }
+    if (width >= 1024) {
+      await page.goto(new URL("/",base).href,{waitUntil:"domcontentloaded"});
+      const homeTop = page.locator("header").first();
+      const gap = await homeTop.evaluate(header => {
+        const language = [...header.querySelectorAll('a[aria-label="English"]')].find(el=>el.getClientRects().length).getBoundingClientRect();
+        const search = header.querySelector('button[aria-label="بحث"]').getBoundingClientRect();
+        return search.left - language.right;
+      });
+      assert.ok(gap >= 0 && gap <= 16,`Arabic homepage shows the switch just left of search at ${width}: ${gap}`);
+      await homeTop.getByRole("textbox",{name:"البحث",exact:true}).fill("تمر");
+      await homeTop.getByRole("button",{name:"بحث",exact:true}).click();
+      await page.waitForURL(url => url.pathname === "/marketplace" && url.searchParams.get("search") === "تمر");
     }
     await page.goto(new URL("/en",base).href,{waitUntil:"domcontentloaded"});
     const plansSection=page.locator("#seller-plans");
@@ -66,5 +88,5 @@ try {
     assert.ok(await details.getByRole("link",{name:"View Launch in Arabic",exact:true}).isVisible());
     await page.close();
   }
-  console.log("Plan hierarchy, prices, full details, Munira CTA, and exact desktop switch alignment verified at five widths.");
+  console.log("Plan hierarchy, prices, full details, Munira CTA, and desktop switch placement verified at five widths.");
 } finally { await browser.close(); }

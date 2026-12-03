@@ -63,8 +63,6 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
           {menuOpen ? <X size={20} strokeWidth={1.9} /> : <Menu size={20} strokeWidth={1.9} />}
         </button>
 
-        <LanguageSwitch className={s.desktopLanguage} showIcon />
-
         {/* الشعار */}
         <a href="/" className={s.logo} aria-label="بسطة مارت — الصفحة الرئيسية">
           <span className={s.logoMark}>
@@ -91,6 +89,7 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
         {/* البحث (التابلت والكمبيوتر) */}
         <div className={s.search}>
           <SearchBar value={search} onChange={setSearch} onSubmit={submitSearch} />
+          <LanguageSwitch className={s.desktopLanguage} showIcon />
         </div>
 
         {/* زر البحث (الجوال) */}
