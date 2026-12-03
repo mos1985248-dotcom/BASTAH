@@ -1,0 +1,218 @@
+.section {
+  width: min(78rem, calc(100% - 2 * clamp(1rem, 4vw, 3.5rem)));
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+  color: var(--ui-green-deep);
+}
+
+.header {
+  max-width: 42rem;
+  margin-block-end: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ui-green-deep);
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.header h2,
+.ledgerIntro h3 {
+  margin: .35em 0 .25em;
+  font-family: var(--display-font, Georgia, serif);
+  font-weight: 400;
+  line-height: 1.03;
+}
+
+.header h2 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+.header > p:last-child,
+.ticket > p,
+.foot {
+  margin: 0;
+  color: var(--ui-ink-muted);
+  line-height: 1.6;
+}
+
+.ledger {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(1rem, 4vw, 3.25rem);
+  align-items: center;
+  padding: clamp(1.1rem, 4vw, 3rem);
+  border: 1px solid var(--ui-ticket-border);
+  border-radius: 1.15rem;
+  background: var(--ui-green-deep);
+  color: var(--ui-white);
+}
+
+.ledgerIntro .eyebrow {
+  color: var(--ui-gold);
+}
+
+.ledgerIntro h3 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+}
+
+.ledgerIntro > p:not(.eyebrow) {
+  max-width: 36ch;
+  margin: .8rem 0 1.2rem;
+  line-height: 1.6;
+}
+
+.link {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ui-white);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--ui-gold);
+  text-underline-offset: .2em;
+}
+
+.ledgerPage {
+  min-width: 0;
+  padding: .95rem 1rem .7rem 1.2rem;
+  border-inline-start: .33rem solid var(--ui-gold);
+  border-radius: .28rem .65rem .65rem .28rem;
+  background: var(--ui-ticket-ivory);
+  color: var(--ui-green-deep);
+}
+
+.ledgerLabel {
+  margin: 0 0 .25rem;
+  font-family: var(--display-font, Georgia, serif);
+  font-size: 1.25rem;
+}
+
+.ledgerEntries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledgerEntries li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .65rem;
+  align-items: baseline;
+  padding-block: .52rem;
+  border-block-end: 1px dashed var(--ui-border);
+}
+
+.ledgerEntries li:last-child {
+  border: 0;
+}
+
+.ledgerEntries strong {
+  font-size: .9rem;
+}
+
+.ledgerEntries p {
+  margin: .15rem 0 0;
+  color: var(--ui-ink-muted);
+  font-size: .81rem;
+  line-height: 1.4;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+.ticket {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--ui-ticket-border);
+  border-radius: .95rem;
+  background: var(--ui-ticket-ivory);
+}
+
+.icon {
+  display: block;
+  margin-block-end: .4rem;
+}
+
+.ticket h3 {
+  margin: 0 0 .45rem;
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+}
+
+.ticket > p {
+  margin-block-end: 1rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  margin: auto 0 0;
+  padding-block-start: .8rem;
+  border-block-start: 1px dashed var(--ui-ticket-border);
+}
+
+.choices div {
+  min-width: 0;
+  padding: .55rem;
+  border-radius: .35rem;
+  background: var(--ui-sand);
+  overflow-wrap: anywhere;
+}
+
+.choices dt {
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.choices dd {
+  margin: .15rem 0 0;
+  color: var(--ui-ink-muted);
+  font-size: .75rem;
+}
+
+.foot {
+  margin-block-start: 1.1rem;
+  font-size: .86rem;
+}
+
+.foot a {
+  color: var(--ui-green-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.section a:focus-visible {
+  outline: 2px solid var(--ui-gold);
+  outline-offset: 4px;
+}
+
+@media (max-width: 48rem) {
+  .ledger,
+  .tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 24rem) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.muniraSeller { display:flex; align-items:center; gap:15px; flex-wrap:wrap; margin-top:16px; padding:15px 18px; border:1px solid var(--ui-border); border-radius:16px; background:var(--ui-ticket-ivory); }
+.muniraSeller img { flex:none; border-radius:50%; border:1px solid var(--ui-ticket-border); object-fit:cover; }
+.muniraSeller > div { flex:1 1 190px; min-width:0; }
+.muniraSeller h3 { margin:0 0 5px; color:var(--ui-green-deep); }
+.muniraSeller p { margin:0; color:var(--ui-ink-muted); font-size:14px; line-height:1.6; }

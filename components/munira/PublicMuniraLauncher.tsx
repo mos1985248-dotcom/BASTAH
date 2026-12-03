@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type MouseEvent } from "react";
 import s from "./public-munira-launcher.module.css";
 
@@ -11,6 +10,7 @@ type Gesture = { id: number; start: Point; origin: Point; moved: boolean };
 const MOBILE = "(max-width: 767px)";
 const GAP = 10;
 const DRAG_THRESHOLD = 7;
+const MOBILE_NAV = 'nav[aria-label="تنقل الجوال"], nav[aria-label="Mobile navigation"]';
 
 function clampPosition(button: HTMLButtonElement, point: Point): Point {
   const viewport = window.visualViewport;
@@ -18,7 +18,7 @@ function clampPosition(button: HTMLButtonElement, point: Point): Point {
   const top = viewport?.offsetTop ?? 0;
   const right = left + (viewport?.width ?? document.documentElement.clientWidth);
   const bottom = top + (viewport?.height ?? window.innerHeight);
-  const nav = document.querySelector<HTMLElement>('nav[aria-label="تنقل الجوال"]');
+  const nav = document.querySelector<HTMLElement>(MOBILE_NAV);
   const navRect = nav?.getBoundingClientRect();
   const boundary = navRect && navRect.height > 0 && navRect.top >= top
     ? Math.min(bottom, navRect.top)
@@ -43,7 +43,7 @@ function clearMarketplaceControls(button: HTMLButtonElement, point: Point): Poin
   const viewport = window.visualViewport;
   const top = viewport?.offsetTop ?? 0;
   const bottom = top + (viewport?.height ?? window.innerHeight);
-  const nav = document.querySelector<HTMLElement>('nav[aria-label="تنقل الجوال"]');
+  const nav = document.querySelector<HTMLElement>(MOBILE_NAV);
   const navRect = nav?.getBoundingClientRect();
   const boundary = navRect && navRect.height > 0 && navRect.top >= top ? Math.min(bottom, navRect.top) : bottom - 72;
   const header = document.querySelector("header");
@@ -62,7 +62,7 @@ function clearMarketplaceControls(button: HTMLButtonElement, point: Point): Poin
   return candidates.filter(safe).sort((a, b) => Math.abs(a.y - desired.y) - Math.abs(b.y - desired.y))[0] ?? null;
 }
 
-export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void }) {
+export default function PublicMuniraLauncher({ onOpen, label }: { onOpen: () => void; label: string }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
@@ -109,7 +109,7 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
     media.addEventListener("change", constrain);
     viewport?.addEventListener("resize", constrain);
     viewport?.addEventListener("scroll", constrain);
-    const nav = document.querySelector<HTMLElement>('nav[aria-label="تنقل الجوال"]');
+    const nav = document.querySelector<HTMLElement>(MOBILE_NAV);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(constrain) : null;
     if (nav) observer?.observe(nav);
     zones.forEach(zone => observer?.observe(zone));
@@ -182,11 +182,11 @@ export default function PublicMuniraLauncher({ onOpen }: { onOpen: () => void })
   return (
     <button id="public-munira-launch" ref={buttonRef} type="button" className={s.launch}
       style={style} data-blocked={blocked ? "true" : undefined} aria-hidden={blocked || undefined} tabIndex={blocked ? -1 : undefined} data-positioned={position ? "true" : undefined} data-dragging={dragging ? "true" : undefined}
-      aria-label="اسأل منيرة" title="اسأل منيرة" aria-haspopup="dialog"
+      aria-label={label} title={label} aria-haspopup="dialog"
       onPointerDown={start} onPointerMove={move} onPointerUp={event => finish(event)}
       onPointerCancel={event => finish(event, true)} onLostPointerCapture={event => finish(event, true)}
       onClick={click}>
-      <span className={s.desktop}><MessageCircle size={21} aria-hidden="true"/>اسأل منيرة</span>
+      <span className={s.desktop}>{label}</span>
       <Image className={s.avatar} src="/images/munira-avatar.png" width={48} height={48} alt="" draggable={false} />
     </button>
   );

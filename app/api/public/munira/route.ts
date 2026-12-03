@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { englishShoppingGuide } from "@/components/munira/english-shopping-guide";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
@@ -13,23 +14,33 @@ import { freeAnswer } from "@/lib/munira/free-router";
 import { localConversation, conversationPrompt, parseConversation, cleanConversationHistory } from "@/lib/munira/public-conversation";
 
 export const maxDuration = 25;
-const input = z.object({ message: z.string().trim().min(2).max(800), mode: z.enum(["ask", "draft"]).default("ask"), previousProduct: z.string().trim().min(2).max(80).optional(), context: z.object({ topic: z.literal("plans"), plan: z.enum(planCodes).optional() }).strict().optional(), previousTopic: z.string().trim().max(180).optional(), history: z.array(z.string().trim().max(400)).max(3).optional() }).strict();
+const input = z.object({ locale: z.enum(["ar", "en"]).optional(), message: z.string().trim().min(2).max(800), mode: z.enum(["ask", "draft"]).default("ask"), previousProduct: z.string().trim().min(2).max(80).optional(), context: z.object({ topic: z.literal("plans"), plan: z.enum(planCodes).optional() }).strict().optional(), previousTopic: z.string().trim().max(180).optional(), history: z.array(z.string().trim().max(400)).max(3).optional() }).strict();
 const publicStore = { status: "ACTIVE" as const, subscription: { status: { in: GOOD_STANDING_STATUSES } } };
 const startLink = [{ label: "ابدأ متجرك", href: "/register" }];
 const fallback = { text: "أبشري، ودي أساعدك! ما عندي جواب مؤكد لهالسؤال الآن. وضّح لي طلبك شوي، أو تواصل مع الدعم.", links: [{ href: "/faq", label: "مركز المساعدة" }] };
 
 export async function POST(req: NextRequest) {
-  const parsed = input.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "اكتب سؤالك في ٨٠٠ حرف أو أقل." }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  const english = typeof body === "object" && body !== null && body.locale === "en";
+  const parsed = input.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: english ? "Enter a question between 2 and 800 characters." : "اكتب سؤالك في ٨٠٠ حرف أو أقل." }, { status: 400 });
   const check = sanitizeUserInput(parsed.data.message);
-  if (!check.safe) return NextResponse.json({ error: "اسألني عن بسطة مارت أو المنتجات المعروضة." }, { status: 400 });
+  if (!check.safe) return NextResponse.json({ error: english ? "Ask me about Bastah Mart, shopping, or delivery." : "اسألني عن بسطة مارت أو المنتجات المعروضة." }, { status: 400 });
 
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     const allowance = await checkCriticalRateLimit(publicMuniraLimit, ip);
-    if (allowance.unavailable) return NextResponse.json({ error: "منيرة غير متاحة مؤقتًا. يمكنك التواصل مع الدعم." }, { status: 503 });
-    if (!allowance.allowed) return NextResponse.json({ error: "وصلت إلى حد الرسائل مؤقتًا. يمكنك التواصل مع الدعم." }, { status: 429 });
+    if (allowance.unavailable) return NextResponse.json({ error: english ? "Munira is temporarily unavailable. You can still browse the Help page." : "منيرة غير متاحة مؤقتًا. يمكنك التواصل مع الدعم." }, { status: 503 });
+    if (!allowance.allowed) return NextResponse.json({ error: english ? "You’ve reached the message limit. Try again later or choose Support." : "وصلت إلى حد الرسائل مؤقتًا. يمكنك التواصل مع الدعم." }, { status: 429 });
     const message = redactPrompt(check.sanitizedContent ?? parsed.data.message);
+    if (english) {
+      if (parsed.data.mode === "draft") {
+        return NextResponse.json({ error: "The English guide is for shopping questions. Open the Arabic site to draft your shop profile." }, { status: 400 });
+      }
+      // The English visitor guide uses checked platform facts only. It does not
+      // call a model, write knowledge gaps, or bypass Arabic admission controls.
+      return NextResponse.json(englishShoppingGuide(message));
+    }
     if (parsed.data.mode === "draft") {
       if (!publicMuniraLimit && process.env.NODE_ENV === "production") {
         return NextResponse.json({ error: "كتابة المسودات غير متاحة مؤقتًا." }, { status: 503 });
@@ -146,6 +157,6 @@ export async function POST(req: NextRequest) {
       previousTopic: answer.question, text: answer.answer, links: answer.href ? [{ href: answer.href, label: answer.linkLabel ?? "اقرأ المزيد" }] : [],
     } : fallback);
   } catch {
-    return NextResponse.json({ error: "تعذّر الرد الآن. حاول مجددًا أو تواصل مع الدعم." }, { status: 503 });
+    return NextResponse.json({ error: english ? "No reply was available. Try again or choose Support." : "تعذّر الرد الآن. حاول مجددًا أو تواصل مع الدعم." }, { status: 503 });
   }
 }

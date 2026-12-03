@@ -3,6 +3,7 @@ import Image from "next/image";
 import { uiVars } from "@/components/ui/vars";
 import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import EnglishBottomNav from "@/components/i18n/EnglishBottomNav";
+import PublicMunira from "@/components/munira/PublicMunira";
 import EnglishDocument from "@/components/i18n/EnglishDocument";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import s from "./english.module.css";
@@ -36,5 +37,6 @@ export default function EnglishLayout({children}:{children:React.ReactNode}) {
       <div className={s.footerBottom}><span>Bastah Mart © 2026. All rights reserved.</span><div>{Object.entries(SOCIAL_LINKS).filter(([,url])=>Boolean(url)).map(([name,url])=><a key={name} href={String(url)} target="_blank" rel="noopener noreferrer">{name}</a>)}</div></div>
     </footer>
     <EnglishBottomNav/>
+    <PublicMunira locale="en" />
   </div>;
 }

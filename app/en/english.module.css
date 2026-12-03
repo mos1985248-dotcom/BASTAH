@@ -180,3 +180,32 @@
   .makerStory { grid-template-columns:minmax(0,1fr); }
   .makerImage { min-height:0; aspect-ratio:16/9; }
 }
+
+/* Visitor editorial: show the shopping journey before merchant tools. */
+.visitorGuide { scroll-margin-block-start: 24px; margin-block: clamp(40px,6vw,80px); }
+.visitorKicker { display:inline-block; margin-block-end:9px; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--ui-green); font-weight:600; }
+.visitorSteps { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.visitorCard { border:1px solid var(--ui-ticket-border); border-radius:16px; padding:clamp(15px,2.4vw,28px); color:var(--ui-green-deep); background:var(--ui-ticket-ivory); display:flex; flex-direction:column; align-items:flex-start; }
+.visitorCard > svg { padding:8px; box-sizing:content-box; border-radius:50%; background:var(--ui-sand); }
+.visitorCard h3 { margin:14px 0 5px; font-size:17px; }
+.visitorCard p { margin:0 0 12px; max-width:39ch; color:var(--ui-ink-muted); font-size:14px; line-height:1.65; }
+.visitorCard a { display:inline-flex; align-items:center; min-height:44px; gap:7px; margin-top:auto; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.category { isolation:isolate; border-color:var(--ui-ticket-border); }
+.categoryDetails { position:relative; display:flex; flex-direction:column; gap:6px; padding:13px 38px 15px 13px; }
+.categoryDetails strong { padding:0; line-height:1.3; }
+.categoryDetails > span { color:var(--ui-ink-muted); font-size:13px; line-height:1.45; }
+.categoryArrow { position:absolute; inset-inline-end:12px; inset-block-end:15px; color:var(--ui-green-deep); }
+.category:hover .categoryDetails strong,.stall:hover .stallLink { text-decoration:underline; text-underline-offset:4px; }
+.stall { display:flex; flex-direction:column; min-width:0; background:var(--ui-ticket-ivory); }
+.stall .roof { height:15px; }
+.stallPhoto { height:auto; aspect-ratio:1.52; }
+.stallPhoto .logoFallback { width:70%;height:70%;inset:15%;object-fit:contain; }
+.stallCity { position:absolute; inset-inline-start:8px; inset-block-end:8px; display:flex; align-items:center; gap:4px; min-width:0; max-width:calc(100% - 16px); padding:4px 8px; border-radius:var(--ui-pill); background:var(--ui-ticket-ivory); color:var(--ui-green-deep); font-size:12px; white-space:nowrap; }
+.stallCity bdi { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.stallInfo { padding:12px; flex:1; display:flex; flex-direction:column; gap:9px; }
+.stallName { margin:0; color:var(--ui-green-deep); font-size:clamp(15px,1.45vw,19px); font-weight:600; overflow-wrap:anywhere; }
+.stallSignals { display:flex; flex-wrap:wrap; gap:5px 12px; font-size:12px; color:var(--ui-ink-muted); }
+.stallSignals span,.stallLink { display:inline-flex; align-items:center; gap:5px; }
+.stallLink { min-height:30px; margin-top:auto; color:var(--ui-green-deep); font-size:13px; font-weight:600; }
+@media(max-width:740px){.visitorSteps{grid-template-columns:1fr;gap:10px}.visitorCard h3{margin-block-start:10px}}
+@media(max-width:430px){.stallInfo{padding:9px}.stallLink{font-size:12px}.categoryDetails > span{font-size:12px}.categoryDetails{padding-inline-end:29px}}

@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { randomUUID } from "node:crypto";
+import { PrismaClient } from "@prisma/client";
+
+const db = new URL(process.env.DATABASE_URL);
+assert.equal(db.hostname, "127.0.0.1");
+assert.equal(db.pathname, "/guest_test");
+assert.equal(db.searchParams.get("schema"), "guest_fixture");
+const require = createRequire(process.env.BROWSER_FIXTURE_DEPS + "/package.json");
+const { chromium } = require("playwright");
+const base = "http://localhost:3000";
+
+const prisma = new PrismaClient();
+let browser;
+let user;
+let store;
+let category;
+try {
+  user = await prisma.user.create({ data:{name:"Local tourist fixture",role:"SELLER"} });
+  store = await prisma.store.create({ data:{
+    userId:user.id, nameAr:"تمور من القصيم", nameEn:"Qassim Dates Fixture",
+    slug:`تمور-${randomUUID().slice(0,8)}`, city:"بريدة", coverImage:"/images/categories/dates.webp",
+    isVerified:true, subscription:{create:{status:"ACTIVE"}},
+  } });
+  category = await prisma.category.create({ data:{nameAr:"هدايا سعودية",nameEn:"Saudi gifts fixture",slug:`saudi-gifts-${randomUUID().slice(0,8)}`,image:"/images/categories/dates.webp",sortOrder:-10} });
+  browser = await chromium.launch({headless:true, executablePath:process.env.BASTAH_TEST_CHROMIUM || undefined});
+  for (const [width,height] of [[390,844],[820,1024],[1440,950]]) {
+    const page = await browser.newPage({viewport:{width,height},reducedMotion:"reduce"});
+    // Bypass the anonymous 15-second store-list cache for fresh local fixtures.
+    await page.context().addCookies([{name:"tourist-fixture",value:"1",url:base}]);
+    await page.route("**/*", route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+    await page.goto(base+"/en",{waitUntil:"domcontentloaded"});
+    await page.getByRole("heading",{level:1,name:"Take a piece of Saudi Arabia home."}).waitFor();
+    const launcher = page.getByRole("button",{name:"Ask Munira",exact:true});
+    const portrait = launcher.locator("img");
+    await portrait.waitFor();
+    await page.waitForFunction(()=>document.querySelector("#public-munira-launch img")?.naturalWidth>0);
+    assert.ok(await portrait.evaluate(image=>image.complete && image.naturalWidth>0), "Munira’s portrait is visible");
+    if (width === 1440) {
+      let requestedLocale;
+      await page.route("**/api/public/munira", async route=>{
+        requestedLocale=route.request().postDataJSON().locale;
+        await route.fulfill({json:{text:"Delivery depends on the shop and your address.",links:[{href:"/en/shipping-policy",label:"Delivery and pickup"}]}});
+      });
+      await launcher.click();
+      const dialog=page.getByRole("dialog",{name:"Ask Munira",exact:true});
+      await dialog.getByRole("button",{name:"How does delivery work?",exact:true}).click();
+      await dialog.getByText("Delivery depends on the shop and your address.",{exact:true}).waitFor();
+      assert.equal(requestedLocale,"en");
+      assert.equal(await dialog.getByRole("link",{name:"Delivery and pickup",exact:true}).getAttribute("href"),"/en/shipping-policy");
+      await dialog.getByRole("button",{name:"Close chat",exact:true}).click();
+      await dialog.waitFor({state:"hidden"});
+    }
+    const heroGuide = page.getByRole("link",{name:"Shopping while visiting?",exact:true});
+    await heroGuide.click();
+    assert.equal(new URL(page.url()).hash,"#visiting");
+    await page.getByRole("heading",{name:"Shopping while visiting Saudi Arabia?",exact:true}).waitFor();
+    for (const label of ["Daftari","Pricing","Inventory","Munira for sellers"]) await page.getByRole("heading",{name:label,exact:true}).waitFor();
+    assert.equal(await page.getByRole("link",{name:"Read the delivery guide",exact:true}).getAttribute("href"),"/en/shipping-policy");
+    assert.ok(await page.evaluate(()=>document.querySelector("#visiting").getBoundingClientRect().top < document.querySelector("#english-merchant-tools").getBoundingClientRect().top));
+    await page.getByRole("link",{name:/Saudi gifts fixture/}).waitFor();
+    const shop = page.getByRole("link",{name:/Qassim Dates Fixture/});
+    await shop.waitFor({timeout:10000}).catch(async error=>{
+      throw new Error("Fixture shop was not shown: "+(await page.locator("#souk").innerText()),{cause:error});
+    });
+    assert.match(await shop.innerText(),/Buraidah/);
+    assert.match(await shop.innerText(),/Verified shop/);
+    assert.doesNotMatch(await shop.innerText(),/New shop/);
+    const bounds=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
+    assert.ok(bounds.scroll<=bounds.viewport+1,`layout overflow at ${width}`);
+    await shop.click();
+    await page.getByRole("heading",{level:1,name:"Qassim Dates Fixture",exact:true}).waitFor();
+    assert.match(new URL(page.url()).pathname,/^\/en\/store\//);
+    await page.close();
+  }
+  const arabic = await browser.newPage({viewport:{width:1440,height:950}});
+  await arabic.goto(base+"/blog",{waitUntil:"domcontentloaded"});
+  const avatar = arabic.getByRole("button",{name:"اسأل منيرة",exact:true}).locator("img");
+  await avatar.waitFor();
+  await arabic.waitForFunction(()=>document.querySelector("#public-munira-launch img")?.naturalWidth>0);
+  assert.ok(await avatar.evaluate(im=>im.complete && im.naturalWidth>0));
+  await arabic.close();
+  console.log("Tourist homepage, shop navigation and English/Arabic Munira portrait passed; English chat UI used the local mock.");
+} finally {
+  await browser?.close();
+  if (category) await prisma.category.delete({where:{id:category.id}});
+  if (store) {
+    await prisma.storeSubscription.deleteMany({where:{storeId:store.id}});
+    await prisma.store.delete({where:{id:store.id}});
+  }
+  if (user) await prisma.user.delete({where:{id:user.id}});
+  await prisma.$disconnect();
+}
