@@ -5,6 +5,4 @@ export const metadata: Metadata = {
   description: "انضم إلى بسطة مارت كمشترٍ أو صاحب متجر للأسر المنتجة والحرفيين.",
 };
 
-export default function PageLayout({ children }: { children: React.ReactNode }) {
-  return children;
-}
+export { default } from "@/components/security/PreviewNonceBoundary";

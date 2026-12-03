@@ -35,3 +35,31 @@ test("local instrumentation is opt-in and limited to loopback hosts", () => {
   assert.ok(match.test("localhost"));
   assert.ok(!match.test("bastah-three.vercel.app"));
 });
+
+const { cspPilotEnabled, shouldUsePilotCsp, createPilotCsp } = require("../../lib/csp-preview.cjs");
+const pilot = { ...preview, VERCEL_GIT_COMMIT_REF: "security/csp-nonce-pilot-20261203" };
+const document = { host: pilot.VERCEL_URL, pathname: "/en/register", method: "GET", isFlight: false, isPrefetch: false };
+
+test("pilot is isolated to HTML documents and exact deployment host", () => {
+  assert.equal(cspPilotEnabled(pilot), true);
+  assert.equal(cspPilotEnabled(preview), false);
+  assert.equal(shouldUsePilotCsp(document, pilot), true);
+  for (const change of [{isFlight:true}, {isPrefetch:true}, {method:"POST"}, {pathname:"/"}, {pathname:"/en/register/other"}, {pathname:"/api/auth/me"}, {host:"bastah-three.vercel.app"}]) {
+    assert.equal(shouldUsePilotCsp({...document,...change},pilot),false);
+  }
+  assert.equal(shouldUsePilotCsp(document,{...pilot,VERCEL_ENV:"production"}),false);
+  assert.equal(shouldUsePilotCsp({...document,host:"localhost:3000"},{BASTAH_LOCAL_CSP_ENFORCE:"1"}),true);
+  assert.equal(shouldUsePilotCsp(document,{BASTAH_LOCAL_CSP_ENFORCE:"1"}),false);
+});
+
+test("pilot nonces are independent and deployed script policies do not allow inline or eval", () => {
+  const first = createPilotCsp(pilot);
+  const second = createPilotCsp(pilot);
+  assert.match(first.nonce,/^[A-Za-z0-9+/]{24}$/);
+  assert.notEqual(first.nonce,second.nonce);
+  assert.ok(first.value.includes(`'nonce-${first.nonce}'`));
+  const scripts = first.value.split("; ").find(d=>d.startsWith("script-src "));
+  assert.doesNotMatch(scripts,/unsafe-inline|unsafe-eval/);
+  assert.match(first.value,/style-src 'self' 'unsafe-inline'/);
+  assert.doesNotMatch(createPilotCsp({...pilot,NODE_ENV:"development"}).value,/unsafe-eval/);
+});

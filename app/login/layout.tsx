@@ -5,6 +5,4 @@ export const metadata: Metadata = {
   description: "سجّل دخولك إلى بسطة مارت للوصول إلى حسابك والتسوّق وإدارة متجرك.",
 };
 
-export default function PageLayout({ children }: { children: React.ReactNode }) {
-  return children;
-}
+export { default } from "@/components/security/PreviewNonceBoundary";

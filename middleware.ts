@@ -11,6 +11,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createPilotCsp, shouldUsePilotCsp } from "@/lib/csp-preview.cjs";
 import { allowsApiRequest } from "@/lib/browser-request-integrity";
 import { skipDuplicateShoppingAuth } from "@/lib/shopping-auth-paths";
 import { apiRateLimit, checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
@@ -131,9 +132,21 @@ export async function middleware(request: NextRequest) {
   // request headers without serializing duplicate middleware override headers.
   // Origin checks, custom-domain resolution and rate limiting have already run.
   if (skipAnonymousAuth) return withSecurityHeaders(NextResponse.next());
+  const pilotCsp = shouldUsePilotCsp({
+    host,
+    pathname,
+    method: request.method,
+    isFlight: request.headers.has("rsc"),
+    isPrefetch: request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch",
+  }) ? createPilotCsp() : null;
   const forwardRequest = () => {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.delete("x-bastah-store-locale");
+    if (pilotCsp) {
+      requestHeaders.delete("content-security-policy-report-only");
+      requestHeaders.set("content-security-policy", pilotCsp.value);
+      requestHeaders.set("x-nonce", pilotCsp.nonce);
+    }
     if (pathname === "/en/store" || pathname.startsWith("/en/store/")) {
       requestHeaders.set("x-bastah-store-locale", "en");
     }
@@ -175,6 +188,11 @@ export async function middleware(request: NextRequest) {
     return withSecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
   }
 
+  if (pilotCsp) {
+    response.headers.set("Content-Security-Policy", pilotCsp.value);
+    // Prevent reusing HTML that contains per-document nonces.
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   return withSecurityHeaders(response);
 }
 
