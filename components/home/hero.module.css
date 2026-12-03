@@ -77,13 +77,9 @@
 }
 
 .playback {
-  position: absolute; z-index: 2; inset-inline-end: 14px; inset-block-end: 14px;
+  position: absolute; z-index: 2; top: 14px; left: 14px;
   width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
   color: var(--ui-white); background: var(--ui-green-deep);
   border: 1px solid var(--ui-gold); border-radius: 50%; cursor: pointer;
 }
 .playback:focus-visible { outline: 2px solid var(--ui-white); outline-offset: 3px; }
-
-@media (max-width:767px) {
-  .visualEnglish .playback { inset-inline-start:14px; inset-inline-end:auto; }
-}
