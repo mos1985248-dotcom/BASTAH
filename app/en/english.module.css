@@ -223,3 +223,11 @@
 
 .productDetail { width:min(var(--page-frame), 1180px); }
 .productDetail .detailGrid > * { min-inline-size:0; }
+
+.purchase .registerRoles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.registerRoles legend { color: var(--ui-green-deep); padding-inline: 5px; font-weight: 600; }
+.registerRoles .choice { min-height: 58px; padding: 10px; border: 1px solid var(--ui-border); border-radius: 9px; cursor: pointer; }
+.registerRoles .choice:has(:checked) { border-color: var(--ui-green-deep); background: var(--ui-sand); }
+.registerRoles .choice strong, .registerRoles .choice small { display: block; }
+.registerRoles .choice small { color: var(--ui-ink-muted); }
+@media(max-width: 440px) { .purchase .registerRoles { grid-template-columns: minmax(0, 1fr); } }

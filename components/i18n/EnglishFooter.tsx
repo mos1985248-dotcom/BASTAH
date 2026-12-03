@@ -3,7 +3,7 @@ import { SOCIAL_LINKS } from "@/lib/social-links";
 import s from "./english-footer.module.css";
 
 const groups = [
-  { title: "About Bastah", items: [["/en/about", "About us"], ["/en/story", "Our story"], ["/en/pricing", "Seller plans"], ["/en/blog", "Journal"], ["/register", "Open a stall (Arabic)"]] },
+  { title: "About Bastah", items: [["/en/about", "About us"], ["/en/story", "Our story"], ["/en/pricing", "Seller plans"], ["/en/blog", "Journal"], ["/en/register?role=seller", "Open a stall"]] },
   { title: "The souk", items: [["/en/marketplace?view=stores#stores", "Heritage Souk"], ["/en#categories", "Shop by category"], ["/en/offers", "Offers"], ["/en/login", "Sign in"]] },
   { title: "Help", items: [["/en/faq", "Frequently asked questions"], ["/dashboard/support", "Support (Arabic)"], ["/en/reset-password", "Reset password"]] },
   { title: "Policies", items: [["/en/terms", "Terms and conditions"], ["/en/privacy", "Privacy policy"], ["/en/shipping-policy", "Shipping and delivery"], ["/en/returns-policy", "Returns and cancellations"], ["/en/payment-policy", "Payment policy"]] },

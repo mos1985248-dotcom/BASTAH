@@ -62,7 +62,7 @@ export default function EnglishHome() {
         <span className={s.visitorKicker}>For Saudi makers</span>
         <h2 id="seller-intro">Make a place for what you make.</h2>
         <p>Set up your own stall on Bastah Mart for free and share your products with shoppers across the marketplace.</p>
-        <a href="/register">Open a stall (Arabic) <span aria-hidden="true"> →</span></a>
+        <a href="/en/register?role=seller">Open a stall <span aria-hidden="true"> →</span></a>
       </section>
     </div>
   </div>

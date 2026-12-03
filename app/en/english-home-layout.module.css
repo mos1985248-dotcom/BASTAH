@@ -13,3 +13,9 @@ section.sellerPlans {
   margin-block-start:16px; color:var(--ui-green-deep); font-weight:650;
 }
 section.sellerPlans .plansCompare { text-decoration:underline; text-underline-offset:.25em; }
+
+.moreCategoryMedia {
+  display: grid;
+  place-items: center;
+  color: var(--ui-green-deep);
+}

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, MoreHorizontal } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { homeImages } from "@/components/home/homeImages";
 import s from "@/app/en/english.module.css";
@@ -60,8 +60,39 @@ export default function EnglishCatalog() {
    </>
  )}
  </section>
- <section id="categories" className={s.section}><div className={s.heading}><h2>Find something to bring home</h2><p>Start with a flavour, a fragrance or a craft that catches your eye.</p></div>
- {categoryError?<p role="alert">Categories could not be loaded.</p>:categories===null?<p role="status">Loading categories…</p>:<div className={s.grid}>{categories.map(c=>{const photo=c.image?.startsWith("/images/categories/")?c.image:homeImages.categories[c.slug];return <a key={c.id} href={"/en/marketplace?category="+encodeURIComponent(c.slug)} className={s.card+" "+s.category}><div className={s.categoryMedia}>{photo&&<Image src={photo} alt="" fill sizes="(max-width:767px) 50vw, 25vw"/>}</div><span className={s.categoryDetails}><strong>{displayCategory(c)}</strong>{categoryNotes[c.slug]&&<span>{categoryNotes[c.slug]}</span>}</span><ArrowUpRight className={s.categoryArrow} size={17} aria-hidden="true" /></a>})}</div>}
+ <section id="categories" className={s.section} aria-labelledby="en-categories-heading">
+   <div className={s.heading}>
+     <h2 id="en-categories-heading">Find something to bring home</h2>
+     <p>Start with a flavour, a fragrance or a craft that catches your eye.</p>
+   </div>
+   {categoryError && <p role="alert">Categories could not be loaded.</p>}
+   {categories === null && !categoryError ? <p role="status">Loading categories…</p> : (
+     <div className={s.grid}>
+       {categories?.map((category) => {
+         const photo = category.image?.startsWith("/images/categories/") ? category.image : homeImages.categories[category.slug];
+         return (
+           <a key={category.id} href={"/en/marketplace?category=" + encodeURIComponent(category.slug)} className={`${s.card} ${s.category}`}>
+             <div className={s.categoryMedia}>{photo && <Image src={photo} alt="" fill sizes="(max-width:767px) 50vw, 25vw" />}</div>
+             <span className={s.categoryDetails}>
+               <strong>{displayCategory(category)}</strong>
+               {categoryNotes[category.slug] && <span>{categoryNotes[category.slug]}</span>}
+             </span>
+             <ArrowUpRight className={s.categoryArrow} size={17} aria-hidden="true" />
+           </a>
+         );
+       })}
+       <a href="/en/marketplace" className={`${s.card} ${s.category}`}>
+         <div className={`${s.categoryMedia} ${homeLayout.moreCategoryMedia}`}>
+           <MoreHorizontal size={36} strokeWidth={1.4} aria-hidden="true" />
+         </div>
+         <span className={s.categoryDetails}>
+           <strong>More</strong>
+           <span>Browse all products in the souk.</span>
+         </span>
+         <ArrowUpRight className={s.categoryArrow} size={17} aria-hidden="true" />
+       </a>
+     </div>
+   )}
  </section>
 
  </div>;
