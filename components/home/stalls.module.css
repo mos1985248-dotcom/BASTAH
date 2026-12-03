@@ -118,6 +118,14 @@
   font-family: var(--font-readex), sans-serif;
   text-align: center; font-size: 21px; line-height: 1.5; font-weight: 500; color: #3c2618;
 }
+/* Match the English typography without altering the Arabic stall artwork. */
+.name:lang(en) {
+  font-family: var(--display-font, Georgia, serif);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 55, "WONK" 1;
+  letter-spacing: -.025em;
+}
 .verified { flex: none; color: #08744a; }
 .counter {
   position: absolute; z-index: 2; bottom: 0; inset-inline: 0; height: 19px;
@@ -154,6 +162,7 @@
   flex: none; width: 280px; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; gap: 12px;
   margin-top: 22px; padding: 28px 24px; border-radius: 24px; background: var(--ui-green-deep); color: var(--ui-white); border: 1px solid var(--ui-gold);
 }
+.endCard:lang(en) { --en-heading-color:var(--ui-ticket-ivory); }
 .endTitle { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.6; }
 .endText { margin: 0; font-size: 14px; line-height: 1.8; color: var(--ui-card); opacity: 0.85; }
 .endCta {

@@ -26,6 +26,35 @@ try {
       const filename = await video.getAttribute("src");
       const supported = locale === "en" ? ["/videos/bastah-heritage-en.mp4", "/videos/bastah-heritage-en.webm"] : ["/videos/bastah-heritage-readex-logo.mp4", "/videos/bastah-heritage-ar.webm"];
       assert.ok(supported.includes(filename), filename);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const type = await page.evaluate(() => {
+        const title = document.querySelector('h1');
+        const shell = document.querySelector('[data-english-site]');
+        const heading = getComputedStyle(title);
+        const body = getComputedStyle(shell || document.body);
+        const standardHeading = document.getElementById("en-souk-heading");
+        return {
+          heading: heading.fontFamily, axes: heading.fontVariationSettings,
+          body: body.fontFamily, leading: parseFloat(body.lineHeight) / parseFloat(body.fontSize),
+          tone: standardHeading && getComputedStyle(standardHeading).color,
+          frauncesLoaded: [...document.fonts].some(font => /fraunces/i.test(font.family) && font.status === 'loaded'),
+          sansLoaded: [...document.fonts].some(font => /dm[_ ]sans/i.test(font.family) && font.status === 'loaded'),
+        };
+      });
+      if (locale === "en") {
+        assert.match(type.heading, /fraunces/i);
+        assert.match(type.axes, /"SOFT" 55/);
+        assert.match(type.axes, /"WONK" 1/);
+        assert.match(type.body, /dm[_ ]sans/i);
+        assert.ok(type.leading >= 1.6);
+        assert.equal(type.tone, "rgb(53, 39, 30)");
+        assert.ok(type.frauncesLoaded && type.sansLoaded, "The English faces actually load");
+        assert.equal(await page.getByRole("link", { name: "Shop by category", exact: true }).count(), 1);
+      } else {
+        assert.doesNotMatch(type.heading, /fraunces/i);
+        assert.doesNotMatch(type.body, /dm[_ ]sans/i);
+        assert.equal(type.frauncesLoaded || type.sansLoaded, false);
+      }
       const widthCheck = await page.evaluate(() => {
         const souk = document.getElementById("souk");
         const hero = document.getElementById("souk-intro")?.closest("section")?.firstElementChild;
@@ -48,7 +77,7 @@ try {
         assert.ok(Math.abs(widthCheck.hero - widthCheck.souk) <= 1, "the English hero aligns with the rest of the page");
         assert.equal(widthCheck.fit, "contain", "the full film frame is visible");
         assert.ok(widthCheck.film > 200 && widthCheck.film <= 440, "the film fits inside the compact hero");
-        await page.getByRole("heading", { name: "Meet the shops in our souk" }).waitFor();
+        await page.getByRole("heading", { name: "Meet the stalls in our souk" }).waitFor();
         assert.ok(await page.evaluate(() => document.getElementById("souk").offsetTop < document.getElementById("categories").offsetTop));
       }
       const pause = page.getByRole("button", { name: locale === "en" ? "Pause the souk film" : "أوقف فيديو السوق مؤقتًا" });

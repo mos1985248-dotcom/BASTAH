@@ -23,11 +23,12 @@
 .ledgerIntro h3 {
   margin: .35em 0 .25em;
   font-family: var(--display-font, Georgia, serif);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.03;
 }
 
 .header h2 {
+  color: var(--en-heading-ink);
   font-size: clamp(2.25rem, 5vw, 3.75rem);
 }
 
@@ -40,6 +41,7 @@
 }
 
 .ledger {
+  --en-heading-color: var(--ui-white);
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   gap: clamp(1rem, 4vw, 3.25rem);
@@ -214,5 +216,5 @@
 .muniraSeller { display:flex; align-items:center; gap:15px; flex-wrap:wrap; margin-top:16px; padding:15px 18px; border:1px solid var(--ui-border); border-radius:16px; background:var(--ui-ticket-ivory); }
 .muniraSeller img { flex:none; border-radius:50%; border:1px solid var(--ui-ticket-border); object-fit:cover; }
 .muniraSeller > div { flex:1 1 190px; min-width:0; }
-.muniraSeller h3 { margin:0 0 5px; color:var(--ui-green-deep); }
+.muniraSeller h3 { margin:0 0 5px; color:var(--en-heading-ink); }
 .muniraSeller p { margin:0; color:var(--ui-ink-muted); font-size:14px; line-height:1.6; }

@@ -1,9 +1,9 @@
-// Exact, editorial translations for the currently listed shop names. A name
+// Exact, editorial translations for the currently listed stall names. A name
 // entered and saved by the merchant always wins; never generate on public reads.
 const literalNames: Readonly<Record<string, string>> = Object.freeze({
   "نكهة البيت": "Flavor of Home",
   "تمور القصيم": "Al Qassim Dates",
-  "متجر جنى": "Jana Shop",
+  "متجر جنى": "Jana Stall",
   "فن القهوة": "The Art of Coffee",
 });
 
@@ -30,7 +30,8 @@ export function literalStoreName(nameAr: string): string | null {
 export function literalStoreNameMatches(query: string): string[] {
   const search = query.trim().toLowerCase();
   return search ? Object.entries(literalNames)
-    .filter(([, name]) => name.toLowerCase().includes(search))
+    .filter(([arabic, name]) => name.toLowerCase().includes(search) ||
+      (arabic === "متجر جنى" && "jana shop".includes(search)))
     .map(([arabic]) => arabic) : [];
 }
 

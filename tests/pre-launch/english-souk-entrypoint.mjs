@@ -39,7 +39,7 @@ try {
       assert.equal(await welcome.filter({ visible: true }).count(), 1);
       if (english) {
         assert.equal(await stall.getByText("No reviews yet").count(), 1);
-        assert.equal(await stall.locator('[aria-label="Verified shop"]').count(), 1);
+        assert.equal(await stall.locator('[aria-label="Verified stall"]').count(), 1);
         const favourite = lane.getByRole("button", { name: "Save Qassim Dates Fixture to favourites on this device" });
         await favourite.click();
         assert.equal(await lane.getByRole("button", { name: "Remove Qassim Dates Fixture from favourites on this device" }).getAttribute("aria-pressed"), "true");

@@ -84,7 +84,7 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
               <div className={s.form}>
                 <h3>{tr("التحويل البنكي","Bank transfer")}</h3>
                 {order.paymentStatus === "PAID" ? <p>{tr("تم تأكيد الدفع.","Payment confirmed.")}</p> : order.bankTransferSubmittedAt ? <p>{tr("تم رفع الإيصال — بانتظار مراجعة التاجر.","Receipt uploaded — awaiting merchant review.")}</p> : order.bankAccount ? <>
-                  <p>{tr("حوّل المبلغ إلى حساب البسطة، ثم أرفق الإيصال.","Transfer the amount to the shop’s account, then attach your receipt.")}</p>
+                  <p>{tr("حوّل المبلغ إلى حساب البسطة، ثم أرفق الإيصال.","Transfer the amount to the stall’s account, then attach your receipt.")}</p>
                   <p>{tr("البنك:","Bank:")} {order.bankAccount.bankName}</p>
                   <p>{tr("اسم صاحب الحساب:","Account holder:")} {order.bankAccount.accountHolder}</p>
                   <p>{tr("الآيبان:","IBAN:")} <bdi>{order.bankAccount.iban}</bdi></p>

@@ -5,7 +5,7 @@ const steps = [
   {
     Icon: Gift,
     title: "Find a gift with a story",
-    text: "Start with Qassim dates, local honey, oud or pieces for the home. The shop page tells you who you’re buying from.",
+    text: "Start with Qassim dates, local honey, oud or pieces for the home. The stall page tells you who you’re buying from.",
     href: "#categories",
     action: "Explore gift ideas",
   },
@@ -19,7 +19,7 @@ const steps = [
   {
     Icon: MapPin,
     title: "Check delivery or pickup",
-    text: "Delivery depends on your address and the shop. If pickup is available, you’ll see it among the order options.",
+    text: "Delivery depends on each stall and your address. If pickup is available, you’ll see it among the order options.",
     href: "/en/shipping-policy",
     action: "Read the delivery guide",
   },
@@ -31,7 +31,7 @@ export default function EnglishVisitorGuide() {
       <header className={s.heading}>
         <span className={s.visitorKicker}>A visitor’s guide</span>
         <h2 id="visiting-title">Shopping while visiting Saudi Arabia?</h2>
-        <p>A few things to know before you order from a local shop.</p>
+        <p>A few things to know before you order from a local stall.</p>
       </header>
       <ul className={s.visitorSteps}>
         {steps.map(({ Icon, title, text, href, action }) => (

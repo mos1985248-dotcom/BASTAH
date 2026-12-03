@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const message = redactPrompt(check.sanitizedContent ?? parsed.data.message);
     if (english) {
       if (parsed.data.mode === "draft") {
-        return NextResponse.json({ error: "The English guide is for shopping questions. Open the Arabic site to draft your shop profile." }, { status: 400 });
+        return NextResponse.json({ error: "The English guide is for shopping questions. Open the Arabic site to draft your stall profile." }, { status: 400 });
       }
       // The English visitor guide uses checked platform facts only. It does not
       // call a model, write knowledge gaps, or bypass Arabic admission controls.

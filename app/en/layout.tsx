@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { DM_Sans, Fraunces } from "next/font/google";
 import { uiVars } from "@/components/ui/vars";
 import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import EnglishBottomNav from "@/components/i18n/EnglishBottomNav";
@@ -7,6 +8,21 @@ import PublicMunira from "@/components/munira/PublicMunira";
 import EnglishDocument from "@/components/i18n/EnglishDocument";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import s from "./english.module.css";
+
+// Load the Latin variable faces on English routes only.
+const heritage = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT", "WONK"],
+  variable: "--font-serif-heritage",
+});
+
+const cozy = DM_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans-cozy",
+});
 
 export const metadata: Metadata = {
   title: { default:"Bastah Mart | Authentic Saudi Creations", template:"%s | Bastah Mart" },
@@ -16,13 +32,13 @@ export const metadata: Metadata = {
   robots:{index:false,follow:false},
 };
 const links = [
-  { title:"Discover Bastah Mart", items:[["/en/about","About us"],["/en/story","Our story"],["/en/pricing","Seller plans"],["/en/blog","Blog"],["/register","Open a shop (Arabic)"]] },
+  { title:"Discover Bastah Mart", items:[["/en/about","About us"],["/en/story","Our story"],["/en/pricing","Seller plans"],["/en/blog","Blog"],["/register","Open a stall (Arabic)"]] },
   { title:"Explore", items:[["/en/marketplace?view=stores","Heritage Souk"],["/en#categories","Shop by category"],["/en/offers","Offers"],["/en/login","Sign in"]] },
   { title:"Help", items:[["/en/faq","Frequently asked questions"],["/dashboard/support","Support (Arabic)"],["/en/reset-password","Reset password"]] },
   { title:"Legal", items:[["/en/terms","Terms and conditions"],["/en/privacy","Privacy policy"],["/en/shipping-policy","Shipping and delivery"],["/en/returns-policy","Returns and cancellations"],["/en/payment-policy","Payment policy"]] },
 ];
 export default function EnglishLayout({children}:{children:React.ReactNode}) {
-  return <div lang="en" dir="ltr" className={s.shell} style={uiVars}>
+  return <div lang="en" dir="ltr" data-english-site className={`${s.shell} ${heritage.variable} ${cozy.variable}`} style={uiVars}>
     <EnglishDocument />
     <header className={s.header}>
       <div className={s.top}><span>Safe delivery within available service areas in Saudi Arabia</span><LanguageSwitch english /></div>

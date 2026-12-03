@@ -80,6 +80,29 @@ h3 {
 
 h4, h5, h6 { font-family: var(--font-readex), sans-serif; overflow-wrap: anywhere; }
 
+/* Scope the Latin typography to the English shell, including shared UI inside it. */
+[data-english-site] {
+  --en-heading-ink: #35271e;
+  --display-font: var(--font-serif-heritage), Georgia, "Times New Roman", serif;
+  --en-body-font: var(--font-sans-cozy), var(--font-readex), system-ui, sans-serif;
+  font-family: var(--en-body-font);
+  line-height: 1.625;
+}
+
+[data-english-site] :where(h1, h2, h3):where(:lang(en)) {
+  font-family: var(--display-font);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 55, "WONK" 1;
+  letter-spacing: -.025em;
+  color: var(--en-heading-color, var(--en-heading-ink));
+}
+
+[data-english-site] :where([lang|="ar"]) {
+  font-family: var(--font-readex), system-ui, sans-serif;
+}
+
+
 h1 { font-size: 36px; font-weight: 500; line-height: 1.45; }
 h2 { font-size: var(--type-section); font-weight: 500; line-height: 1.5; }
 button { font-weight: 600; }

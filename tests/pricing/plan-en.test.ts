@@ -41,9 +41,9 @@ test("English plan display retains source prices, billing, caps and feature flag
   assert.equal(paid.badge, "Most popular");
   assert(paid.features.includes("Unlimited products"));
   assert(paid.features.includes("Daftari bookkeeping included"));
-  assert(paid.features.includes("Custom shop domain"));
+  assert(paid.features.includes("Custom stall domain"));
   assert(paid.features.includes("Munira: 60 messages per month"));
   assert(paid.features.includes("4 images per month (coming soon)"));
   assert(paid.features.includes("Priority support"));
-  assert(!paid.features.includes("Verified shop badge"));
+  assert(!paid.features.includes("Verified stall badge"));
 });

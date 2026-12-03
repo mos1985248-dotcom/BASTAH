@@ -33,11 +33,13 @@ export default function EnglishCatalog() {
  return <div className={s.wrap}>
  <section id="souk" className={s.section} aria-labelledby="en-souk-heading" aria-busy={!storeError && stores===null}>
  <div className={`${s.heading} ${walkway.englishWalkwayHeading}`} data-munira-clear="">
-   <h2 id="en-souk-heading">Meet the shops in our souk</h2>
-   <p>Each stall leads to a Saudi shop. Step inside to see what the seller makes.</p>
-   <a className={walkway.all} href="/en/marketplace?view=stores">All shops</a>
+   <h2 id="en-souk-heading">Meet the stalls in our souk</h2>
+   <p>Each stall is run by a Saudi family or artisan. Step inside to see what the seller makes.</p>
+   <a className={walkway.all} href="/en/marketplace?view=stores">All stalls</a>
  </div>
- {storeError ? <p role="alert" className={walkway.notice}>Shops could not be loaded.</p> : stores?.length===0 ? <p className={walkway.notice}>No featured shops are available yet.</p> : (
+ {storeError ? <p role="alert" className={walkway.notice}>Stalls could not be loaded.</p> : stores?.length===0 ? <p className={walkway.notice}>No featured stalls are available yet.</p> : (
+   <>
+   {stores===null && <p role="status" className={s.note}>Loading local stalls…</p>}
    <StoreLane locale="en">
      {stores===null ? Array.from({length:4},(_,index)=>(
        <div key={index} className={walkway.skeleton} aria-hidden="true">
@@ -49,11 +51,12 @@ export default function EnglishCatalog() {
        {stores.map(store=><EnglishWalkwayStall key={store.id} store={store}/>)}
        <div className={walkway.endCard}>
          <h3 className={walkway.endTitle}>There’s more around the corner</h3>
-         <p className={walkway.endText}>Find more Saudi makers. Delivery depends on each shop and your address.</p>
-         <a className={walkway.endCta} href="/en/marketplace?view=stores">Browse all shops</a>
+         <p className={walkway.endText}>Find more Saudi makers. Delivery depends on each stall and your address.</p>
+         <a className={walkway.endCta} href="/en/marketplace?view=stores">Browse all stalls</a>
        </div>
      </>}
    </StoreLane>
+   </>
  )}
  </section>
  <section id="categories" className={s.section}><div className={s.heading}><h2>Find something to bring home</h2><p>Start with a flavour, a fragrance or a craft that catches your eye.</p></div>

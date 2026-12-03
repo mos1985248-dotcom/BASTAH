@@ -52,7 +52,7 @@ try {
     const { status, body } = await open(slug);
     assert.equal(status, 200, slug);
     assert.match(body, /<h1[^>]*id="english-shop-name"[^>]*>.*?English Fixture Shop/s, slug);
-    assert.match(body, /Products from this shop/, slug);
+    assert.match(body, /Products from this stall/, slug);
     assert.match(body, /Riyadh/, slug);
     assert.match(body, /<summary>Read the seller’s original description in Arabic<\/summary>/, slug);
     assert.match(body, /canonical[^>]*\/en\/store\//, slug);
@@ -65,7 +65,7 @@ try {
     assert.equal(status, 404, slug);
     assert.doesNotMatch(body, /Private Fixture Shop/, slug);
     await page.goto(`${base}/en/store/${slug}`);
-    await page.getByRole("heading", { name: "Shop not found", exact: true }).waitFor({timeout:10000});
+    await page.getByRole("heading", { name: "Stall not found", exact: true }).waitFor({timeout:10000});
     assert.equal(await page.getByRole("link", { name: "Back to the Souk", exact: true }).getAttribute("href"), "/en/marketplace?view=stores");
   }
 

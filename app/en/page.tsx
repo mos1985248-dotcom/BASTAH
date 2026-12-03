@@ -15,7 +15,7 @@ export default function EnglishHome() {
       <div className={s.heroCopy}>
         <span className={s.heroKicker}>The Saudi souk, online</span>
         <h1 id="souk-intro">Take a piece of <em>Saudi Arabia home.</em></h1>
-        <p>Shop Qassim dates, oud and handmade finds from Saudi family-run shops. Meet the makers behind the things you bring home.</p>
+        <p>Shop Qassim dates, oud and handmade finds from Saudi family-run stalls. Meet the makers behind the things you bring home.</p>
         <div className={s.actions}>
           <a className={s.cta} href="#souk">Browse the souk <span aria-hidden="true">→</span></a>
           <a className={s.storyLink} href="#visiting">Shopping while visiting?</a>
@@ -37,7 +37,7 @@ export default function EnglishHome() {
       </div>
       <div className={s.makerCopy}>
         <h2 id="makers-story">Meet the people behind the stalls.</h2>
-        <p>A box of dates from Al Qassim. Oud that brings a place to mind. At the souk, the things you take home come with stories. Get to know the family-run shops that bring those stories to Bastah Mart.</p>
+        <p>A box of dates from Al Qassim. Oud that brings a place to mind. At the souk, the things you take home come with stories. Get to know the family-run stalls that bring those stories to Bastah Mart.</p>
         <a href="/en/story">Read the Bastah story <span aria-hidden="true">→</span></a>
       </div>
     </section>
@@ -54,14 +54,14 @@ export default function EnglishHome() {
       <section className={s.homeLinkCard} aria-labelledby="journal-intro">
         <span className={s.visitorKicker}>The Bastah Journal</span>
         <h2 id="journal-intro">Stories from the souk</h2>
-        <p>Get to know Saudi family businesses and the craft that goes into running a small shop.</p>
+        <p>Get to know Saudi family businesses and the craft that goes into running a small stall.</p>
         <a href="/en/blog">Read the journal <span aria-hidden="true"> →</span></a>
       </section>
       <section className={s.homeLinkCard} aria-labelledby="seller-intro">
         <span className={s.visitorKicker}>For Saudi makers</span>
         <h2 id="seller-intro">Make a place for what you make.</h2>
-        <p>Start a Bastah shop for free and share your products with shoppers across the marketplace.</p>
-        <a href="/register">Open a shop (Arabic) <span aria-hidden="true"> →</span></a>
+        <p>Set up your own stall on Bastah Mart for free and share your products with shoppers across the marketplace.</p>
+        <a href="/register">Open a stall (Arabic) <span aria-hidden="true"> →</span></a>
       </section>
     </div>
   </div>

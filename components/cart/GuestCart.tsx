@@ -52,7 +52,7 @@ export default function GuestCart({english=false}:{english?:boolean}={}) {
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setCheckout(items)}>{tr("أكمل طلب هذه البسطة","Checkout for this shop")}</button>
+          <button type="button" onClick={() => setCheckout(items)}>{tr("أكمل طلب هذه البسطة","Check out from this stall")}</button>
         </section>
       ))}
     </section>

@@ -28,10 +28,10 @@ export default function StoreLane({ children, locale = "ar" }: { children: React
         {children}
       </div>
       <div className={s.arrows}>
-        <button type="button" className={s.arrow} onClick={() => go(-1)} aria-label={english ? "Previous shops" : "البسطات السابقة"}>
+        <button type="button" className={s.arrow} onClick={() => go(-1)} aria-label={english ? "Previous stalls" : "البسطات السابقة"}>
           {english ? <ChevronLeft size={20} strokeWidth={2} /> : <ChevronRight size={20} strokeWidth={2} />}
         </button>
-        <button type="button" className={s.arrow} onClick={() => go(1)} aria-label={english ? "Next shops" : "البسطات التالية"}>
+        <button type="button" className={s.arrow} onClick={() => go(1)} aria-label={english ? "Next stalls" : "البسطات التالية"}>
           {english ? <ChevronRight size={20} strokeWidth={2} /> : <ChevronLeft size={20} strokeWidth={2} />}
         </button>
       </div>

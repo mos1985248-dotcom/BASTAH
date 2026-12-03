@@ -47,11 +47,11 @@ export function EnglishStoreCard({ store }: { store: EnglishStore }) {
         <h3 className={s.stallName}><bdi lang={displayStoreNameLanguage(store)}>{displayStoreName(store)}</bdi></h3>
         {(store.isVerified || store.totalReviews > 0) && (
           <div className={s.stallSignals}>
-            {store.isVerified && <span><BadgeCheck size={15} aria-hidden="true" /> Verified shop</span>}
+            {store.isVerified && <span><BadgeCheck size={15} aria-hidden="true" /> Verified stall</span>}
             {store.totalReviews > 0 && <span><Star size={14} aria-hidden="true" /> {store.avgRating.toFixed(1)} / 5 ({store.totalReviews})</span>}
           </div>
         )}
-        <span className={s.stallLink}>Explore this shop <ArrowUpRight size={15} aria-hidden="true" /></span>
+        <span className={s.stallLink}>Explore this stall <ArrowUpRight size={15} aria-hidden="true" /></span>
       </div>
     </Link>
   );

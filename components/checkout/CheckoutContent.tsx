@@ -145,7 +145,7 @@ export default function CheckoutContent({english=false}:{english?:boolean}={}) {
 
   if (english) {
     const wrap=(content:React.ReactNode)=><div className={e.wrap}><section className={e.section}>{content}</section></div>;
-    if (!storeId) return wrap(<p>Select a shop from <a href="/en/cart">your cart</a> first.</p>);
+    if (!storeId) return wrap(<p>Select a stall from <a href="/en/cart">your cart</a> first.</p>);
     if (userLoading||loading&&user) return wrap(<p role="status">Loading checkout…</p>);
     if (!user) return wrap(<a className={e.cta} href={"/en/login?redirect="+encodeURIComponent("/en/checkout?"+params.toString())}>Sign in to continue</a>);
     if (loadError||!items.length) return wrap(<p>Items are unavailable. <a href="/en/cart">Return to your cart</a></p>);
@@ -153,7 +153,7 @@ export default function CheckoutContent({english=false}:{english?:boolean}={}) {
     const fields=[["name","Full name"],["phone","Saudi mobile (+9665XXXXXXXX)"],["city","City (official delivery name)"],["region","Region"],["address","Full delivery address"]] as const;
     return wrap(<><h1>Checkout</h1><div className={e.detailGrid}><div className={e.purchase}>
       <section className={e.card}><h2>Payment and delivery</h2><fieldset disabled={placing}><legend>Payment method</legend>{methods.map(([value,label])=><label className={e.choice} key={value}><input type="radio" name="paymentMethod" checked={paymentMethod===value} onChange={()=>{setPreview(null);setPaymentMethod(value);if(value!=="BANK_TRANSFER")setFulfillmentMethod("SHIPPING")}}/>{label}</label>)}
-      {paymentMethod==="BANK_TRANSFER"&&pickupAvailable&&<label>Fulfilment<select value={fulfillmentMethod} onChange={event=>{setPreview(null);setFulfillmentMethod(event.target.value==="PICKUP"?"PICKUP":"SHIPPING")}}><option value="SHIPPING">Delivery to address</option><option value="PICKUP">Pickup from shop</option></select></label>}</fieldset>
+      {paymentMethod==="BANK_TRANSFER"&&pickupAvailable&&<label>Fulfilment<select value={fulfillmentMethod} onChange={event=>{setPreview(null);setFulfillmentMethod(event.target.value==="PICKUP"?"PICKUP":"SHIPPING")}}><option value="SHIPPING">Delivery to address</option><option value="PICKUP">Pickup from stall</option></select></label>}</fieldset>
       {isPickup?<p>Pickup location details are shown after confirmation.</p>:<><h2>Delivery address</h2>{addressBook.addresses.length>0&&!addressBook.showAddressForm?<>{addressBook.addresses.map(a=><label key={a.id} className={e.choice}><input type="radio" name="address" checked={addressBook.selectedAddressId===a.id} disabled={placing} onChange={()=>{setPreview(null);addressBook.setSelectedAddressId(a.id)}}/><span><bdi>{a.name}</bdi> · <bdi>{displayCity(a.city)}</bdi> · <bdi>{a.address}</bdi></span></label>)}<button disabled={placing} type="button" onClick={()=>addressBook.setShowAddressForm(true)}>Add another address</button></>:<fieldset disabled={placing}>{fields.map(([key,label])=><label key={key}>{label}<input value={addressBook.addrForm[key]} onChange={event=>addressBook.setAddrForm(previous=>({...previous,[key]:event.target.value}))}/></label>)}<button type="button" onClick={()=>void addressBook.handleAddAddress()}>Save address</button>{addressBook.error&&<p role="alert">Unable to save address. Check all fields and Saudi mobile format.</p>}</fieldset>}</>}
       </section>
       {(couponsAvailable||coupon.savedCode)&&<section className={e.card}><CheckoutCouponField english coupon={coupon} disabled={placing}/></section>}
@@ -162,7 +162,7 @@ export default function CheckoutContent({english=false}:{english?:boolean}={}) {
       <button type="button" disabled={placing||!agreedToTerms||!preview||previewLoading||!!previewError||coupon.busy||Boolean(coupon.savedCode&&!couponCode)} onClick={()=>void handleConfirm()}>{placing?"Placing order…":paymentMethod==="BANK_TRANSFER"?"Place order and view bank details":paymentMethod==="CASH_ON_DELIVERY"?"Confirm order":"Continue to secure payment"}</button></section></div>
       <aside className={e.card}><h2>Order summary</h2><p><bdi>{displayStoreName(items[0].product.store)}</bdi></p>{items.map(i=><p key={i.id}><bdi>{displayName(i.product)}</bdi>{i.variant&&<> — <bdi>{displayName(i.variant)}</bdi></>} × {i.quantity}</p>)}
       {previewLoading?<p role="status">Calculating order total…</p>:previewError?<p role="alert">Unable to calculate the order total. Check delivery coverage, address and payment method.</p>:preview?<dl>{[["Items",preview.subtotal],["Shipping",preview.shippingCost],["Cash-on-delivery fee",preview.codFee],["Discount",-preview.discountAmount],["Tax",preview.taxAmount],["Total",preview.total]].map(([label,value])=><div className={e.priceRow} key={String(label)}><dt>{label}</dt><dd>{sar(Number(value))}</dd></div>)}</dl>:<p>Select a delivery address and payment method to calculate the final amount.</p>}
-      <p className={e.note}>Totals are calculated by the existing checkout service. Payment availability depends on the shop and delivery address.</p></aside>
+      <p className={e.note}>Totals are calculated by the existing checkout service. Payment availability depends on the stall and delivery address.</p></aside>
     </div></>);
   }
 

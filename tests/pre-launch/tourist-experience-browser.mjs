@@ -51,12 +51,12 @@ try {
       let requestedLocale;
       await page.route("**/api/public/munira", async route=>{
         requestedLocale=route.request().postDataJSON().locale;
-        await route.fulfill({json:{text:"Delivery depends on the shop and your address.",links:[{href:"/en/shipping-policy",label:"Delivery and pickup"}]}});
+        await route.fulfill({json:{text:"Delivery depends on the stall and your address.",links:[{href:"/en/shipping-policy",label:"Delivery and pickup"}]}});
       });
       await launcher.click();
       const dialog=page.getByRole("dialog",{name:"Ask Munira",exact:true});
       await dialog.getByRole("button",{name:"How does delivery work?",exact:true}).click();
-      await dialog.getByText("Delivery depends on the shop and your address.",{exact:true}).waitFor();
+      await dialog.getByText("Delivery depends on the stall and your address.",{exact:true}).waitFor();
       assert.equal(requestedLocale,"en");
       assert.equal(await dialog.getByRole("link",{name:"Delivery and pickup",exact:true}).getAttribute("href"),"/en/shipping-policy");
       await dialog.getByRole("button",{name:"Close chat",exact:true}).click();
@@ -87,8 +87,8 @@ try {
       throw new Error("Fixture shop was not shown: "+(await page.locator("#souk").innerText()),{cause:error});
     });
     assert.match(await shop.innerText(),/Buraidah/);
-    assert.equal(await shop.locator('[aria-label="Verified shop"]').count(),1);
-    assert.doesNotMatch(await shop.innerText(),/New shop/);
+    assert.equal(await shop.locator('[aria-label="Verified stall"]').count(),1);
+    assert.doesNotMatch(await shop.innerText(),/New stall/);
     const bounds=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
     assert.ok(bounds.scroll<=bounds.viewport+1,`layout overflow at ${width}`);
     await shop.click();

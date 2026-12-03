@@ -6,7 +6,7 @@ test("English shop display gives priority to merchant-approved names, then exact
   const expected = [
     ["نكهة البيت", "Flavor of Home"],
     ["تمور القصيم", "Al Qassim Dates"],
-    ["متجر جنى", "Jana Shop"],
+    ["متجر جنى", "Jana Stall"],
     ["فن القهوة", "The Art of Coffee"],
   ];
   for (const [nameAr, nameEn] of expected) {
@@ -40,4 +40,10 @@ test("seller's existing save contract accepts a reviewed name and supports clear
   assert.deepEqual(updateStoreSchema.parse({ nameEn: null }), { nameEn: null });
   assert.deepEqual(updateStoreSchema.parse({ city: "الرياض" }), { city: "الرياض" });
   assert.equal(updateStoreSchema.safeParse({ nameEn: "متجر جنى" }).success, false);
+});
+
+test("preserves approved brand names and searches the former editorial spelling", () => {
+  assert.equal(displayStoreName({ nameAr: "متجر جنى", nameEn: "Jana Shop" }), "Jana Shop");
+  assert.deepEqual(literalStoreNameMatches("Jana Shop"), ["متجر جنى"]);
+  assert.deepEqual(literalStoreNameMatches("Jana Stall"), ["متجر جنى"]);
 });

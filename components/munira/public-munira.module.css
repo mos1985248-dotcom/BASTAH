@@ -119,7 +119,8 @@
   }
 }
 
-.chat[dir="ltr"] { direction:ltr; }
+.chat[dir="ltr"] { direction:ltr; font-family:var(--en-body-font, system-ui, sans-serif); }
+.chat[dir="ltr"] .profile { --en-heading-color:var(--ui-white); }
 .chat[dir="ltr"] .botBubble { border-radius:3px 14px 14px 14px; }
 .chat[dir="ltr"] .userBubble { border-radius:14px 14px 3px 14px; }
 .chat[dir="ltr"] .sendIcon svg { transform:none; }

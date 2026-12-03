@@ -43,7 +43,7 @@ async function storeForRoute(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const store = await storeForRoute(params);
-  if (!store) return { title: "Shop not found", robots: { index: false, follow: false } };
+  if (!store) return { title: "Stall not found", robots: { index: false, follow: false } };
 
   const slug = encodeURIComponent(store.slug);
   const english = `/en/store/${slug}`;
@@ -75,14 +75,14 @@ export default async function Page({ params }: Props) {
               <p>
                 {city && <bdi>{city}</bdi>}
                 {city && store.isVerified && " · "}
-                {store.isVerified && "Verified shop"}
+                {store.isVerified && "Verified stall"}
               </p>
             )}
             {store.totalReviews > 0 && <p>Rating: {store.avgRating.toFixed(1)} / 5 ({store.totalReviews})</p>}
             {store.pickupEnabled && <p>Pickup may be available. Confirm during checkout.</p>}
             {whatsapp && (
               <a className={s.cta} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
-                Contact shop on WhatsApp
+                Contact stall on WhatsApp
               </a>
             )}
           </div>

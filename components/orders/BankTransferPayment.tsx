@@ -94,7 +94,7 @@ export default function BankTransferPayment({ orderId, bankAccount, pickupInfo, 
           <div className={c.pickup}>
             <p className={c.pickupTitle}>
               <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
-              {tr("استلام شخصي من موقع التاجر","Pickup from the shop")}
+              {tr("استلام شخصي من موقع التاجر","Pickup from the stall")}
             </p>
             <p className={c.pickupText}>
               {pickupInfo.city}

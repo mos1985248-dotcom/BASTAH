@@ -52,7 +52,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
     <span className={s.woodSign}>
       <span className={s.name}>
         <span className={s.nameText} title={compact ? name : undefined}>{english ? <bdi lang={english.nameLang}>{name}</bdi> : name}</span>
-        {store.isVerified && <BadgeCheck size={16} strokeWidth={1.9} className={s.verified} aria-label={english ? "Verified shop" : "متجر موثّق"} />}
+        {store.isVerified && <BadgeCheck size={16} strokeWidth={1.9} className={s.verified} aria-label={english ? "Verified stall" : "متجر موثّق"} />}
       </span>
     </span>
   );
@@ -113,7 +113,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
           {desc && <span className={s.desc}>{desc}</span>}
           <span className={s.enter}>
             <Store size={17} strokeWidth={1.9} aria-hidden="true" />
-            {english ? "Visit shop" : "ادخل البسطة"}
+            {english ? "Visit stall" : "ادخل البسطة"}
             {english ? <ArrowRight size={17} strokeWidth={2} aria-hidden="true" /> : <ArrowLeft size={17} strokeWidth={2} aria-hidden="true" />}
           </span>
         </span>

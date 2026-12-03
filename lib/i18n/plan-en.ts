@@ -10,7 +10,7 @@ const names: Record<string, string> = {
 
 const taglines: Record<string, string> = {
   "خطوتك الأولى للسوق": "Your first step into the market",
-  "خل بسطتك تكبر": "Help your shop grow",
+  "خل بسطتك تكبر": "Help your stall grow",
   "وسع حضورك في السوق": "Expand your presence in the market",
   "انطلق نحو آفاق أكبر": "Reach new horizons",
 };
@@ -41,11 +41,11 @@ export function englishPlanCard(plan: PlanConfig) {
       plan.plan === "FREE" ? "3 one-time trial images (coming soon)"
         : images > 0 ? `${count(images, "image")} per month (coming soon)` : "Munira image generation not included",
       plan.hasDaftari ? "Daftari bookkeeping included" : "Daftari not included",
-      plan.hasCustomDomain ? "Custom shop domain" : "Custom domain not included",
+      plan.hasCustomDomain ? "Custom stall domain" : "Custom domain not included",
       plan.hasDiscountCodes ? "Custom discount codes" : "Discount codes not included",
       ...(plan.hasPaymentGateway ? ["Integrated payment gateway"] : []),
       ...(plan.hasFeaturedListing ? ["Featured marketplace listing"] : []),
-      ...(plan.hasVerifiedBadge ? ["Verified shop badge"] : []),
+      ...(plan.hasVerifiedBadge ? ["Verified stall badge"] : []),
       ...(plan.hasPrioritySearch ? ["Priority in search results"] : []),
       ...(plan.hasPrioritySupport ? ["Priority support"] : []),
     ],

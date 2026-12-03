@@ -32,7 +32,7 @@ export default function OfferCard({ offer, english = false }: { offer: Offer; en
       </div>
       <div className={s.stub}>
         <code dir="ltr">{code}</code>
-        <span>{english ? "Visit shop" : "زيارة البسطة"}</span>
+        <span>{english ? "Visit stall" : "زيارة البسطة"}</span>
       </div>
     </a>
   );

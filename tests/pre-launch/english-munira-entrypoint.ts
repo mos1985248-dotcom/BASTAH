@@ -51,10 +51,10 @@ async function run() {
         await launcher.click();
         const panel = page.getByRole("dialog", { name: "Ask Munira", exact: true });
         assert.equal(await panel.getAttribute("dir"), "ltr");
-        assert.equal(await panel.getByRole("button", { name: "Start a shop" }).count(), 0);
+        assert.equal(await panel.getByRole("button", { name: "Start a stall" }).count(), 0);
         await panel.getByRole("button", { name: "How does delivery work?" }).click();
         if (status === 200) {
-          await panel.getByText(/Delivery depends on the shop/).waitFor();
+          await panel.getByText(/Delivery depends on the stall/).waitFor();
           assert.equal(await panel.getByRole("link", { name: "Delivery and pickup" }).getAttribute("href"), "/en/shipping-policy");
           await panel.getByRole("button", { name: "Support" }).click();
           await panel.getByText("I agree to share these details with the support team.").waitFor();
