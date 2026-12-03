@@ -58,7 +58,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.get("redirect"),"/en/account");
     assert.ok(!docPaths.includes("/en/account"),"guest does not visit the intermediate page");
     await page.getByRole("textbox",{name:"Email address"}).fill(user.email);
-    await page.getByLabel("Password",{exact:true}).fill("fixture-only");
+    await page.getByLabel("Password",{exact:true}).filter({visible:true}).fill("fixture-only");
     await page.getByRole("button",{name:"Sign in",exact:true}).click();
     await page.waitForURL(pathIs("/en/account"));
     await page.getByRole("heading",{name:/Welcome, Fixture Buyer/}).waitFor();

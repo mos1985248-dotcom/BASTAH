@@ -97,3 +97,7 @@
   border: 1px solid var(--ui-gold); border-radius: 50%; cursor: pointer;
 }
 .playback:focus-visible { outline: 2px solid var(--ui-white); outline-offset: 3px; }
+
+@media (max-width:767px) {
+  .visualEnglish .playback { inset-inline-start:14px; inset-inline-end:auto; }
+}

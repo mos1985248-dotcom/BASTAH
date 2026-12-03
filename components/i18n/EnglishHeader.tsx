@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Heart, Search, ShoppingBag, Truck, UserRound } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, Truck, UserRound, X } from "lucide-react";
 import { useCurrentUser } from "@/app/providers";
 import { englishAccountHref } from "@/lib/i18n/english-account";
 import LanguageSwitch from "./LanguageSwitch";
@@ -27,6 +27,21 @@ const actions = [
 export default function EnglishHeader() {
   const pathname = usePathname();
   const accountHref = englishAccountHref(useCurrentUser());
+  const [panel, setPanel] = useState<"search" | "menu" | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchToggle = useRef<HTMLButtonElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!panel) return;
+    if (panel === "search") searchInput.current?.focus();
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setPanel(null);
+      (panel === "search" ? searchToggle : menuToggle).current?.focus();
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [panel]);
   const [location, setLocation] = useState({ hash:"", stores:false, search:"" });
   useEffect(() => {
     const update = () => {
@@ -60,13 +75,19 @@ export default function EnglishHeader() {
         <span className={s.family}><Heart size={15} aria-hidden="true" /> Support Saudi family businesses</span>
       </div>
       <div className={s.main}>
+        <button type="button" ref={searchToggle} className={s.mobileSearchToggle} aria-label={panel==="search"?"Close search":"Open search"} aria-expanded={panel==="search"} aria-controls="english-mobile-search" onClick={()=>setPanel(panel==="search"?null:"search")}>
+          {panel==="search"?<X size={20} aria-hidden="true"/>:<Search size={20} aria-hidden="true"/>}
+        </button>
         <a href="/en" className={s.brand} aria-label="Bastah Mart home">
           <span className={s.mark}><Image src="/images/logo-icon.png" alt="" width={34} height={34} /></span>
           <span><strong>Bastah Mart</strong><small>The Saudi Souk, online</small></span>
         </a>
-        <form action="/en/marketplace" method="get" role="search" aria-label="Site search" className={s.search}>
+        <button type="button" ref={menuToggle} className={s.mobileMenuToggle} aria-label={panel==="menu"?"Close menu":"Open menu"} aria-expanded={panel==="menu"} aria-controls="english-site-menu" onClick={()=>setPanel(panel==="menu"?null:"menu")}>
+          {panel==="menu"?<X size={20} aria-hidden="true"/>:<Menu size={20} aria-hidden="true"/>}
+        </button>
+        <form id="english-mobile-search" action="/en/marketplace" method="get" role="search" aria-label="Site search" className={s.search} data-open={panel==="search" || undefined}>
           <label htmlFor="english-site-search" className={s.srOnly}>Search products and stalls</label>
-          <input key={pathname + ":" + location.search} id="english-site-search" name="search" type="search" maxLength={100} defaultValue={location.search} placeholder="Search products and stalls…" />
+          <input ref={searchInput} key={pathname + ":" + location.search} id="english-site-search" name="search" type="search" maxLength={100} defaultValue={location.search} placeholder="Search products and stalls…" />
           <button type="submit" aria-label="Search"><Search size={19} strokeWidth={2} aria-hidden="true" /></button>
         </form>
         <div className={s.tools}>
@@ -77,9 +98,13 @@ export default function EnglishHeader() {
           <LanguageSwitch english className={s.language} showIcon />
         </div>
       </div>
-      <div className={s.menu}>
+      <div id="english-site-menu" className={s.menu} data-open={panel==="menu" || undefined}>
         <nav className={s.menuInner} aria-label="Main navigation">
-          {links.map(({href,label,key}) => <a key={key} href={href} aria-current={isActive(key) ? key==="categories" ? "location" : "page" : undefined}>{label}</a>)}
+          {links.map(({href,label,key}) => <a key={key} href={href} onClick={()=>setPanel(null)} aria-current={isActive(key) ? key==="categories" ? "location" : "page" : undefined}>{label}</a>)}
+          <div className={s.mobileExtras}>
+            <a href="/en/favorites" onClick={()=>setPanel(null)}><Heart size={17} aria-hidden="true"/> Favourites</a>
+            <LanguageSwitch english className={s.mobileLanguage} showIcon />
+          </div>
         </nav>
       </div>
     </header>

@@ -16,10 +16,12 @@ export default function EnglishHome() {
       <div className={s.heroCopy}>
         <span className={s.heroKicker}>The Saudi souk, online</span>
         <h1 id="souk-intro">Take a piece of <em>Saudi Arabia home.</em></h1>
-        <p>Shop Qassim dates, oud and handmade finds from Saudi family-run stalls. Meet the makers behind the things you bring home.</p>
+        <p className={s.heroDesktopIntro}>Shop Qassim dates, oud and handmade finds from Saudi family-run stalls. Meet the makers behind the things you bring home.</p>
+        <p className={s.heroMobileIntro}>Discover Saudi dates, oud and handmade finds from local families.</p>
         <div className={s.actions}>
           <a className={s.cta} href="#souk">Browse the souk <span aria-hidden="true">→</span></a>
           <a className={s.storyLink} href="#visiting">Shopping while visiting?</a>
+          <a className={s.heroMobileSeller} href="/en/register?role=seller">Open a stall</a>
         </div>
       </div>
       <HeroVisual english className={s.heroImage} />
