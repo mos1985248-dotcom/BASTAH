@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Heart, Search, ShoppingBag, Truck, UserRound } from "lucide-react";
+import { useCurrentUser } from "@/app/providers";
+import { englishAccountHref } from "@/lib/i18n/english-account";
 import LanguageSwitch from "./LanguageSwitch";
 import s from "./english-header.module.css";
 
@@ -20,11 +22,11 @@ const links = [
 const actions = [
   { href:"/en/cart", label:"Cart", Icon:ShoppingBag },
   { href:"/en/favorites", label:"Favourites", Icon:Heart },
-  { href:"/en/account", label:"My Account", Icon:UserRound },
 ];
 
 export default function EnglishHeader() {
   const pathname = usePathname();
+  const accountHref = englishAccountHref(useCurrentUser());
   const [location, setLocation] = useState({ hash:"", stores:false, search:"" });
   useEffect(() => {
     const update = () => {
@@ -70,6 +72,7 @@ export default function EnglishHeader() {
         <div className={s.tools}>
           <div className={s.shortcuts}>
             {actions.map(({href,label,Icon}) => <a href={href} key={href} title={label} aria-label={label}><Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span></a>)}
+            <a href={accountHref} title="My Account" aria-label="My Account"><UserRound size={19} strokeWidth={1.8} aria-hidden="true" /><span>My Account</span></a>
           </div>
           <LanguageSwitch english className={s.language} showIcon />
         </div>
