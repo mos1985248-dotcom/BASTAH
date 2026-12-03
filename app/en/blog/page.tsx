@@ -1,6 +1,64 @@
-import {prisma} from "@/lib/prisma";
-import {blogCoverImage} from "@/lib/blog-covers";
-import {launchTranslation} from "@/lib/i18n/launch-blog-en";
-import s from "../english.module.css";
-export const dynamic="force-dynamic";
-export default async function Page(){const posts=await prisma.blogPost.findMany({where:{isPublished:true},orderBy:[{isFeatured:"desc"},{publishedAt:"desc"}],take:50,select:{id:true,slug:true,titleAr:true,titleEn:true,excerptEn:true,contentEn:true,contentAr:true,coverImage:true,publishedAt:true}});return <div className={s.wrap}><section className={s.section}><div className={s.heading}><h1>The Bastah Journal</h1><p>Stories, ideas and Saudi craftsmanship.</p></div>{!posts.length?<p>No articles yet.</p>:<div className={s.grid}>{posts.map(p=>{const tr=launchTranslation(p.slug,p.contentAr);const cover=tr?.cover||blogCoverImage(p.slug,p.coverImage);return <a key={p.id} href={"/en/blog/"+encodeURIComponent(p.slug)} className={s.card}>{cover&&<img src={cover} alt="" loading="lazy" style={{width:"100%",aspectRatio:"16/9",objectFit:"cover",borderRadius:8}}/>}<h3><bdi lang={p.titleEn?.trim()||tr ? "en" : "ar"}>{p.titleEn?.trim()||tr?.title||p.titleAr}</bdi></h3>{(p.excerptEn?.trim()||tr?.excerpt)&&<p>{p.excerptEn?.trim()||tr?.excerpt}</p>}{!p.contentEn?.trim()&&!tr&&<p className={s.note}>Original Arabic article</p>}{p.publishedAt&&<p>{p.publishedAt.toLocaleDateString("en-GB",{timeZone:"Asia/Riyadh"})}</p>}<span>Read article →</span></a>})}</div>}</section></div>}
+import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { journalCategory, journalCover, journalDate, journalText } from "./journal-content";
+import s from "./journal.module.css";
+
+export const metadata: Metadata = {
+  title: "The Bastah Journal",
+  description: "Stories from the Saudi souk and practical guides for small makers.",
+  alternates: { canonical: "/en/blog", languages: { ar: "/blog", en: "/en/blog" } },
+};
+export const dynamic = "force-dynamic";
+
+export default async function EnglishJournal() {
+  const posts = await prisma.blogPost.findMany({
+    where: { isPublished: true },
+    orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+    take: 50,
+    select: {
+      id: true, slug: true, titleAr: true, titleEn: true, excerptEn: true,
+      category: true, isFeatured: true, contentEn: true, contentAr: true, coverImage: true, publishedAt: true,
+    },
+  });
+
+  return (
+    <div className={s.frame}>
+      <header className={s.masthead}>
+        <p className={s.kicker}>From the Saudi souk</p>
+        <h1>The Bastah Journal</h1>
+        <p>Stories from the market and practical guides for small makers, from pricing your work to photographing what you make.</p>
+      </header>
+      {posts.length === 0 ? <p className={s.empty}>No articles yet. Explore <a href="/en/marketplace?view=stores">the souk</a> in the meantime.</p> : (
+        <section className={s.stories} aria-label="Journal articles">
+          {posts.map((post, index) => {
+            const story = journalText(post);
+            const category = journalCategory(post.category);
+            const cover = journalCover(post.slug, post.coverImage, story.cover);
+            return (
+              <article className={index === 0 ? s.feature : s.card} key={post.id}>
+                <a href={"/en/blog/" + encodeURIComponent(post.slug)} className={s.cardLink}>
+                  {cover && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className={s.image} src={cover} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+                  )}
+                  <div className={s.cardBody}>
+                    {post.isFeatured && <p className={s.kicker}>Featured</p>}
+                    <p className={s.meta}>
+                      {category && <span>{category}</span>}
+                      {post.publishedAt && <time dateTime={post.publishedAt.toISOString()}>{journalDate(post.publishedAt)}</time>}
+                      {!story.translated && <span>Original Arabic article</span>}
+                    </p>
+                    <h2><bdi lang={story.titleLang}>{story.title}</bdi></h2>
+                    {story.excerpt && <p className={s.excerpt}>{story.excerpt}</p>}
+                    <span className={s.read}>Read article <ArrowRight size={16} aria-hidden="true" /></span>
+                  </div>
+                </a>
+              </article>
+            );
+          })}
+        </section>
+      )}
+    </div>
+  );
+}
