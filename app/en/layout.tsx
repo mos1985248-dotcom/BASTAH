@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { uiVars } from "@/components/ui/vars";
-import EnglishFooter from "@/components/i18n/EnglishFooter";
-import EnglishHeader from "@/components/i18n/EnglishHeader";
-import EnglishBottomNav from "@/components/i18n/EnglishBottomNav";
-import PublicMunira from "@/components/munira/PublicMunira";
+import EnglishPageFrame from "@/components/i18n/EnglishPageFrame";
 import EnglishDocument from "@/components/i18n/EnglishDocument";
 import s from "./english.module.css";
 
@@ -33,10 +30,6 @@ export const metadata: Metadata = {
 export default function EnglishLayout({children}:{children:React.ReactNode}) {
   return <div lang="en" dir="ltr" data-english-site className={`${s.shell} ${heritage.variable} ${cozy.variable}`} style={uiVars}>
     <EnglishDocument />
-    <EnglishHeader />
-    <main className={s.main} id="english-main">{children}</main>
-    <EnglishFooter />
-    <EnglishBottomNav/>
-    <PublicMunira locale="en" />
+    <EnglishPageFrame>{children}</EnglishPageFrame>
   </div>;
 }

@@ -104,7 +104,7 @@ try {
     await page.getByRole("button",{name:"Confirm acceptance",exact:true}).click();
     const continuation=page.getByRole("link",{name:/^Continue/});
     await continuation.waitFor();
-    assert.equal(await continuation.getAttribute("href"),role==="SELLER"?"/dashboard":"/en/account");
+    assert.equal(await continuation.getAttribute("href"),role==="SELLER"?"/en/seller":"/en/account");
     assert.equal(signUpPayload.data.role,role);
     assert.equal(syncPayload.role,role);
     if (role==="SELLER") assert.equal(signUpPayload.data.phone,"+966512345678");
