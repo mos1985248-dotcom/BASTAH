@@ -110,7 +110,7 @@ export default function HeroVisual({ english = false, className = "" }: { englis
         alt={media.alt}
         fill
         priority
-        sizes={english ? "(max-width: 700px) 100vw, 66vw" : "(max-width: 767px) calc(100vw - 26px), (max-width: 1200px) 48vw, 600px"}
+        sizes={english ? "(max-width: 700px) calc(100vw - 66px), 440px" : "(max-width: 767px) calc(100vw - 26px), (max-width: 1200px) 48vw, 600px"}
         className={s.image}
       />
       <video

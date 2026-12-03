@@ -28,11 +28,20 @@ try {
       assert.ok(supported.includes(filename), filename);
       const widthCheck = await page.evaluate(() => {
         const souk = document.getElementById("souk");
-        return { inner: innerWidth, scroll: document.documentElement.scrollWidth, souk: souk?.getBoundingClientRect().width };
+        const hero = document.getElementById("souk-intro")?.closest("section")?.firstElementChild;
+        const media = hero?.querySelector("video");
+        return {
+          inner: innerWidth, scroll: document.documentElement.scrollWidth, souk: souk?.getBoundingClientRect().width,
+          hero: hero?.getBoundingClientRect().width, film: media?.getBoundingClientRect().width,
+          fit: media ? getComputedStyle(media).objectFit : null,
+        };
       });
       assert.ok(widthCheck.scroll <= widthCheck.inner + 1, `${locale} layout overflow @ ${width}`);
       if (locale === "en") {
         assert.ok(widthCheck.souk > 0 && widthCheck.souk <= 1241, "English content uses the readable width limit");
+        assert.ok(Math.abs(widthCheck.hero - widthCheck.souk) <= 1, "the English hero aligns with the rest of the page");
+        assert.equal(widthCheck.fit, "contain", "the full film frame is visible");
+        assert.ok(widthCheck.film > 200 && widthCheck.film <= 440, "the film fits inside the compact hero");
         await page.getByRole("heading", { name: "Meet the shops in our souk" }).waitFor();
         assert.ok(await page.evaluate(() => document.getElementById("souk").offsetTop < document.getElementById("categories").offsetTop));
       }

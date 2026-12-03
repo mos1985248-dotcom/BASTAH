@@ -12,7 +12,6 @@ export default function EnglishHome() {
  return <>
   <section aria-labelledby="souk-intro">
     <div className={s.hero}>
-      <HeroVisual english className={s.heroImage} />
       <div className={s.heroCopy}>
         <span className={s.heroKicker}>The Saudi souk, online</span>
         <h1 id="souk-intro">Take a piece of <em>Saudi Arabia home.</em></h1>
@@ -22,6 +21,7 @@ export default function EnglishHome() {
           <a className={s.storyLink} href="#visiting">Shopping while visiting?</a>
         </div>
       </div>
+      <HeroVisual english className={s.heroImage} />
     </div>
     <div className={s.trust}><div className={s.trustItems}>
       <span>Delivery by location</span><span>Prices in Saudi riyals (SAR)</span>
