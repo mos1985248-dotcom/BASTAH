@@ -36,15 +36,34 @@ export default function EnglishHome() {
         <Image src="/images/story/story-more-than-product.jpg.jpg" alt="Hands preparing dates at a traditional market counter" fill sizes="(max-width: 700px) 100vw, (max-width: 1200px) 45vw, 620px" />
       </div>
       <div className={s.makerCopy}>
-        <div className={s.ornament} aria-hidden="true" />
-        <h2 id="makers-story">Good things have a story.</h2>
-        <p>A date, a spice blend, a piece made by hand. In a Saudi souk, you meet the people who make the things you take home. Bastah Mart brings that encounter online.</p>
+        <h2 id="makers-story">Meet the people behind the stalls.</h2>
+        <p>A box of dates from Al Qassim. Oud that brings a place to mind. At the souk, the things you take home come with stories. Get to know the family-run shops that bring those stories to Bastah Mart.</p>
         <a href="/en/story">Read the Bastah story <span aria-hidden="true">→</span></a>
       </div>
     </section>
     <EnglishMerchantTools />
-  <div className={s.section}><div className={s.heading}><h2>Plans for every family business</h2><p>No commission on sales. Fixed monthly subscription; SAR {SHIPPING_COMMISSION_SAR} service fee per shipment via external carriers, excluding shipping costs.</p></div><EnglishPlans/><div className={s.actions} style={{marginTop:18}}><a className={s.cta} href="/en/pricing">View seller plans</a></div></div>
-  <div className={s.section}><div className={s.tools}><article className={s.card}><h3>Our story</h3><p>From family market stalls to a digital souk that celebrates Saudi heritage.</p><a href="/en/story">Read our story →</a></article><article className={s.card}><h3>Our blog</h3><p>Stories, tips and news from Saudi family businesses.</p><a href="/en/blog">Read our blog →</a></article><article className={s.card}><h3>Start your Bastah for free</h3><p>Register as a seller and create your own shop on Bastah Mart.</p><a className={s.cta} href="/register">Register as a seller (Arabic)</a></article></div></div>
+    <section id="seller-plans" className={s.section} aria-labelledby="seller-plans-title">
+      <header className={s.heading}>
+        <h2 id="seller-plans-title">Seller plans</h2>
+        <p>No commission on sales. Fixed monthly subscription; SAR {SHIPPING_COMMISSION_SAR} service fee per shipment via external carriers, excluding shipping costs.</p>
+      </header>
+      <EnglishPlans />
+      <div className={s.actions} style={{marginTop:18}}><a className={s.cta} href="/en/pricing">Compare the plans</a></div>
+    </section>
+    <div className={`${s.section} ${s.homeLinks}`}>
+      <section className={s.homeLinkCard} aria-labelledby="journal-intro">
+        <span className={s.visitorKicker}>The Bastah Journal</span>
+        <h2 id="journal-intro">Stories from the souk</h2>
+        <p>Get to know Saudi family businesses and the craft that goes into running a small shop.</p>
+        <a href="/en/blog">Read the journal <span aria-hidden="true"> →</span></a>
+      </section>
+      <section className={s.homeLinkCard} aria-labelledby="seller-intro">
+        <span className={s.visitorKicker}>For Saudi makers</span>
+        <h2 id="seller-intro">Make a place for what you make.</h2>
+        <p>Start a Bastah shop for free and share your products with shoppers across the marketplace.</p>
+        <a href="/register">Open a shop (Arabic) <span aria-hidden="true"> →</span></a>
+      </section>
+    </div>
   </div>
  </>;
 }

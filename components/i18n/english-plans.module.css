@@ -1,0 +1,87 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .9rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border: 1px solid var(--ui-ticket-border);
+  border-radius: 1rem;
+  color: var(--ui-ink);
+  background: var(--ui-ticket-ivory);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .6rem;
+  min-height: 1.5rem;
+}
+
+.arabic,
+.badge,
+.tagline,
+.annual {
+  color: var(--ui-ink-muted);
+  font-size: .82rem;
+}
+
+.badge {
+  color: var(--ui-green-deep);
+  font-weight: 650;
+}
+
+.card h3 {
+  margin: .35rem 0;
+  color: var(--ui-green-deep);
+  font-family: var(--display-font, Georgia, serif);
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.tagline {
+  margin: 0 0 .35rem;
+}
+
+.prices {
+  margin-block: .65rem;
+  padding-block-end: .7rem;
+  border-block-end: 1px solid var(--ui-border);
+}
+
+.monthly {
+  margin: 0;
+  color: var(--ui-green-deep);
+  font-size: 1.13rem;
+  font-weight: 650;
+}
+
+.annual { margin: .25rem 0 0; }
+
+.features {
+  display: grid;
+  align-content: start;
+  gap: .48rem;
+  margin: 0 0 1.15rem;
+  padding-inline-start: 1.13rem;
+  font-size: .84rem;
+  line-height: 1.45;
+}
+
+.cta {
+  align-self: flex-start;
+  margin-block-start: auto;
+  padding-block: .45rem;
+  color: var(--ui-green-deep);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.cta:focus-visible { outline: 2px solid var(--ui-green); outline-offset: 3px; }

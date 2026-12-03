@@ -1,4 +1,5 @@
-import { displayName, sar } from "@/lib/i18n/catalog-en";
+import { sar } from "@/lib/i18n/catalog-en";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { uiVars } from "@/components/ui/vars";
 import s from "./offer-card.module.css";
 
@@ -25,7 +26,7 @@ export default function OfferCard({ offer, english = false }: { offer: Offer; en
       href={english ? `/en/store/${encodeURIComponent(store.slug)}` : `/store/${store.slug}`}>
       <div className={s.body}>
         <strong>{discount}</strong>
-        <span><bdi>{english ? displayName(store) : store.nameAr}</bdi></span>
+        <span><bdi>{english ? displayStoreName(store) : store.nameAr}</bdi></span>
         {minOrderAmt !== null && <small>{english ? `Minimum order: ${sar(minOrderAmt)}` : `بحد أدنى ${minOrderAmt} ر.س للطلب`}</small>}
         {expiry && <small>{english ? `Expires: ${expiry}` : `ينتهي في ${expiry}`}</small>}
       </div>

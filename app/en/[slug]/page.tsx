@@ -18,7 +18,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function EnglishPublicPage({params}:Props){
  const {slug}=await params;
- if(slug==="pricing")return <article className={s.wrap}><div className={s.section}><div className={s.heading}><h1>Seller plans</h1><p>No commission on sales. Fixed monthly subscription; SAR {SHIPPING_COMMISSION_SAR} service fee per external-carrier shipment, excluding shipping costs.</p></div><EnglishPlans/><p className={s.note}>For the full feature comparison and subscription process, see <a href="/pricing">pricing in Arabic</a>.</p></div></article>;
+ if(slug==="pricing")return <article className={s.wrap}><div className={s.section}><div className={s.heading}><h1>Seller plans</h1><p>No commission on sales. Fixed monthly subscription; SAR {SHIPPING_COMMISSION_SAR} service fee per external-carrier shipment, excluding shipping costs.</p></div><EnglishPlans pricingPage /><p className={s.note}>For the full feature comparison and subscription process, see <a href="/pricing">pricing in Arabic</a>.</p></div></article>;
  if(slug==="faq")return <article className={s.article}><h1>Frequently asked questions</h1><p>Help for visitors, shoppers and local business owners.</p>{faqGroupsEn.map(group=><section key={group.title}><h2>{group.title}</h2>{group.items.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>)}<h2>Need more help?</h2><p>Contact the shop about a product or order, or use platform support after signing in.</p><a href="/dashboard/support">Support (Arabic)</a></article>;
  const page=pages[slug];
  if(!page||!slugs.includes(slug))notFound();

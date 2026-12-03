@@ -7,30 +7,32 @@ import s from "./stalls.module.css";
 import DesktopHeritageGate from "@/components/marketplace/DesktopHeritageGate";
 import MobileHeritageGate from "@/components/marketplace/MobileHeritageGate";
 
-export default function StoreLane({ children }: { children: ReactNode }) {
+export default function StoreLane({ children, locale = "ar" }: { children: ReactNode; locale?: "ar" | "en" }) {
   const ref = useRef<HTMLDivElement>(null);
+  const english = locale === "en";
+  const welcome = english ? "Welcome to our souk" : undefined;
 
   // الاتجاه RTL: التقدّم للأمام = تمرير بقيمة سالبة
   const go = (dir: 1 | -1) => {
     const el = ref.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: -dir * el.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
+    el.scrollBy({ left: (english ? dir : -dir) * el.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
   };
 
   return (
-    <div className={s.laneWrap}>
-      <DesktopHeritageGate />
-      <div className={s.mobileGateWrap}><MobileHeritageGate /></div>
-      <div ref={ref} className={s.lane} tabIndex={0} role="group" aria-label="بسطات السوق" data-home-reveal-group>
+    <div className={s.laneWrap} dir={english ? "ltr" : "rtl"}>
+      <DesktopHeritageGate welcome={welcome} />
+      <div className={s.mobileGateWrap}><MobileHeritageGate welcome={welcome} /></div>
+      <div ref={ref} className={s.lane} tabIndex={0} role="group" aria-label={english ? "Souk walkway" : "بسطات السوق"} data-home-reveal-group>
         {children}
       </div>
       <div className={s.arrows}>
-        <button type="button" className={s.arrow} onClick={() => go(-1)} aria-label="البسطات السابقة">
-          <ChevronRight size={20} strokeWidth={2} />
+        <button type="button" className={s.arrow} onClick={() => go(-1)} aria-label={english ? "Previous shops" : "البسطات السابقة"}>
+          {english ? <ChevronLeft size={20} strokeWidth={2} /> : <ChevronRight size={20} strokeWidth={2} />}
         </button>
-        <button type="button" className={s.arrow} onClick={() => go(1)} aria-label="البسطات التالية">
-          <ChevronLeft size={20} strokeWidth={2} />
+        <button type="button" className={s.arrow} onClick={() => go(1)} aria-label={english ? "Next shops" : "البسطات التالية"}>
+          {english ? <ChevronRight size={20} strokeWidth={2} /> : <ChevronLeft size={20} strokeWidth={2} />}
         </button>
       </div>
     </div>

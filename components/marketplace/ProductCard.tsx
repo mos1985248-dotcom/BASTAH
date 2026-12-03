@@ -10,6 +10,7 @@ import { addGuestCartLine, guestCartEnabled, readGuestCart } from "@/lib/guest-c
 import { invalidateNavCounts } from "@/lib/nav-counts";
 import type { ProductDetail } from "@/components/product/types";
 import { displayCity, displayName, sar } from "@/lib/i18n/catalog-en";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { uiVars } from "@/components/ui/vars";
 import s from "./card.module.css";
 
@@ -91,7 +92,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           setMessage(english ? "Your cart already holds the available quantity" : "بلغت الكمية المتاحة في السلة"); return;
         }
         addGuestCartLine({ productId: detail.id, quantity: 1, maxQuantity: detail.quantity,
-          storeId: detail.store.id, storeName: english ? displayName(detail.store) : detail.store.nameAr, name: english ? displayName(detail) : detail.nameAr,
+          storeId: detail.store.id, storeName: english ? displayStoreName(detail.store) : detail.store.nameAr, name: english ? displayName(detail) : detail.nameAr,
           image: detail.mainImage ?? detail.productImages[0]?.thumbnailUrl ?? null });
       }
       setAdded(true);
@@ -131,7 +132,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
             <bdi>{productName}</bdi>
           </span>
           <span className={s.store}>
-            <bdi>{english ? displayName(product.store) : product.store.nameAr}</bdi> · <bdi>{english ? displayCity(product.store.city) : product.store.city}</bdi>
+            <bdi>{english ? displayStoreName(product.store) : product.store.nameAr}</bdi> · <bdi>{english ? displayCity(product.store.city) : product.store.city}</bdi>
           </span>
           {product.totalReviews > 0 && (
             <span className={s.rating}>

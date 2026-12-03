@@ -21,10 +21,10 @@ export default function StoreSettingsQuickEdit({
   onSaved,
 }: {
   store: EditableStoreData;
-  onSaved?: (saved: Pick<EditableStoreData, "nameAr" | "shortDesc">) => void;
+  onSaved?: (saved: Pick<EditableStoreData, "nameAr" | "nameEn" | "shortDesc">) => void;
 }) {
   const ctx = useStoreSettings(store, onSaved);
-  const { saving, error, savedMsg, handleSave } = ctx;
+  const { saving, translatingName, error, savedMsg, handleSave } = ctx;
 
   return (
     <div className={s.root}>
@@ -69,7 +69,7 @@ export default function StoreSettingsQuickEdit({
 
       <div className={s.saveBar}>
         <p className={s.saveHint}>تُحفظ كل الأقسام معاً وتظهر على صفحة بسطتك مباشرة.</p>
-        <button type="button" onClick={handleSave} disabled={saving} className={`${f.cta} ${s.save}`}>
+        <button type="button" onClick={handleSave} disabled={saving || translatingName} className={`${f.cta} ${s.save}`}>
           <Save size={16} strokeWidth={1.9} />
           {saving ? "جاري حفظ التغييرات..." : "حفظ التغييرات"}
         </button>

@@ -16,6 +16,8 @@ let browser;
 let user;
 let store;
 let category;
+let literalStore;
+let literalSeller;
 try {
   user = await prisma.user.create({ data:{name:"Local tourist fixture",role:"SELLER"} });
   store = await prisma.store.create({ data:{
@@ -23,6 +25,8 @@ try {
     slug:`تمور-${randomUUID().slice(0,8)}`, city:"بريدة", coverImage:"/images/categories/dates.webp",
     isVerified:true, subscription:{create:{status:"ACTIVE"}},
   } });
+  literalSeller = await prisma.user.create({data:{name:"Local literal-name fixture",role:"SELLER"}});
+  literalStore = await prisma.store.create({data:{userId:literalSeller.id,nameAr:"نكهة البيت",slug:`نكهة-البيت-${randomUUID().slice(0,8)}`,city:"حائل",subscription:{create:{status:"ACTIVE"}}}});
   category = await prisma.category.create({ data:{nameAr:"هدايا سعودية",nameEn:"Saudi gifts fixture",slug:`saudi-gifts-${randomUUID().slice(0,8)}`,image:"/images/categories/dates.webp",sortOrder:-10} });
   browser = await chromium.launch({headless:true, executablePath:process.env.BASTAH_TEST_CHROMIUM || undefined});
   for (const [width,height] of [[390,844],[820,1024],[1440,950]]) {
@@ -30,6 +34,12 @@ try {
     // Bypass the anonymous 15-second store-list cache for fresh local fixtures.
     await page.context().addCookies([{name:"tourist-fixture",value:"1",url:base}]);
     await page.route("**/*", route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+    await page.route("**/api/subscription/plans",route=>route.fulfill({json:{plans:[
+      {plan:"FREE",nameAr:"بداية",priceMonthly:0,priceYearly:0,maxProducts:3,featuresAr:[]},
+      {plan:"STARTER",nameAr:"نمو",priceMonthly:49,priceYearly:490,maxProducts:20,featuresAr:[]},
+      {plan:"GROWTH",nameAr:"انطلاق",priceMonthly:99,priceYearly:990,maxProducts:50,featuresAr:[]},
+      {plan:"PRO",nameAr:"ازدهار",priceMonthly:199,priceYearly:1990,maxProducts:null,featuresAr:[]},
+    ]}}));
     await page.goto(base+"/en",{waitUntil:"domcontentloaded"});
     await page.getByRole("heading",{level:1,name:"Take a piece of Saudi Arabia home."}).waitFor();
     const launcher = page.getByRole("button",{name:"Ask Munira",exact:true});
@@ -60,12 +70,24 @@ try {
     assert.equal(await page.getByRole("link",{name:"Read the delivery guide",exact:true}).getAttribute("href"),"/en/shipping-policy");
     assert.ok(await page.evaluate(()=>document.querySelector("#visiting").getBoundingClientRect().top < document.querySelector("#english-merchant-tools").getBoundingClientRect().top));
     await page.getByRole("link",{name:/Saudi gifts fixture/}).waitFor();
-    const shop = page.getByRole("link",{name:/Qassim Dates Fixture/});
+    for (const name of ["Beginning","Growth","Launch","Prosperity"]) await page.getByRole("heading",{name,exact:true}).waitFor();
+    assert.equal(await page.getByRole("link",{name:"See full details for Launch",exact:true}).getAttribute("href"),"/en/pricing#plan-growth");
+    const lane=page.getByRole("group",{name:"Souk walkway",exact:true});
+    await lane.waitFor();
+    const geometry = await lane.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { display:style.display, direction:style.direction, tracks:style.gridTemplateColumns.split(" ").length,
+        tiled:getComputedStyle(element,"::before").backgroundImage.includes("repeating-conic-gradient") };
+    });
+    assert.deepEqual(geometry,{display:"grid",direction:"ltr",tracks:width<768?2:width<1024?3:5,tiled:true});
+    assert.equal(await page.getByText("Welcome to our souk",{exact:true}).filter({visible:true}).count(),1);
+    await lane.getByRole("link",{name:"Explore Flavor of Home",exact:true}).waitFor();
+    const shop = lane.getByRole("link",{name:/Qassim Dates Fixture/});
     await shop.waitFor({timeout:10000}).catch(async error=>{
       throw new Error("Fixture shop was not shown: "+(await page.locator("#souk").innerText()),{cause:error});
     });
     assert.match(await shop.innerText(),/Buraidah/);
-    assert.match(await shop.innerText(),/Verified shop/);
+    assert.equal(await shop.locator('[aria-label="Verified shop"]').count(),1);
     assert.doesNotMatch(await shop.innerText(),/New shop/);
     const bounds=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
     assert.ok(bounds.scroll<=bounds.viewport+1,`layout overflow at ${width}`);
@@ -89,6 +111,11 @@ try {
     await prisma.storeSubscription.deleteMany({where:{storeId:store.id}});
     await prisma.store.delete({where:{id:store.id}});
   }
+  if (literalStore) {
+    await prisma.storeSubscription.deleteMany({where:{storeId:literalStore.id}});
+    await prisma.store.delete({where:{id:literalStore.id}});
+  }
+  if (literalSeller) await prisma.user.delete({where:{id:literalSeller.id}});
   if (user) await prisma.user.delete({where:{id:user.id}});
   await prisma.$disconnect();
 }

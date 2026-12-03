@@ -69,3 +69,7 @@
 .identityGrid { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 16px; }
 @container settings (min-width: 550px) { .identityGrid { grid-template-columns: minmax(0,2fr) minmax(140px,1fr); max-width: 790px; } }
 @container settings (max-width: 450px) { .panelContent { padding: 12px; } .headLead { gap: 8px; } .preview { min-height: 40px; } }
+
+.translationRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.translationRow input { flex: 1 1 165px; min-width: 0; }
+.translationRow button:disabled { opacity: .6; cursor: not-allowed; }

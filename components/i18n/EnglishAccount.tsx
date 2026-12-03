@@ -4,7 +4,8 @@ import { useCurrentUser } from "@/app/providers";
 import { api } from "@/lib/api-client";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { useAddressBook } from "@/hooks/useAddressBook";
-import { displayCity,displayName,sar } from "@/lib/i18n/catalog-en";
+import { displayCity,sar } from "@/lib/i18n/catalog-en";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { orderStatusEn } from "@/lib/i18n/order-en";
 import type { BuyerOrder } from "@/components/account/RecentOrdersList";
 import s from "@/app/en/english.module.css";
@@ -17,7 +18,7 @@ export default function EnglishAccount(){
  if(loading)return <p role="status">Loading account…</p>;
  if(!user)return <article className={s.article}><h1>My account</h1><a href="/en/login?redirect=%2Fen%2Faccount" className={s.cta}>Sign in</a></article>;
  return <div className={s.wrap}><section className={s.section}><h1>My account</h1><div className={s.card}><h2>Welcome, <bdi>{user.name}</bdi></h2><p>{user.email}</p><div className={s.actions}><a href="/en/cart">Shopping cart</a><a href="/en/favorites">Favourites</a><a href="/en/account/terms">Terms and privacy</a><a href="/dashboard/support">Support (Arabic)</a><button onClick={async()=>{const {error}=await getSupabaseBrowserClient().auth.signOut();if(!error)window.location.assign("/en");else setError(true)}}>Sign out</button></div></div>
- <section id="orders" className={s.section}><h2>My orders</h2>{error?<p role="alert">Unable to load account information. Refresh to retry.</p>:orders===null?<p>Loading orders…</p>:!orders.length?<p>No orders yet.</p>:<div className={s.grid}>{orders.map(o=><a className={s.card} key={o.id} href={"/en/orders/"+o.id}><h3><bdi>{displayName(o.store)}</bdi></h3><p>{o.orderNumber}</p><p>{orderStatusEn[o.status]||o.status}</p><strong>{sar(o.total)}</strong></a>)}</div>}{pages>1&&<div className={s.pagination}><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page} of {pages}</span><button disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>Next</button></div>}</section>
+ <section id="orders" className={s.section}><h2>My orders</h2>{error?<p role="alert">Unable to load account information. Refresh to retry.</p>:orders===null?<p>Loading orders…</p>:!orders.length?<p>No orders yet.</p>:<div className={s.grid}>{orders.map(o=><a className={s.card} key={o.id} href={"/en/orders/"+o.id}><h3><bdi>{displayStoreName(o.store)}</bdi></h3><p>{o.orderNumber}</p><p>{orderStatusEn[o.status]||o.status}</p><strong>{sar(o.total)}</strong></a>)}</div>}{pages>1&&<div className={s.pagination}><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page} of {pages}</span><button disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>Next</button></div>}</section>
  <section className={s.card}><h2>Saved addresses</h2>{addresses.addresses.map(a=><p key={a.id}><bdi>{a.name}</bdi> · <bdi>{displayCity(a.city)}</bdi> · <bdi>{a.address}</bdi>{a.isDefault?" (Default)":""}</p>)}{!addresses.showAddressForm?<button onClick={()=>addresses.setShowAddressForm(true)}>Add address</button>:<div className={s.purchase}>{fields.map(([key,label])=><label key={key}>{label}<input value={addresses.addrForm[key]} onChange={e=>addresses.setAddrForm(p=>({...p,[key]:e.target.value}))}/></label>)}<button onClick={()=>void addresses.handleAddAddress()}>Save address</button>{addresses.error&&<p role="alert">Check the address details and Saudi mobile number.</p>}</div>}</section>
  <p className={s.note}><a href="/account">Other profile and seller settings (Arabic)</a></p></section></div>
 }

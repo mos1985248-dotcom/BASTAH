@@ -589,3 +589,21 @@
   .lane::before { inset-block-start: 0; }
 }
 @media (max-width: 359px) { .laneWrap { padding-inline: 2px; } }
+
+/* English uses the same promenade; only text alignment and reading direction differ. */
+.englishWalkwayHeading { text-align: center; }
+.englishWalkwayHeading > p { margin-inline: auto; }
+.englishWalkwayHeading > .all { justify-content: center; margin-block-start: 12px; }
+@media (max-width: 479px) {
+  .laneWrap[dir="ltr"] .compact .infoTop { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 5px; }
+  .laneWrap[dir="ltr"] .compact .logo { grid-row: span 2; }
+  .laneWrap[dir="ltr"] .compact .rating { grid-column: 2; margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .laneWrap[dir="ltr"] .lane .stallLink:is(:active, :focus-visible) .enter svg:last-child {
+    transform: translateX(3px);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .laneWrap[dir="ltr"] .lane > .stall:hover .enter svg:last-child { transform: translateX(3px); }
+}

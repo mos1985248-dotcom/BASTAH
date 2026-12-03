@@ -6,11 +6,11 @@ import { api } from "@/lib/api-client";
 import { homeImages } from "@/components/home/homeImages";
 import s from "@/app/en/english.module.css";
 import { displayCategory } from "@/lib/i18n/catalog-en";
-import { EnglishStoreCard } from "./EnglishMarketCards";
-import MobileHeritageGate from "@/components/marketplace/MobileHeritageGate";
-import DesktopHeritageGate from "@/components/marketplace/DesktopHeritageGate";
+import { EnglishWalkwayStall, type EnglishStore } from "./EnglishMarketCards";
+import StoreLane from "@/components/home/StoreLane";
+import Skeleton from "@/components/ui/Skeleton";
+import walkway from "@/components/home/stalls.module.css";
 type Category={id:string;slug:string;nameAr:string;nameEn?:string|null;image:string|null};
-type Store={id:string;slug:string;nameAr:string;nameEn?:string|null;city:string;coverImage:string|null;logo?:string|null;isVerified:boolean;avgRating:number;totalReviews:number};
 const categoryNotes: Record<string,string> = {
  dates:"Discover a Saudi pantry favourite.", honey:"Explore local honey from Saudi sellers.",
  "oud-perfumes":"Find fragrances inspired by Saudi traditions.",
@@ -21,20 +21,42 @@ const categoryNotes: Record<string,string> = {
 };
 export default function EnglishCatalog() {
  const [categories,setCategories]=useState<Category[]|null>(null);
- const [stores,setStores]=useState<Store[]|null>(null);
+ const [stores,setStores]=useState<EnglishStore[]|null>(null);
  const [categoryError,setCategoryError]=useState(false);
  const [storeError,setStoreError]=useState(false);
  useEffect(()=>{
  let active=true;
  api.get<{categories:Category[]}>("/api/categories").then(d=>{if(active)setCategories(d.categories);}).catch(()=>{if(active)setCategoryError(true);});
- api.get<{stores:Store[]}>("/api/stores?limit=4").then(d=>{if(active)setStores(d.stores);}).catch(()=>{if(active)setStoreError(true);});
+ api.get<{stores:EnglishStore[]}>("/api/stores?limit=5").then(d=>{if(active)setStores(d.stores);}).catch(()=>{if(active)setStoreError(true);});
  return()=>{active=false;};
  },[]);
  return <div className={s.wrap}>
- <section id="souk" className={s.section}><div className={s.heading}><div className={s.ornament}/><h2>Meet the shops in our souk</h2><p>Each stall leads to a Saudi shop. Browse by city or step inside to see what the seller makes.</p></div><div className={s.souk}><div className={s.gateReuse} dir="rtl"><MobileHeritageGate welcome="Welcome to our Souk"/><DesktopHeritageGate welcome="Welcome to our Souk"/></div>
- {storeError?<p role="alert">Shops could not be loaded.</p>:stores===null?<p role="status">Loading local shops…</p>:stores.length===0?<p>No featured shops are available yet.</p>:<div className={s.soukGrid}>{stores.map(store=><EnglishStoreCard key={store.id} store={store}/>)}</div>}
- <p className={s.note}>Delivery depends on each shop and your address.</p><a className={s.cta} href="/en/marketplace?view=stores">Browse all shops</a></div></section>
- <section id="categories" className={s.section}><div className={s.heading}><div className={s.ornament}/><h2>Find something to bring home</h2><p>Start with a flavour, a fragrance or a craft that catches your eye.</p></div>
+ <section id="souk" className={s.section} aria-labelledby="en-souk-heading" aria-busy={!storeError && stores===null}>
+ <div className={`${s.heading} ${walkway.englishWalkwayHeading}`} data-munira-clear="">
+   <h2 id="en-souk-heading">Meet the shops in our souk</h2>
+   <p>Each stall leads to a Saudi shop. Step inside to see what the seller makes.</p>
+   <a className={walkway.all} href="/en/marketplace?view=stores">All shops</a>
+ </div>
+ {storeError ? <p role="alert" className={walkway.notice}>Shops could not be loaded.</p> : stores?.length===0 ? <p className={walkway.notice}>No featured shops are available yet.</p> : (
+   <StoreLane locale="en">
+     {stores===null ? Array.from({length:4},(_,index)=>(
+       <div key={index} className={walkway.skeleton} aria-hidden="true">
+         <Skeleton height={28} radius="20px 20px 0 0" />
+         <Skeleton height={150} radius="0" />
+         <div className={walkway.skeletonBody}><Skeleton height={18} width="60%" /><Skeleton height={14} /></div>
+       </div>
+     )) : <>
+       {stores.map(store=><EnglishWalkwayStall key={store.id} store={store}/>)}
+       <div className={walkway.endCard}>
+         <h3 className={walkway.endTitle}>There’s more around the corner</h3>
+         <p className={walkway.endText}>Find more Saudi makers. Delivery depends on each shop and your address.</p>
+         <a className={walkway.endCta} href="/en/marketplace?view=stores">Browse all shops</a>
+       </div>
+     </>}
+   </StoreLane>
+ )}
+ </section>
+ <section id="categories" className={s.section}><div className={s.heading}><h2>Find something to bring home</h2><p>Start with a flavour, a fragrance or a craft that catches your eye.</p></div>
  {categoryError?<p role="alert">Categories could not be loaded.</p>:categories===null?<p role="status">Loading categories…</p>:<div className={s.grid}>{categories.map(c=>{const photo=c.image?.startsWith("/images/categories/")?c.image:homeImages.categories[c.slug];return <a key={c.id} href={"/en/marketplace?category="+encodeURIComponent(c.slug)} className={s.card+" "+s.category}><div className={s.categoryMedia}>{photo&&<Image src={photo} alt="" fill sizes="(max-width:767px) 50vw, 25vw"/>}</div><span className={s.categoryDetails}><strong>{displayCategory(c)}</strong>{categoryNotes[c.slug]&&<span>{categoryNotes[c.slug]}</span>}</span><ArrowUpRight className={s.categoryArrow} size={17} aria-hidden="true" /></a>})}</div>}
  </section>
 

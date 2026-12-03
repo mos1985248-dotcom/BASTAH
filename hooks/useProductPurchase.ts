@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { useRouter } from "next/navigation";
 import { invalidateNavCounts } from "@/lib/nav-counts";
 import { api, ApiError } from "@/lib/api-client";
@@ -90,7 +91,7 @@ export function useProductPurchase(product: ProductDetail | null, id: string, en
         if (!product || maxQty < 1) return;
         addGuestCartLine({
           productId: id, variantId: selectedVariant?.id, quantity: qty, maxQuantity: maxQty,
-          storeId: product.store.id, storeName: english ? product.store.nameEn || product.store.nameAr : product.store.nameAr,
+          storeId: product.store.id, storeName: english ? displayStoreName(product.store) : product.store.nameAr,
           name: (english ? product.nameEn || product.nameAr : product.nameAr) + (selectedVariant ? ` — ${english ? selectedVariant.nameEn || selectedVariant.nameAr : selectedVariant.nameAr}` : ""),
           image: selectedVariant?.image ?? product.mainImage ?? product.productImages[0]?.thumbnailUrl ?? null,
         });

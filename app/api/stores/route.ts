@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { SingleFlight } from "@/lib/single-flight";
+import { literalStoreNameMatches } from "@/lib/i18n/store-name-en";
 import { unstable_cache } from "next/cache";
 import { requireUser, AuthError } from "@/lib/auth";
 import { createStoreSchema, listStoresQuerySchema, formatZodError } from "@/lib/validation";
@@ -69,9 +70,11 @@ export async function GET(req: NextRequest) {
   };
   if (city) where.city = { equals: city, mode: "insensitive" };
   if (search) {
+    const fallbackNames = literalStoreNameMatches(search);
     where.OR = [
       { nameAr: { contains: search, mode: "insensitive" } },
       { nameEn: { contains: search, mode: "insensitive" } },
+      ...(fallbackNames.length ? [{ nameAr: { in: fallbackNames }, OR: [{ nameEn: null }, { nameEn: "" }] }] : []),
     ];
   }
   if (category) {

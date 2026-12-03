@@ -22,7 +22,7 @@ export default function EnglishMarketplace({initial}:{initial:Filters}){
  api.get<{stores?:EnglishStore[];products?:EnglishProduct[];pagination:{pages:number}}>("/api/"+filters.view+"?"+query).then(r=>{if(alive){setStores(r.stores??[]);setProducts(r.products??[]);setPages(r.pagination.pages);}}).catch(()=>{if(alive)setError(true)}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false};
  },[filters,page,retry]);
  const count=filters.view==="stores"?stores.length:products.length;
- return <div className={s.wrap}><section className={s.section}><div className={s.heading}><div className={s.ornament}/><h1>The Heritage Souk</h1><p>Discover Saudi artisans and family businesses.</p></div><div className={s.filters}>
+ return <div className={s.wrap}><section className={s.section}><div className={s.heading}><h1>The Heritage Souk</h1><p>Discover Saudi artisans and family businesses.</p></div><div className={s.filters}>
  <div className={s.actions}><button type="button" aria-pressed={filters.view==="stores"} onClick={()=>change({view:"stores"})}>Shops</button><button type="button" aria-pressed={filters.view==="products"} onClick={()=>change({view:"products"})}>Products</button></div>
  <form className={s.searchForm} onSubmit={e=>{e.preventDefault();change({search:search.trim()})}}><label>Search the souk<input type="search" maxLength={100} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Dates, honey, gifts…"/></label><button type="submit">Search</button></form>
  <label>Category<select value={filters.category} onChange={e=>change({category:e.target.value})}><option value="">All categories</option>{categories.map(c=><option key={c.slug} value={c.slug}>{displayCategory(c)}</option>)}</select></label>

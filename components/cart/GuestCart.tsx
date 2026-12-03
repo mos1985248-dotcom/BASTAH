@@ -4,6 +4,7 @@ import { useState } from "react";
 import GuestCheckoutForm from "@/components/product/GuestCheckoutForm";
 import GuestProductSummary from "@/components/product/GuestProductSummary";
 import { lineKey, removePurchasedGuestLines, updateGuestCartLine, useGuestCart, type GuestCartLine } from "@/lib/guest-cart";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import s from "@/components/product/guest-checkout.module.css";
 
 export default function GuestCart({english=false}:{english?:boolean}={}) {
@@ -36,7 +37,7 @@ export default function GuestCart({english=false}:{english?:boolean}={}) {
         </>
       ) : Array.from(stores, ([storeId, items]) => (
         <section key={storeId} className={s.form}>
-          <h3>{items[0].storeName}</h3>
+          <h3><bdi>{english ? displayStoreName({ nameAr: items[0].storeName }) : items[0].storeName}</bdi></h3>
           <ul className={s.cartItems}>
             {items.map((item) => (
               <li key={lineKey(item)}>

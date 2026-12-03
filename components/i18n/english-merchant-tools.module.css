@@ -1,5 +1,5 @@
 .section {
-  width: min(78rem, calc(100% - 2 * clamp(1rem, 4vw, 3.5rem)));
+  width: 100%;
   margin-inline: auto;
   padding-block: clamp(2.5rem, 5vw, 5rem);
   color: var(--ui-green-deep);

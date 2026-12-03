@@ -1,3 +1,4 @@
+import { isEnglishStoreName } from "@/lib/i18n/store-name-en";
 // lib/validation.ts
 // مخططات Zod — كل API route يتحقق من المدخلات هنا قبل لمس قاعدة البيانات.
 // قاعدة: لا نثق بأي مدخل من العميل، حتى لو الواجهة نفسها تتحقق منه مسبقاً.
@@ -25,7 +26,7 @@ export const syncUserSchema = z.object({
 // ── Store ────────────────────────────────────────────────
 export const createStoreSchema = z.object({
   nameAr: z.string().trim().min(2, "اسم المتجر مطلوب").max(100),
-  nameEn: z.string().trim().max(100).optional(),
+  nameEn: z.string().trim().max(100).refine((value) => !value || isEnglishStoreName(value), "اكتب اسم البسطة بالإنجليزية.").optional(),
   description: z.string().trim().max(1000).optional(),
   shortDesc: z.string().trim().max(160).optional(),
   city: z.string().trim().min(1, "المدينة مطلوبة").max(50),
@@ -44,6 +45,7 @@ export const createStoreSchema = z.object({
 });
 
 export const updateStoreSchema = createStoreSchema.partial().extend({
+  nameEn: createStoreSchema.shape.nameEn.nullable(),
   shortDesc: createStoreSchema.shape.shortDesc.nullable(),
   logo: publicMediaUrl.optional(),
   coverImage: publicMediaUrl.optional(),

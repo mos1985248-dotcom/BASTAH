@@ -7,7 +7,7 @@ const base = "http://localhost:3000";
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.BASTAH_TEST_CHROMIUM || undefined });
 try {
-  for (const [width, height] of [[390, 844], [820, 1024], [1440, 950]]) {
+  for (const [width, height] of [[390, 844], [820, 1024], [1440, 950], [1920, 1080]]) {
     for (const locale of ["ar", "en"]) {
       const page = await browser.newPage({ viewport: { width, height } });
       await page.route("**/*", route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
@@ -33,12 +33,18 @@ try {
         return {
           inner: innerWidth, scroll: document.documentElement.scrollWidth, souk: souk?.getBoundingClientRect().width,
           hero: hero?.getBoundingClientRect().width, film: media?.getBoundingClientRect().width,
+          otherSections: ["categories","visiting","seller-plans"].map(id=>document.getElementById(id)?.getBoundingClientRect().width),
+          ledger: document.getElementById("english-merchant-tools")?.closest("section")?.getBoundingClientRect().width,
+          decorativeHeadings: [...document.querySelectorAll('main [class*="ornament"]')].filter(el=>getComputedStyle(el).display!=="none").length,
           fit: media ? getComputedStyle(media).objectFit : null,
         };
       });
       assert.ok(widthCheck.scroll <= widthCheck.inner + 1, `${locale} layout overflow @ ${width}`);
       if (locale === "en") {
-        assert.ok(widthCheck.souk > 0 && widthCheck.souk <= 1241, "English content uses the readable width limit");
+        assert.ok(widthCheck.souk > 0 && widthCheck.souk <= 1461, "English content uses an adaptive width cap");
+        if (width>=1440) assert.ok(widthCheck.souk/width >=.73 && widthCheck.souk/width <=.92,"desktop content has breathing room without a narrow centre strip");
+        for (const w of [...widthCheck.otherSections,widthCheck.ledger]) assert.ok(Math.abs(w - widthCheck.hero) <= 1, "shopping, visitor and merchant sections share the hero width");
+        assert.equal(widthCheck.decorativeHeadings,0,"no decorative ornament before English headings");
         assert.ok(Math.abs(widthCheck.hero - widthCheck.souk) <= 1, "the English hero aligns with the rest of the page");
         assert.equal(widthCheck.fit, "contain", "the full film frame is visible");
         assert.ok(widthCheck.film > 200 && widthCheck.film <= 440, "the film fits inside the compact hero");

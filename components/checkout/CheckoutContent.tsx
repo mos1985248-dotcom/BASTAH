@@ -23,6 +23,7 @@ import { CheckoutEmpty, CheckoutLoading, CheckoutLogin, NoStore } from "@/compon
 import c from "@/components/checkout/checkout.module.css";
 import e from "@/app/en/english.module.css";
 import { displayName, displayCity, sar } from "@/lib/i18n/catalog-en";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 
 export default function CheckoutContent({english=false}:{english?:boolean}={}) {
   const params = useSearchParams();
@@ -159,7 +160,7 @@ export default function CheckoutContent({english=false}:{english?:boolean}={}) {
       <section className={e.card}><h2>Confirm order</h2><label className={e.choice}><input type="checkbox" checked={agreedToTerms} disabled={placing} onChange={event=>setAgreedToTerms(event.target.checked)}/><span>I agree to the <a href="/en/terms" target="_blank" rel="noopener noreferrer">terms and conditions</a> and <a href="/en/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</span></label>
       {placeError&&<p role="alert">Unable to confirm. Check the address, pricing and coupon, or contact support before retrying.</p>}
       <button type="button" disabled={placing||!agreedToTerms||!preview||previewLoading||!!previewError||coupon.busy||Boolean(coupon.savedCode&&!couponCode)} onClick={()=>void handleConfirm()}>{placing?"Placing order…":paymentMethod==="BANK_TRANSFER"?"Place order and view bank details":paymentMethod==="CASH_ON_DELIVERY"?"Confirm order":"Continue to secure payment"}</button></section></div>
-      <aside className={e.card}><h2>Order summary</h2><p><bdi>{displayName(items[0].product.store)}</bdi></p>{items.map(i=><p key={i.id}><bdi>{displayName(i.product)}</bdi>{i.variant&&<> — <bdi>{displayName(i.variant)}</bdi></>} × {i.quantity}</p>)}
+      <aside className={e.card}><h2>Order summary</h2><p><bdi>{displayStoreName(items[0].product.store)}</bdi></p>{items.map(i=><p key={i.id}><bdi>{displayName(i.product)}</bdi>{i.variant&&<> — <bdi>{displayName(i.variant)}</bdi></>} × {i.quantity}</p>)}
       {previewLoading?<p role="status">Calculating order total…</p>:previewError?<p role="alert">Unable to calculate the order total. Check delivery coverage, address and payment method.</p>:preview?<dl>{[["Items",preview.subtotal],["Shipping",preview.shippingCost],["Cash-on-delivery fee",preview.codFee],["Discount",-preview.discountAmount],["Tax",preview.taxAmount],["Total",preview.total]].map(([label,value])=><div className={e.priceRow} key={String(label)}><dt>{label}</dt><dd>{sar(Number(value))}</dd></div>)}</dl>:<p>Select a delivery address and payment method to calculate the final amount.</p>}
       <p className={e.note}>Totals are calculated by the existing checkout service. Payment availability depends on the shop and delivery address.</p></aside>
     </div></>);

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import EnglishStoreProducts from "@/components/i18n/EnglishStoreProducts";
-import { displayCity, displayName } from "@/lib/i18n/catalog-en";
+import { displayCity } from "@/lib/i18n/catalog-en";
+import { displayStoreName, displayStoreNameLanguage } from "@/lib/i18n/store-name-en";
 import { storeRouteSlug } from "@/lib/i18n/store-route-slug";
 import { prisma } from "@/lib/prisma";
 import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = encodeURIComponent(store.slug);
   const english = `/en/store/${slug}`;
   return {
-    title: displayName(store),
+    title: displayStoreName(store),
     alternates: { canonical: english, languages: { ar: `/store/${slug}`, en: english } },
   };
 }
@@ -68,7 +69,7 @@ export default async function Page({ params }: Props) {
           {store.coverImage && <img src={store.coverImage} alt="" decoding="async" />}
           <div>
             <h1 id="english-shop-name">
-              <bdi lang={store.nameEn?.trim() ? "en" : "ar"}>{displayName(store)}</bdi>
+              <bdi lang={displayStoreNameLanguage(store)}>{displayStoreName(store)}</bdi>
             </h1>
             {(city || store.isVerified) && (
               <p>

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, MapPin, Star, Store } from "lucide-react";
-import { displayCity, displayName } from "@/lib/i18n/catalog-en";
+import { displayCity } from "@/lib/i18n/catalog-en";
+import { displayStoreName, displayStoreNameLanguage } from "@/lib/i18n/store-name-en";
+import StallCard from "@/components/home/StallCard";
 import ProductCard, { type MarketplaceProduct } from "@/components/marketplace/ProductCard";
 import s from "@/app/en/english.module.css";
 
@@ -14,11 +16,18 @@ export type EnglishStore = {
   city: string;
   coverImage: string | null;
   logo?: string | null;
+  shortDescEn?: string | null;
   isVerified: boolean;
   avgRating: number;
   totalReviews: number;
 };
 export type EnglishProduct = MarketplaceProduct;
+
+export function EnglishWalkwayStall({ store }: { store: EnglishStore }) {
+  return <StallCard store={{ ...store, logo: store.logo ?? null, shortDesc: null }} compact english={{
+    name: displayStoreName(store), nameLang: displayStoreNameLanguage(store), city: displayCity(store.city), description: store.shortDescEn,
+  }} />;
+}
 
 export function EnglishStoreCard({ store }: { store: EnglishStore }) {
   const city = displayCity(store.city);
@@ -35,7 +44,7 @@ export function EnglishStoreCard({ store }: { store: EnglishStore }) {
         {city && <span className={s.stallCity}><MapPin size={13} aria-hidden="true" /><bdi>{city}</bdi></span>}
       </div>
       <div className={s.stallInfo}>
-        <h3 className={s.stallName}><bdi lang={store.nameEn?.trim() ? "en" : "ar"}>{displayName(store)}</bdi></h3>
+        <h3 className={s.stallName}><bdi lang={displayStoreNameLanguage(store)}>{displayStoreName(store)}</bdi></h3>
         {(store.isVerified || store.totalReviews > 0) && (
           <div className={s.stallSignals}>
             {store.isVerified && <span><BadgeCheck size={15} aria-hidden="true" /> Verified shop</span>}
