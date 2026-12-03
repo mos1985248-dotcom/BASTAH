@@ -62,3 +62,6 @@
   .form fieldset input { font-size: 16px; }
   .productQuantity > span { white-space: normal; }
 }
+
+[data-english-site] .form { font-family:var(--en-body-font); }
+[data-english-site] .form fieldset input[type="tel"]::placeholder { text-align:left; }

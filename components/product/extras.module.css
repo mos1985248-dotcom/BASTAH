@@ -71,3 +71,7 @@
   .related > :only-child { grid-column: 1 / -1; justify-self: center; width: 100%; }
 }
 .stickyCart { border-color: var(--ui-gold); background: var(--ui-gold); }
+
+@media (max-width:767px) {
+  .stickyEnglish { inset-block-end:calc(64px + env(safe-area-inset-bottom,0px)); }
+}

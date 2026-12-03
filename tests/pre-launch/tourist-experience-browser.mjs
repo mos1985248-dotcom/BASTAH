@@ -92,7 +92,7 @@ try {
     const bounds=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
     assert.ok(bounds.scroll<=bounds.viewport+1,`layout overflow at ${width}`);
     await shop.click();
-    await page.getByRole("heading",{level:1,name:"Qassim Dates Fixture",exact:true}).waitFor();
+    await page.getByRole("heading",{level:1,name:/^Qassim Dates Fixture(?: Verified stall)?$/}).waitFor();
     assert.match(new URL(page.url()).pathname,/^\/en\/store\//);
     await page.close();
   }

@@ -17,42 +17,51 @@ interface Section {
   name: string;
 }
 
-export default function StoreProductsSection({ storeId, sections = [] }: { storeId: string; sections?: Section[] }) {
+export default function StoreProductsSection({ storeId, sections = [], english = false, loginHref }: { storeId: string; sections?: Section[]; english?: boolean; loginHref?: string }) {
   const [selection, setSelection] = useState("");
-  const { favoriteIds, toggleFavorite } = useFavorites();
+  const { favoriteIds, toggleFavorite } = useFavorites(loginHref);
 
   return (
-    <section id="products" data-munira-clear aria-label="من بسطتنا" className={s.section}
+    <section id="products" data-munira-clear aria-label={english ? "Products from this stall" : "من بسطتنا"} className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
       <div className={s.head}>
-        <h2 className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>من بسطتنا</h2>
+        <h2 className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>{english ? "Products from this stall" : "من بسطتنا"}</h2>
       </div>
       {sections.length > 0 ? (
         <>
-          <div className={s.sectionFilters} role="group" aria-label="أقسام البسطة">
-            {[{ id: "", name: "الكل" }, ...sections].map((section) => (
+          <div className={s.sectionFilters} role="group" aria-label={english ? "Stall collections" : "أقسام البسطة"}>
+            {[{ id: "", name: english ? "All products" : "الكل" }, ...sections].map((section) => (
               <button key={section.id} type="button" className={s.sectionFilter}
                 aria-pressed={selection === section.id} onClick={() => setSelection(section.id)}>
-                {section.name}
+                {section.id ? <bdi>{section.name}</bdi> : section.name}
               </button>
             ))}
           </div>
-          <SectionProducts key={selection} storeId={storeId} sectionId={selection}
-            title={sections.find((section) => section.id === selection)?.name ?? "كل ما في البسطة"}
+          <SectionProducts key={selection} english={english} storeId={storeId} sectionId={selection}
+            title={sections.find((section) => section.id === selection)?.name ?? (english ? "All products" : "كل ما في البسطة")}
             favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} />
         </>
-      ) : <FeaturedProducts storeId={storeId} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} />}
+      ) : (
+        <div className={s.rows}>
+          <FeaturedProducts english={english} storeId={storeId} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} />
+          {english && <details><summary>Browse the full catalogue</summary>
+            <SectionProducts storeId={storeId} sectionId="" title="All products" english
+              favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} />
+          </details>}
+        </div>
+      )}
     </section>
   );
 }
 
 interface ProductListProps {
   storeId: string;
+  english?: boolean;
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
 }
 
-function FeaturedProducts({ storeId, favoriteIds, onToggleFavorite }: ProductListProps) {
+function FeaturedProducts({ storeId, favoriteIds, onToggleFavorite, english = false }: ProductListProps) {
   const [bestSellers, setBestSellers] = useState<MarketplaceProduct[]>([]);
   const [newest, setNewest] = useState<MarketplaceProduct[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,22 +96,24 @@ function FeaturedProducts({ storeId, favoriteIds, onToggleFavorite }: ProductLis
     <div aria-busy={loading}>
       {loading && <ProductsSkeleton />}
 
-      {empty && <EmptyState title="لا توجد منتجات معروضة في البسطة بعد" description="تابع البسطة ليصلك جديدها." />}
+      {empty && <EmptyState title={english ? "No products are on display yet" : "لا توجد منتجات معروضة في البسطة بعد"} description={english ? "Follow this stall to keep up with what’s new." : "تابع البسطة ليصلك جديدها."} />}
 
       {!loading && !empty && (
         <div className={s.rows}>
           <StoreProductRow
-            title="الأكثر طلبًا من بسطتنا"
-            subtitle="اختيارات زوّار البسطة"
+            title={english ? "Most popular" : "الأكثر طلبًا من بسطتنا"}
+            subtitle={english ? "Picked by visitors to this stall" : "اختيارات زوّار البسطة"}
             products={bestSellers}
-            rankBadgeFirst="الأكثر مبيعًا"
+            english={english}
+            rankBadgeFirst={english ? "Bestseller" : "الأكثر مبيعًا"}
             favoriteIds={favoriteIds}
             onToggleFavorite={onToggleFavorite}
           />
           <StoreProductRow
-            title="جديد البسطة"
-            subtitle="ما أضفناه حديثًا إلى بسطتنا"
+            title={english ? "New at the stall" : "جديد البسطة"}
+            subtitle={english ? "Recently added to this stall" : "ما أضفناه حديثًا إلى بسطتنا"}
             products={newest}
+            english={english}
             favoriteIds={favoriteIds}
             onToggleFavorite={onToggleFavorite}
           />
@@ -129,7 +140,7 @@ function ProductsSkeleton() {
   );
 }
 
-function SectionProducts({ storeId, sectionId, title, favoriteIds, onToggleFavorite }: ProductListProps & {
+function SectionProducts({ storeId, sectionId, title, favoriteIds, onToggleFavorite, english = false }: ProductListProps & {
   sectionId: string;
   title: string;
 }) {
@@ -160,17 +171,17 @@ function SectionProducts({ storeId, sectionId, title, favoriteIds, onToggleFavor
     <div aria-busy={loading}>
       {loading && <ProductsSkeleton />}
       {failed && <div>
-        <p role="alert">تعذّر عرض ما في البسطة.</p>
-        <button type="button" className={s.sectionFilter} onClick={() => goToPage(page)}>إعادة المحاولة</button>
+        <p role="alert">{english ? "Unable to load stall products." : "تعذّر عرض ما في البسطة."}</p>
+        <button type="button" className={s.sectionFilter} onClick={() => goToPage(page)}>{english ? "Try again" : "إعادة المحاولة"}</button>
       </div>}
       {result && (
         <>
-          {result.products.length ? <StoreProductRow title={title} products={result.products}
-            favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} /> : <EmptyState title="لا توجد منتجات في هذا القسم حاليًا" />}
+          {result.products.length ? <StoreProductRow title={title} products={result.products} english={english}
+            favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} /> : <EmptyState title={english ? "No products in this collection yet" : "لا توجد منتجات في هذا القسم حاليًا"} />}
           {(page > 1 || result.pagination.pages > page) && (
-            <div className={s.sectionFilters} role="group" aria-label="صفحات المنتجات">
-              <button type="button" className={s.sectionFilter} disabled={page === 1} onClick={() => goToPage(page - 1)}>السابق</button>
-              <button type="button" className={s.sectionFilter} disabled={page >= result.pagination.pages} onClick={() => goToPage(page + 1)}>التالي</button>
+            <div className={s.sectionFilters} role="group" aria-label={english ? "Product pages" : "صفحات المنتجات"}>
+              <button type="button" className={s.sectionFilter} disabled={page === 1} onClick={() => goToPage(page - 1)}>{english ? "Previous" : "السابق"}</button>
+              <button type="button" className={s.sectionFilter} disabled={page >= result.pagination.pages} onClick={() => goToPage(page + 1)}>{english ? "Next" : "التالي"}</button>
             </div>
           )}
         </>

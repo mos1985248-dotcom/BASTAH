@@ -52,9 +52,10 @@ try {
     const { status, body } = await open(slug);
     assert.equal(status, 200, slug);
     assert.match(body, /<h1[^>]*id="english-shop-name"[^>]*>.*?English Fixture Shop/s, slug);
-    assert.match(body, /Products from this stall/, slug);
+    for (const feature of ["Products from this stall", "Follow this stall", "Customer reviews", "The story behind the stall", "Local pickup", "Back to stall products"]) assert.ok(body.includes(feature), feature);
+
     assert.match(body, /Riyadh/, slug);
-    assert.match(body, /<summary>Read the seller’s original description in Arabic<\/summary>/, slug);
+    assert.match(body, /<summary>Read the seller’s original story<\/summary>/, slug);
     assert.match(body, /canonical[^>]*\/en\/store\//, slug);
   }
 

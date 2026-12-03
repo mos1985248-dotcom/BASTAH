@@ -55,7 +55,7 @@ test("guest checkout against isolated PostgreSQL (limiter transport simulated)",
       const courier=await prisma.cityCourier.create({data:{city:"الرياض",name:"fixture",phone:"0000000000",isActive:false}});
       const setting=await prisma.platformSetting.create({data:{key:cityKey,type:"json",value:JSON.stringify({name:"الرياض",isActive:true,flatFee:10,perKgFee:4})}});
       try{
-        const lines=[{productId:product.id,variantId:variant.id,nameAr:"fixture",unitPrice:50,quantity:2,requiresShipping:true,weight:0.5}];
+        const lines=[{productId:product.id,variantId:variant.id,nameAr:"fixture",nameEn:null,unitPrice:50,quantity:2,requiresShipping:true,weight:0.5}];
         const address={city:"الرياض",region:"الرياض"};
         assert.equal((await readBastahCoverage("الرياض")).hasCourier,false);
         await assert.rejects(()=>computeShippingCost(store.id,lines,address,100,"الرياض",true),/لا يوجد مندوب/);

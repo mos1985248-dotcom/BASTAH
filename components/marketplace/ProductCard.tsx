@@ -93,6 +93,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
         }
         addGuestCartLine({ productId: detail.id, quantity: 1, maxQuantity: detail.quantity,
           storeId: detail.store.id, storeName: english ? displayStoreName(detail.store) : detail.store.nameAr, name: english ? displayName(detail) : detail.nameAr,
+          nameAr: detail.nameAr, nameEn: detail.nameEn, storeNameAr: detail.store.nameAr, storeNameEn: displayStoreName(detail.store),
           image: detail.mainImage ?? detail.productImages[0]?.thumbnailUrl ?? null });
       }
       setAdded(true);
@@ -111,7 +112,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
     comparePrice && comparePrice > price ? Math.round((1 - price / comparePrice) * 100) : 0;
 
   return (
-    <div className={s.wrap} dir={english ? "ltr" : "rtl"} style={uiVars}>
+    <div className={`${s.wrap} ${english ? s.englishTicket : ""}`} data-product-ticket dir={english ? "ltr" : "rtl"} style={uiVars}>
       <div className={s.ticket}>
       <Link href={productPath} prefetch={false} className={`${s.card} ${s.withQuickAdd} ${hasDiscount ? s.saleCard : ""}`}>
         <span

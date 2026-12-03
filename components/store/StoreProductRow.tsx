@@ -9,6 +9,7 @@ export default function StoreProductRow({
   rankBadgeFirst,
   favoriteIds,
   onToggleFavorite,
+  english = false,
 }: {
   title: string;
   subtitle?: string;
@@ -16,6 +17,7 @@ export default function StoreProductRow({
   rankBadgeFirst?: string;
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
+  english?: boolean;
 }) {
   if (products.length === 0) return null;
   return (
@@ -25,12 +27,13 @@ export default function StoreProductRow({
           <h3 className={s.rowTitle}>{title}</h3>
           {subtitle && <p className={s.rowSub}>{subtitle}</p>}
         </div>
-        <span className={s.count}>{products.length} منتجات</span>
+        <span className={s.count}>{products.length} {english ? (products.length === 1 ? "product" : "products") : "منتجات"}</span>
       </div>
       <div className={s.grid}>
         {products.map((product, i) => (
           <ProductCard
             key={product.id}
+            english={english}
             product={product}
             badge={rankBadgeFirst && i === 0 ? rankBadgeFirst : undefined}
             isFavorite={favoriteIds.has(product.id)}

@@ -77,6 +77,10 @@ export function useProductPurchase(product: ProductDetail | null, id: string, en
   // يُحتسب بالطلب والدفع الفعلي، لا فرق بينهما.
   const handleAddToCart = async () => {
     if (userLoading || adding.current || checkingOut) return;
+    if (english && (!product || !Number.isInteger(qty) || qty < 1 || qty > maxQty || qty > 99)) {
+      setCheckoutError("The requested quantity is unavailable.");
+      return;
+    }
     if (!user && !guestCartEnabled) {
       window.location.href = `${prefix}/login?redirect=${encodeURIComponent(`${prefix}/products/${id}`)}`;
       return;
@@ -93,6 +97,9 @@ export function useProductPurchase(product: ProductDetail | null, id: string, en
           productId: id, variantId: selectedVariant?.id, quantity: qty, maxQuantity: maxQty,
           storeId: product.store.id, storeName: english ? displayStoreName(product.store) : product.store.nameAr,
           name: (english ? product.nameEn || product.nameAr : product.nameAr) + (selectedVariant ? ` — ${english ? selectedVariant.nameEn || selectedVariant.nameAr : selectedVariant.nameAr}` : ""),
+          nameAr: product.nameAr + (selectedVariant ? ` — ${selectedVariant.nameAr}` : ""),
+          nameEn: (product.nameEn?.trim() || product.nameAr) + (selectedVariant ? ` — ${selectedVariant.nameEn?.trim() || selectedVariant.nameAr}` : ""),
+          storeNameAr: product.store.nameAr, storeNameEn: displayStoreName(product.store),
           image: selectedVariant?.image ?? product.mainImage ?? product.productImages[0]?.thumbnailUrl ?? null,
         });
       } else {

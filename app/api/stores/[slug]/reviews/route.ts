@@ -37,7 +37,7 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
           sellerReply: true,
           createdAt: true,
           user: { select: { name: true, avatar: true } },
-          product: { select: { nameAr: true } },
+          product: { select: { nameAr: true, nameEn: true } },
         },
       }),
       prisma.review.count({ where }),

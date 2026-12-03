@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import EnglishStoreProducts from "@/components/i18n/EnglishStoreProducts";
-import { displayCity } from "@/lib/i18n/catalog-en";
-import { displayStoreName, displayStoreNameLanguage } from "@/lib/i18n/store-name-en";
+import StoreHero from "@/components/store/StoreHero";
+import StoreProductsSection from "@/components/store/StoreProductsSection";
+import StoreStoryAndBadges from "@/components/store/StoreStoryAndBadges";
+import StoreAchievements from "@/components/store/StoreAchievements";
+import StoreReviewsSection from "@/components/store/StoreReviewsSection";
+import StoreClosingBanner from "@/components/store/StoreClosingBanner";
+import type { StoreDetail } from "@/components/store/types";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { storeRouteSlug } from "@/lib/i18n/store-route-slug";
 import { prisma } from "@/lib/prisma";
 import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
@@ -32,6 +37,17 @@ const readPublicStore = cache(async (slug: string) =>
       whatsapp: true,
       avgRating: true,
       totalReviews: true,
+      logo: true, bannerImages: true, instagram: true, region: true, isFeatured: true,
+      totalProducts: true, totalOrders: true, totalFollowers: true, createdAt: true,
+      subscription: { select: { plan: true } },
+      publicInfo: { select: {
+        licenseNumber: true, workingHours: true, responseTimeHours: true,
+        returnPolicyDays: true, shippingCoverage: true, deliveryPartner: true, paymentMethods: true,
+        storyAr: true, storyEn: true, storyTags: true, videoUrl: true, satisfactionRate: true,
+        completedOrders: true, prepTimeDays: true, responseSpeed: true, yearsActive: true,
+      } },
+      sections: { where: { products: { some: { status: "ACTIVE" } } },
+        orderBy: [{ position: "asc" }, { id: "asc" }], select: { id: true, name: true } },
     },
   }),
 );
@@ -57,44 +73,19 @@ export default async function Page({ params }: Props) {
   const store = await storeForRoute(params);
   if (!store) notFound();
 
-  const originalDescription = store.description ?? store.shortDesc;
-  const whatsapp = store.whatsapp?.replace(/\D/g, "");
-  const city = displayCity(store.city);
-
+  const detail: StoreDetail = { ...store, createdAt: store.createdAt.toISOString() };
   return (
-    <div className={s.wrap}>
-      <section className={s.section} aria-labelledby="english-shop-name">
+    <div data-english-stall>
+      <div className={s.wrap} style={{ paddingBlock: 12 }}>
         <a href="/en/marketplace?view=stores">← Back to the Souk</a>
-        <div className={s.storeHero}>
-          {store.coverImage && <img src={store.coverImage} alt="" decoding="async" />}
-          <div>
-            <h1 id="english-shop-name">
-              <bdi lang={displayStoreNameLanguage(store)}>{displayStoreName(store)}</bdi>
-            </h1>
-            {(city || store.isVerified) && (
-              <p>
-                {city && <bdi>{city}</bdi>}
-                {city && store.isVerified && " · "}
-                {store.isVerified && "Verified stall"}
-              </p>
-            )}
-            {store.totalReviews > 0 && <p>Rating: {store.avgRating.toFixed(1)} / 5 ({store.totalReviews})</p>}
-            {store.pickupEnabled && <p>Pickup may be available. Confirm during checkout.</p>}
-            {whatsapp && (
-              <a className={s.cta} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
-                Contact stall on WhatsApp
-              </a>
-            )}
-          </div>
-        </div>
-        <EnglishStoreProducts storeId={store.id} />
-        {originalDescription && (
-          <details className={s.card}>
-            <summary>Read the seller’s original description in Arabic</summary>
-            <p dir="auto" lang="ar">{originalDescription}</p>
-          </details>
-        )}
-      </section>
+      </div>
+      <StoreHero store={detail} english />
+      <StoreProductsSection storeId={detail.id} sections={detail.sections} english
+        loginHref={`/en/login?redirect=${encodeURIComponent(`/en/store/${encodeURIComponent(detail.slug)}`)}`} />
+      <StoreStoryAndBadges store={detail} english />
+      <StoreAchievements store={detail} english />
+      <StoreReviewsSection store={detail} english />
+      <StoreClosingBanner store={detail} english />
     </div>
   );
 }

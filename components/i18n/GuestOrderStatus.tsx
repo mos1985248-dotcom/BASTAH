@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api-client";
 import { uiVars } from "@/components/ui/vars";
 import s from "@/components/product/guest-checkout.module.css";
+import { displayName } from "@/lib/i18n/catalog-en";
 import GuestProductSummary from "@/components/product/GuestProductSummary";
 
 const states: Record<string, string> = {
@@ -12,12 +13,15 @@ const states: Record<string, string> = {
   SHIPPED: "تم الشحن", DELIVERED: "تم التسليم", CANCELLED: "أُلغي الطلب", RETURNED: "تم الإرجاع",
 };
 
-type GuestOrder = { items?: { productId: string; variantId: string | null; nameAr: string; quantity: number; image: string | null }[]; orderNumber: string; status: string; total: number; paymentMethod: string; paymentStatus: string; bankTransferSubmittedAt: string | null; bankAccount: { iban: string; accountHolder: string; bankName: string } | null };
+type GuestOrder = { items?: { productId: string; variantId: string | null; nameAr: string; nameEn?: string | null; quantity: number; image: string | null }[]; orderNumber: string; status: string; total: number; paymentMethod: string; paymentStatus: string; bankTransferSubmittedAt: string | null; bankAccount: { iban: string; accountHolder: string; bankName: string } | null };
 
 export default function OrderStatus({english=false}:{english?:boolean}={}) {
   const tr=(ar:string,en:string)=>english?en:ar;
   const statusEn:Record<string,string>={PENDING:"Awaiting confirmation",CONFIRMED:"Confirmed",PROCESSING:"Preparing order",SHIPPED:"Shipped",DELIVERED:"Delivered",CANCELLED:"Cancelled",RETURNED:"Returned",REFUNDED:"Refunded",PAID:"Paid",FAILED:"Failed"};
-  const id = useSearchParams().get("id") ?? "";
+  const Container = english ? "section" : "main";
+  const search = useSearchParams();
+  const id = search.get("id") ?? "";
+  const paymentReturn = english && search.get("paymentReturn") === "1";
   const [order, setOrder] = useState<GuestOrder | null>(null);
   const [error, setError] = useState(false);
   const [reference, setReference] = useState("");
@@ -36,7 +40,7 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
     return () => { active = false; };
   }, [id, reload]);
 
-  async function pay(start: boolean) {
+  const pay = useCallback(async (start: boolean) => {
     if (lock.current) return;
     lock.current = true; setBusy(true); setUploadError("");
     try {
@@ -45,7 +49,14 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
       setReload(n => n + 1);
     } catch (err) { setUploadError(english?"Unable to verify payment. Check again without paying twice.":err instanceof Error ? err.message : "تعذّر التحقق من الدفع"); }
     finally { lock.current = false; setBusy(false); }
-  }
+  }, [id, english]);
+  const verifiedReturn = useRef<string>();
+  useEffect(() => {
+    if (paymentReturn && order?.paymentMethod === "CREDIT_CARD" && order.paymentStatus === "PENDING" && verifiedReturn.current !== id) {
+      verifiedReturn.current = id;
+      void pay(false);
+    }
+  }, [id, order?.paymentMethod, order?.paymentStatus, pay, paymentReturn]);
 
   async function upload() {
     if (lock.current || !file || reference.trim().length < 3) return;
@@ -62,14 +73,14 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
   }
 
   return (
-    <main className={s.status} style={uiVars} dir={english?"ltr":undefined}>
+    <Container className={s.status} style={uiVars} dir={english?"ltr":undefined}>
       <div className={s.form}>
-        <h2>{tr("متابعة طلب الزائر","Track guest order")}</h2>
+        {english ? <h1>Track guest order</h1> : <h2>متابعة طلب الزائر</h2>}
         {error ? <p role="alert">{tr("الطلب غير متاح في هذه الجلسة.","This order is unavailable in this browser session.")}</p> : order ? (
           <div role="status">
             <p>{tr("رقم الطلب","Order number")} <bdi>{order.orderNumber}</bdi></p>
             <p>{(english?statusEn:states)[order.status] ?? order.status}</p>
-            <div className={s.productList}>{order.items?.map(item => <GuestProductSummary key={`${item.productId}:${item.variantId ?? ""}`} item={{ ...item, variantId: item.variantId ?? undefined, name: item.nameAr }} showStock={false} english={english} />)}</div>
+            <div className={s.productList}>{order.items?.map(item => <GuestProductSummary key={`${item.productId}:${item.variantId ?? ""}`} item={{ ...item, variantId: item.variantId ?? undefined, name: english ? displayName(item) : item.nameAr }} showStock={false} english={english} />)}</div>
             <p>{tr("الإجمالي","Total")} {order.total.toFixed(2)} {english?"SAR":"ر.س"}</p>
             {order.paymentMethod === "CREDIT_CARD" && <div className={s.form}>
               <h3>{tr("الدفع الإلكتروني عبر ميسر","Online payment via Moyasar")}</h3>
@@ -98,7 +109,7 @@ export default function OrderStatus({english=false}:{english?:boolean}={}) {
           </div>
         ) : <p role="status">{tr("جارٍ تحميل الطلب…","Loading order…")}</p>}
       </div>
-    </main>
+    </Container>
   );
 }
 

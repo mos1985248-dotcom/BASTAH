@@ -173,6 +173,7 @@ export async function POST(req: NextRequest) {
               productId: item.productId,
               variantId: item.variantId,
               nameAr: item.nameAr,
+              nameEn: item.nameEn,
               image: item.image ?? null,
               price: item.unitPrice,
               quantity: item.quantity,

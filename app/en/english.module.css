@@ -154,7 +154,7 @@
 .englishBottomNav { display:none; }
 @media(max-width:767px){.shell{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}.englishBottomNav{position:fixed;display:flex;justify-content:space-around;align-items:center;bottom:0;inset-inline:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ui-card);border-top:1px solid var(--ui-border);gap:4px}.englishBottomNav a{min-width:48px;display:grid;justify-items:center;gap:4px;font-size:11px;color:var(--ui-ink-muted)}.englishBottomNav a[aria-current="page"]{color:var(--ui-green-deep);font-weight:600}.englishBottomNav a svg{width:20px;height:20px}}
 
-.ticketGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.ticketGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
 .ticketGrid > * { min-inline-size: 0; }
 @media (max-width: 767px) { .ticketGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 
@@ -226,3 +226,17 @@
 .homeLinkCard:last-child p,.homeLinkCard:last-child a { color:var(--ui-ticket-ivory); }
 .homeLinkCard:last-child .visitorKicker { color:var(--ui-gold); }
 @media (max-width:700px){.homeLinks{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+.productCrumbs { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-block-end:14px; font-size:14px; }
+.productCrumbs a { color:var(--ui-green-deep); text-decoration:underline; text-underline-offset:3px; }
+.productLower { display:grid; gap:clamp(16px,3vw,32px); margin-block-start:clamp(16px,3vw,32px); }
+.productDescription { white-space:pre-line; overflow-wrap:anywhere; }
+.englishCheckoutChoice { padding:22px; display:grid; gap:12px; }
+.englishCheckoutChoice h2 { margin:0; padding-inline-end:34px; font-size:22px; line-height:1.25; }
+.englishCheckoutChoice a,.englishCheckoutChoice button { display:flex; align-items:center; gap:10px; min-height:46px; border:1px solid var(--ui-green-deep); border-radius:12px; padding:8px 14px; color:var(--ui-green-deep); background:var(--ui-card); font:inherit; }
+.englishCheckoutChoice button { background:var(--ui-green-deep); color:var(--ui-white); }
+@media(max-width:767px) { .productLower { padding-block-end:72px; } }
+
+
+.productDetail { width:min(var(--page-frame), 1180px); }
+.productDetail .detailGrid > * { min-inline-size:0; }

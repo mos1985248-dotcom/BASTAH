@@ -37,7 +37,7 @@ export default function GuestCart({english=false}:{english?:boolean}={}) {
         </>
       ) : Array.from(stores, ([storeId, items]) => (
         <section key={storeId} className={s.form}>
-          <h3><bdi>{english ? displayStoreName({ nameAr: items[0].storeName }) : items[0].storeName}</bdi></h3>
+          <h3><bdi>{english ? displayStoreName({ nameAr: items[0].storeNameAr ?? items[0].storeName, nameEn: items[0].storeNameEn }) : items[0].storeNameAr ?? items[0].storeName}</bdi></h3>
           <ul className={s.cartItems}>
             {items.map((item) => (
               <li key={lineKey(item)}>

@@ -61,7 +61,9 @@ export async function syncGuestInvoice(id: string, start: boolean, locale:"ar"|"
     // Atomic claim. No second POST after an ambiguous network error.
     const claim = await prisma.order.updateMany({ where: { id, moyasarTxnId: null, status: "PENDING", paymentStatus: "PENDING" }, data: { moyasarTxnId: marker } });
     if (!claim.count) throw new GuestPaymentError("جارٍ تجهيز الفاتورة؛ تحقق مجددًا");
-    invoice = await createMoyasarInvoice({ secretKey: secret, amountHalalas: toHalalas(order.total), description: "طلب " + order.orderNumber + " - " + order.store.nameAr, successUrl: new URL((locale==="en"?"/en":"")+"/guest-order?id=" + encodeURIComponent(id), base).toString(), expiresAt: new Date(Date.now()+30*60*1000), metadata: { orderId: id, storeId: order.storeId } });
+    const returnUrl = new URL((locale==="en"?"/en":"")+"/guest-order?id=" + encodeURIComponent(id), base);
+    if (locale === "en") returnUrl.searchParams.set("paymentReturn", "1");
+    invoice = await createMoyasarInvoice({ secretKey: secret, amountHalalas: toHalalas(order.total), description: (locale === "en" ? "Order " : "طلب ") + order.orderNumber + " - " + order.store.nameAr, successUrl: returnUrl.toString(), ...(locale === "en" ? { backUrl: returnUrl.toString() } : {}), expiresAt: new Date(Date.now()+30*60*1000), metadata: { orderId: id, storeId: order.storeId } });
     validateGuestInvoice(invoice,id,order.storeId,order.total);
     await prisma.order.updateMany({ where: { id, moyasarTxnId: marker }, data: { moyasarTxnId: invoice.id } });
   } else if (order.moyasarTxnId === marker) {

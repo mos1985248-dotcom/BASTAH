@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Info } from "lucide-react";
+import { checkoutCityName } from "@/lib/i18n/catalog-en";
 import { api, ApiError } from "@/lib/api-client";
 import s from "./guest-checkout.module.css";
 import GuestProductSummary, { type GuestProductLine } from "./GuestProductSummary";
@@ -80,7 +81,7 @@ export default function GuestCheckoutForm({ storeId, items, redirectPath, onComp
     inFlight.current = true;
     setBusy(true);
     setError("");
-    const payload = { ...form, storeId, items: items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })), paymentMethod };
+    const payload = { ...form, ...(english ? { city: checkoutCityName(form.city), region: checkoutCityName(form.region) } : {}), storeId, items: items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })), paymentMethod };
     try {
       if (!quote) {
         setQuote(await api.post<Quote>("/api/guest-checkout/quote", payload));

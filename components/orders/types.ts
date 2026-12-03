@@ -4,6 +4,7 @@ export interface OrderDetail {
   status: string;
   paymentStatus: string;
   paymentMethod: string;
+  fulfillmentMethod?: "PICKUP" | "SHIPPING";
   subtotal: number;
   shippingCost: number;
   codFee: number;
@@ -13,7 +14,7 @@ export interface OrderDetail {
   shippingCity: string;
   shippingAddress: string;
   store: { nameAr: string; nameEn?: string|null; slug: string };
-  items: { nameAr: string; quantity: number; total: number; image?: string | null }[];
+  items: { nameAr: string; nameEn?: string | null; quantity: number; total: number; image?: string | null }[];
   bankAccount?: { iban: string | null; accountHolder: string | null; bankName: string | null };
   pickupInfo?: { city: string | null; region: string | null; latitude: number | null; longitude: number | null };
   bankTransferSubmittedAt: string | null;
