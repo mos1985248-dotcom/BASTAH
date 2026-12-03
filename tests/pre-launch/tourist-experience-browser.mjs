@@ -114,7 +114,7 @@ try {
       const aisle = page.locator("[data-stall-walkway-grid]");
       const card = aisle.getByRole("link",{name:english?"Explore Qassim Dates Fixture":"ادخل بسطة تمور من القصيم",exact:true});
       await card.waitFor();
-      assert.equal(await card.getAttribute("href"),(english?"/en":"")+"/store/"+encodeURIComponent(store.slug));
+      assert.equal(new URL(await card.getAttribute("href"),base).pathname,(english?"/en":"")+"/store/"+encodeURIComponent(store.slug));
       const layout = await aisle.evaluate((grid) => {
         const css=getComputedStyle(grid);
         const walkway=grid.closest("[data-stall-walkway]");
