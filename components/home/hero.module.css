@@ -83,7 +83,13 @@
 }
 
 /* A shared, optional film: the poster remains loaded underneath at all times. */
-.visualEnglish .image, .visualEnglish .video { object-fit: contain; object-position: center; }
+.visualEnglish .image, .visualEnglish .video { object-fit:contain; object-position:center; z-index:1; }
+.visualEnglish::before {
+  content:""; position:absolute; inset:-16px; pointer-events:none;
+  background:linear-gradient(90deg,rgb(16 30 24 / 68%),rgb(56 31 17 / 32%) 45%,rgb(26 20 15 / 58%)),url("/images/bastah-heritage-en-poster.webp") center / cover no-repeat;
+  filter:blur(13px);
+}
+
 .playback {
   position: absolute; z-index: 2; inset-inline-end: 14px; inset-block-end: 14px;
   width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
@@ -91,4 +97,3 @@
   border: 1px solid var(--ui-gold); border-radius: 50%; cursor: pointer;
 }
 .playback:focus-visible { outline: 2px solid var(--ui-white); outline-offset: 3px; }
-.visualEnglish .playback { inset-block-start: 14px; inset-block-end: auto; }

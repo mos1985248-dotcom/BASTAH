@@ -61,7 +61,7 @@ try {
         const media = hero?.querySelector("video");
         return {
           inner: innerWidth, scroll: document.documentElement.scrollWidth, souk: souk?.getBoundingClientRect().width,
-          hero: hero?.getBoundingClientRect().width, film: media?.getBoundingClientRect().width,
+          hero: hero?.getBoundingClientRect().width, film: media?.getBoundingClientRect().width, filmHeight:media?.getBoundingClientRect().height,
           otherSections: ["categories","visiting","seller-plans"].map(id=>document.getElementById(id)?.getBoundingClientRect().width),
           ledger: document.getElementById("english-merchant-tools")?.closest("section")?.getBoundingClientRect().width,
           decorativeHeadings: [...document.querySelectorAll('main [class*="ornament"]')].filter(el=>getComputedStyle(el).display!=="none").length,
@@ -76,7 +76,31 @@ try {
         assert.equal(widthCheck.decorativeHeadings,0,"no decorative ornament before English headings");
         assert.ok(Math.abs(widthCheck.hero - widthCheck.souk) <= 1, "the English hero aligns with the rest of the page");
         assert.equal(widthCheck.fit, "contain", "the full film frame is visible");
-        assert.ok(widthCheck.film > 200 && widthCheck.film <= 440, "the film fits inside the compact hero");
+        assert.ok(widthCheck.film > 200 && widthCheck.film <= 731, "the film stays within the bounded hero");
+        if (width>=1440) {
+          assert.ok(Math.abs(widthCheck.film/widthCheck.hero-.5)<.025,"film takes about half the desktop hero");
+          assert.ok(Math.abs(widthCheck.film/widthCheck.filmHeight-16/9)<.045,"desktop film has a landscape frame");
+        }
+        assert.equal(await video.evaluate(v=>v.muted),true);
+        const nav=page.getByRole("navigation",{name:"Main navigation",exact:true});
+        for (const label of ["Home","Stall Walkway","Categories","Products","Offers","Journal","Our Story","Help"]) {
+          assert.equal(await nav.getByRole("link",{name:label,exact:true}).isVisible(),true);
+        }
+        const search=page.getByRole("search",{name:"Site search"});
+        assert.equal(await search.getByRole("searchbox",{name:"Search products and stalls"}).isVisible(),true);
+        const localeButton=page.getByRole("link",{name:"العربية",exact:true});
+        assert.equal(await localeButton.count(),1);
+        assert.ok(await localeButton.evaluate(el=>el.getBoundingClientRect().height>=44));
+        const footer=page.locator("footer");
+        const logo=footer.locator("[data-footer-logo] img");
+        await logo.scrollIntoViewIfNeeded();
+        await logo.evaluate(el=>el.decode());
+        assert.ok(await logo.evaluate(el=>el.naturalWidth>0 && getComputedStyle(el.parentElement).backgroundColor==="rgb(255, 246, 229)"));
+        assert.equal(await footer.locator("nav li a").count(),17);
+        assert.ok(await footer.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        if (process.env.BASTAH_SCREENSHOTS && [390,1440].includes(width)) await footer.screenshot({path:`${process.env.BASTAH_SCREENSHOTS}/footer-en-${width}.jpg`});
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.waitForFunction(()=>!document.querySelector("video")?.paused);
         await page.getByRole("heading", { name: "Meet the stalls in our souk" }).waitFor();
         assert.ok(await page.evaluate(() => document.getElementById("souk").offsetTop < document.getElementById("categories").offsetTop));
       }
@@ -97,6 +121,15 @@ try {
   assert.equal(await quiet.locator("video").first().getAttribute("src"), null);
   await quiet.getByRole("button", { name: "Play the souk film" }).click();
   await quiet.waitForFunction(() => document.querySelector("video")?.currentTime > .15);
+  await quiet.getByRole("searchbox",{name:"Search products and stalls"}).fill("Qassim dates");
+  await quiet.getByRole("searchbox",{name:"Search products and stalls"}).press("Enter");
+  await quiet.waitForURL(url=>url.pathname==="/en/marketplace"&&url.searchParams.get("search")==="Qassim dates");
+  await quiet.getByRole("heading",{name:"Shop from Saudi homes",exact:true}).waitFor();
+  await quiet.getByRole("tab",{name:"Stall walkway",exact:true}).click();
+  await quiet.getByRole("heading",{name:"Stall walkway",exact:true}).waitFor();
+  await quiet.goto(base+"/en/marketplace?view=stores&search=Qassim#stores");
+  await quiet.getByRole("link",{name:"العربية",exact:true}).click();
+  await quiet.waitForURL(url=>url.pathname==="/marketplace"&&url.searchParams.get("view")==="stores"&&url.searchParams.get("search")==="Qassim"&&url.hash==="#stores");
   console.log("Bilingual home: playback and pause at 390/820/1440; bounded English layout; poster and opt-in playback for reduced motion.");
 } finally {
   await browser.close();
