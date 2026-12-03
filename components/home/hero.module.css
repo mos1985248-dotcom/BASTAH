@@ -72,7 +72,7 @@
 .visualEnglish .image, .visualEnglish .video { object-fit:contain; object-position:center; z-index:1; }
 .visualEnglish::before {
   content:""; position:absolute; inset:-16px; pointer-events:none;
-  background:linear-gradient(90deg,rgb(16 30 24 / 68%),rgb(56 31 17 / 32%) 45%,rgb(26 20 15 / 58%)),url("/images/buraidah-souk-en.webp") center / cover no-repeat;
+  background:linear-gradient(90deg,rgb(16 30 24 / 68%),rgb(56 31 17 / 32%) 45%,rgb(26 20 15 / 58%)),url("/images/bastah-market-en.webp") center / cover no-repeat;
   filter:blur(13px);
 }
 
