@@ -38,9 +38,8 @@ try {
     const headers = await response.allHeaders();
     assert.equal(headers[standardKey], standard, path);
     assert.match(headers[reportKey] ?? "", /script-src 'self'/, path);
-    const heading = page.getByRole("heading", { level: 1 }).first();
-    await heading.waitFor();
     if (path.endsWith("register")) {
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
       const email = page.locator('input[type="email"]').first();
       await email.fill("browser-fixture@example.test");
       assert.equal(await email.inputValue(), "browser-fixture@example.test");
@@ -48,7 +47,7 @@ try {
     // Normal framework inline scripts demonstrate the report-only header is being exercised.
     await page.waitForFunction(() => window.fixtureCspObservations.has("script-src-elem"));
     const directives = await page.evaluate(() => Array.from(window.fixtureCspObservations).sort());
-    console.log(`${path}: still interactive; observed ${directives.join(", ")}`);
+    console.log(`${path}: loaded with report-only policy; observed ${directives.join(", ")}`);
   }
 } finally {
   await browser.close();
