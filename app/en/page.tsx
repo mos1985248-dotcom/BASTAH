@@ -7,6 +7,7 @@ import EnglishPlans from "@/components/i18n/EnglishPlans";
 import EnglishMerchantTools from "@/components/i18n/EnglishMerchantTools";
 import EnglishVisitorGuide from "@/components/i18n/EnglishVisitorGuide";
 import s from "./english.module.css";
+import homeLayout from "./english-home-layout.module.css";
 export const metadata: Metadata = { title:"Shop the Saudi souk",alternates:{canonical:"/en",languages:{ar:"/",en:"/en"}} };
 export default function EnglishHome() {
  return <>
@@ -42,13 +43,13 @@ export default function EnglishHome() {
       </div>
     </section>
     <EnglishMerchantTools />
-    <section id="seller-plans" className={s.section} aria-labelledby="seller-plans-title">
+    <section id="seller-plans" className={`${s.section} ${homeLayout.sellerPlans}`} aria-labelledby="seller-plans-title">
       <header className={s.heading}>
         <h2 id="seller-plans-title">Seller plans</h2>
-        <p>No commission on sales. Fixed monthly subscription; SAR {SHIPPING_COMMISSION_SAR} service fee per shipment via external carriers, excluding shipping costs.</p>
+        <p>Choose a free or paid plan. Bastah takes no sales commission. Shipments through external carriers carry a SAR {SHIPPING_COMMISSION_SAR} service fee, excluding shipping costs.</p>
       </header>
       <EnglishPlans />
-      <div className={s.actions} style={{marginTop:18}}><a className={s.cta} href="/en/pricing">Compare the plans</a></div>
+      <a className={homeLayout.plansCompare} href="/en/pricing">Compare all plan features <span aria-hidden="true">→</span></a>
     </section>
     <div className={`${s.section} ${s.homeLinks}`}>
       <section className={s.homeLinkCard} aria-labelledby="journal-intro">

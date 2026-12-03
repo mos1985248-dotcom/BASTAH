@@ -15,18 +15,20 @@ function windowed(page: number, pages: number): (number | "gap")[] {
 
 export default function Pagination({
   page,
+  english = false,
   pages,
   onChange,
 }: {
   page: number;
+  english?: boolean;
   pages: number;
   onChange: (p: number) => void;
 }) {
   if (pages <= 1) return null;
   return (
-    <nav className={s.pager} aria-label="الصفحات">
+    <nav className={s.pager} aria-label={english ? "Pages" : "الصفحات"}>
       <button type="button" className={s.pageBtn} disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        السابق
+        {english ? "Previous" : "السابق"}
       </button>
       {windowed(page, pages).map((p, i) =>
         p === "gap" ? (
@@ -44,7 +46,7 @@ export default function Pagination({
         ),
       )}
       <button type="button" className={s.pageBtn} disabled={page >= pages} onClick={() => onChange(page + 1)}>
-        التالي
+        {english ? "Next" : "التالي"}
       </button>
     </nav>
   );

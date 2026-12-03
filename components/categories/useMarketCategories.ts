@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api-client";
 
-export type MarketCategory = { id: string; slug: string; nameAr: string; image: string | null };
+export type MarketCategory = { id: string; slug: string; nameAr: string; nameEn?: string | null; image: string | null };
 export function useMarketCategories() {
   const [categories, setCategories] = useState<MarketCategory[]>([]);
   const [loading, setLoading] = useState(true);

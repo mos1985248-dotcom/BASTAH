@@ -43,7 +43,8 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
   const hasProducts = productImages.length > 0;
   const name = english?.name ?? store.nameAr;
   const city = english?.city ?? store.city;
-  const desc = english ? english.description : store.shortDesc;
+  const translatedDescription = english?.description?.trim();
+  const desc = translatedDescription || store.shortDesc;
   const rating = store.totalReviews > 0 ? `${store.avgRating.toFixed(1)} (${store.totalReviews})` : english ? "No reviews yet" : "جديد";
   const ratingLabel = english
     ? store.totalReviews > 0 ? `Rated ${store.avgRating.toFixed(1)} out of 5, ${store.totalReviews} reviews` : "Not yet reviewed"

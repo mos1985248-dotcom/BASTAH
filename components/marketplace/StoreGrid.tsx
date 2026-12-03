@@ -1,5 +1,7 @@
 // components/marketplace/StoreGrid.tsx
 import { AlertTriangle } from "lucide-react";
+import { displayCity } from "@/lib/i18n/catalog-en";
+import { displayStoreName, displayStoreNameLanguage } from "@/lib/i18n/store-name-en";
 import { uiVars } from "@/components/ui/vars";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
@@ -11,30 +13,32 @@ import MobileHeritageGate from "./MobileHeritageGate";
 
 export default function StoreGrid({
   stores,
+  english = false,
   loading,
   error,
   onRetry,
 }: {
   stores: HomeStore[];
+  english?: boolean;
   loading: boolean;
   error: string;
   onRetry?: () => void;
 }) {
   // أجواء الممشى: زينة معلّقة فوق البسطات وأرضية تحتها
   const walkway = (grid: React.ReactNode, showClosing = false) => (
-    <div className={s.walkway} style={uiVars}>
+    <div className={s.walkway} data-stall-walkway style={uiVars}>
       <div className={s.bunting} aria-hidden="true" />
-      <MobileHeritageGate />
-      <DesktopHeritageGate />
+      <MobileHeritageGate welcome={english ? "Welcome to our souk" : undefined} />
+      <DesktopHeritageGate welcome={english ? "Welcome to our souk" : undefined} />
       {grid}
       <div className={s.floor} aria-hidden="true" />
-      {showClosing && <a className={s.walkwayClosing} href="#categories">تصفّح المزيد من بسطاتنا <span aria-hidden="true">←</span></a>}
+      {showClosing && <a className={s.walkwayClosing} href="#categories">{english ? "Browse more stalls" : "تصفّح المزيد من بسطاتنا"} <span aria-hidden="true">{english ? "→" : "←"}</span></a>}
     </div>
   );
 
   if (loading) {
     return walkway(
-      <div className={s.storeGrid} aria-busy="true">
+      <div className={s.storeGrid} data-stall-walkway-grid aria-busy="true">
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} height={320} radius="24px" />
         ))}
@@ -45,22 +49,25 @@ export default function StoreGrid({
     return (
       <div className={s.notice} style={uiVars} role="alert">
         <AlertTriangle size={26} strokeWidth={1.8} aria-hidden="true" />
-        <p>{error}</p>
+        <p>{english ? "Unable to load stalls." : error}</p>
         {onRetry && (
           <button type="button" className={s.retry} onClick={onRetry}>
-            إعادة المحاولة
+            {english ? "Try again" : "إعادة المحاولة"}
           </button>
         )}
       </div>
     );
   }
   if (stores.length === 0) {
-    return <EmptyState title="لا توجد متاجر حالياً" description="جرّب تغيير القسم أو كلمة البحث." />;
+    return <EmptyState title={english ? "No stalls found" : "لا توجد متاجر حالياً"} description={english ? "Try a different category, city or search term." : "جرّب تغيير القسم أو كلمة البحث."} />;
   }
   return walkway(
-    <div className={s.storeGrid}>
+    <div className={s.storeGrid} data-stall-walkway-grid>
       {stores.map((store) => (
-        <StallCard key={store.id} store={store} fluid compact />
+        <StallCard key={store.id} store={store} fluid compact english={english ? {
+          name: displayStoreName(store), nameLang: displayStoreNameLanguage(store),
+          city: displayCity(store.city), description: store.shortDescEn,
+        } : undefined} />
       ))}
     </div>,
     true,

@@ -38,6 +38,7 @@ try {
       {plan:"FREE",nameAr:"بداية",priceMonthly:0,priceYearly:0,maxProducts:3,featuresAr:[]},
       {plan:"STARTER",nameAr:"نمو",priceMonthly:49,priceYearly:490,maxProducts:20,featuresAr:[]},
       {plan:"GROWTH",nameAr:"انطلاق",priceMonthly:99,priceYearly:990,maxProducts:50,featuresAr:[]},
+      ...(width===820?[{plan:"BLOSSOMS",nameAr:"أزهار",priceMonthly:149,priceYearly:1490,maxProducts:75,featuresAr:[]}]:[]),
       {plan:"PRO",nameAr:"ازدهار",priceMonthly:199,priceYearly:1990,maxProducts:null,featuresAr:[]},
     ]}}));
     await page.goto(base+"/en",{waitUntil:"domcontentloaded"});
@@ -72,6 +73,13 @@ try {
     await page.getByRole("link",{name:/Saudi gifts fixture/}).waitFor();
     for (const name of ["Beginning","Growth","Launch","Prosperity"]) await page.getByRole("heading",{name,exact:true}).waitFor();
     assert.equal(await page.getByRole("link",{name:"See full details for Launch",exact:true}).getAttribute("href"),"/en/pricing#plan-growth");
+    const plansPosition=await page.evaluate(()=>["english-merchant-tools","seller-plans","journal-intro"].map(id=>document.getElementById(id).getBoundingClientRect().top));
+    assert.ok(plansPosition[0]<plansPosition[1]&&plansPosition[1]<plansPosition[2],"seller plans follow tools, before the journal");
+    const cards=await page.locator("#seller-plans article").evaluateAll(items=>items.map(item=>({x:item.getBoundingClientRect().x,y:item.getBoundingClientRect().y,width:item.getBoundingClientRect().width})));
+    assert.equal(cards.length,width===820?5:4);
+    assert.ok(cards.every(c=>Math.abs(c.width-cards[0].width)<1));
+    if(width===820) assert.ok(Math.abs(cards.at(-1).x + cards.at(-1).width/2 - width/2)<1,"five-tier tablet layout centers the final card");
+    if(width>=960) assert.ok(cards.every(c=>Math.abs(c.y-cards[0].y)<1),"all four plans align on desktop");
     const lane=page.getByRole("group",{name:"Souk walkway",exact:true});
     await lane.waitFor();
     const geometry = await lane.evaluate(element => {
@@ -80,7 +88,12 @@ try {
         tiled:getComputedStyle(element,"::before").backgroundImage.includes("repeating-conic-gradient") };
     });
     assert.deepEqual(geometry,{display:"grid",direction:"ltr",tracks:width<768?2:width<1024?3:5,tiled:true});
-    assert.equal(await page.getByText("Welcome to our souk",{exact:true}).filter({visible:true}).count(),1);
+    const homeSign=page.getByText("Welcome to our souk",{exact:true}).filter({visible:true});
+    assert.equal(await homeSign.count(),1);
+    assert.ok(await homeSign.evaluate(sign=>{
+      const b=sign.getBoundingClientRect(),g=sign.parentElement.getBoundingClientRect();
+      return Math.abs(b.left+b.width/2-g.left-g.width/2)<1;
+    }),"the home welcome sign is centered in both mobile and desktop arches");
     await lane.getByRole("link",{name:"Explore Flavor of Home",exact:true}).waitFor();
     const shop = lane.getByRole("link",{name:/Qassim Dates Fixture/});
     await shop.waitFor({timeout:10000}).catch(async error=>{
@@ -94,6 +107,37 @@ try {
     await shop.click();
     await page.getByRole("heading",{level:1,name:/^Qassim Dates Fixture(?: Verified stall)?$/}).waitFor();
     assert.match(new URL(page.url()).pathname,/^\/en\/store\//);
+    let arabicMarketGeometry;
+    for (const english of [false,true]) {
+      await page.goto(base+(english?"/en":"")+"/marketplace?view=stores",{waitUntil:"domcontentloaded"});
+      await page.getByRole("heading",{level:1,name:english?"Shop from Saudi homes":"تسوّق من بيوت سعودية",exact:true}).waitFor();
+      const aisle = page.locator("[data-stall-walkway-grid]");
+      const card = aisle.getByRole("link",{name:english?"Explore Qassim Dates Fixture":"ادخل بسطة تمور من القصيم",exact:true});
+      await card.waitFor();
+      assert.equal(await card.getAttribute("href"),(english?"/en":"")+"/store/"+encodeURIComponent(store.slug));
+      const layout = await aisle.evaluate((grid) => {
+        const css=getComputedStyle(grid);
+        const walkway=grid.closest("[data-stall-walkway]");
+        const sign=[...walkway.querySelectorAll("svg + div")].find(el=>el.getBoundingClientRect().width>0);
+        const b=sign.getBoundingClientRect(),g=sign.parentElement.getBoundingClientRect();
+        return {
+          trackCount: css.gridTemplateColumns.split(" ").length,
+          tiled: getComputedStyle(grid,"::before").backgroundImage.includes("repeating-conic-gradient"),
+          shell: getComputedStyle(walkway).backgroundImage.includes("linear-gradient"),
+          centered: Math.abs(b.left+b.width/2-g.left-g.width/2)<1,
+          columns: css.direction,
+        };
+      });
+      assert.equal(layout.columns,english?"ltr":"rtl");
+      const {columns,...visual}=layout;
+      assert.ok(visual.tiled&&visual.shell&&visual.centered,"arch sign, tile runner and walkway frame");
+      if(english) assert.deepEqual(visual,arabicMarketGeometry,"same standalone walkway in English and Arabic");
+      else arabicMarketGeometry=visual;
+      if (process.env.BASTAH_SCREENSHOTS && [390,1440].includes(width)) {
+        await aisle.scrollIntoViewIfNeeded();
+        await page.screenshot({path:`${process.env.BASTAH_SCREENSHOTS}/market-${english?"en":"ar"}-${width}.jpg`});
+      }
+    }
     await page.close();
   }
   const arabic = await browser.newPage({viewport:{width:1440,height:950}});

@@ -19,18 +19,18 @@ import type { MarketplaceProduct } from "./ProductCard";
 import { useMarketData } from "./useMarketData";
 import s from "./market.module.css";
 
-export default function MarketplaceClient() {
+export default function MarketplaceClient({ english = false }: { english?: boolean } = {}) {
   return (
     <Suspense fallback={null}>
-      <MarketplaceContent />
+      <MarketplaceContent english={english} />
     </Suspense>
   );
 }
 
-function MarketplaceContent() {
+function MarketplaceContent({ english }: { english: boolean }) {
   const searchParams = useSearchParams();
   const [view, setView] = useState<MarketView>(searchParams.get("view") === "stores" ? "stores" : "products");
-  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+  const [search, setSearch] = useState((searchParams.get("search") ?? "").slice(0,100));
   const [term, setTerm] = useState(search); // البحث المعتمد: بعد توقّف الكتابة أو عند الإرسال
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [sort, setSort] = useState("popular");
@@ -44,7 +44,7 @@ function MarketplaceContent() {
   }, []);
   useEffect(() => {
     setView(searchParams.get("view") === "stores" ? "stores" : "products");
-    const query = searchParams.get("search") ?? "";
+    const query = (searchParams.get("search") ?? "").slice(0,100);
     setSearch(query); setTerm(query);
     setCategory(searchParams.get("category") ?? "");
     setCity(searchParams.get("city") ?? "");
@@ -60,30 +60,29 @@ function MarketplaceContent() {
   const stores = useMarketData<HomeStore>("stores", { limit: "12", ...filters }, view === "stores");
   const active = view === "products" ? products : stores;
 
-  return (
-    <SiteShell marketplaceHeader>
-      <div style={{ background: t.colors.heritage.sand }}>
-        <MarketplaceHero search={search} onSearchChange={setSearch} onSubmit={() => setTerm(search)} />
+  const content = (
+      <div data-marketplace={english ? "en" : "ar"} style={{ background: t.colors.heritage.sand }}>
+        <MarketplaceHero english={english} search={search} onSearchChange={setSearch} onSubmit={() => setTerm(search)} />
 
         <div className={s.page} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
-          <MarketControls view={view} onViewChange={setView} category={category} onCategoryChange={setCategory} city={city} cities={cities} citiesError={citiesError} onCityChange={setCity} />
+          <MarketControls english={english} view={view} onViewChange={setView} category={category} onCategoryChange={setCategory} city={city} cities={cities} citiesError={citiesError} onCityChange={setCity} />
 
           {view === "products" ? (
             <>
-              <SortBar total={products.pagination.total} unit="منتج" sort={sort} onSortChange={setSort} />
-              <ProductGrid products={products.items} loading={products.loading} error={products.error} onRetry={() => products.load(1)} />
+              <SortBar total={products.pagination.total} english={english} unit={english ? (products.pagination.total === 1 ? "product" : "products") : "منتج"} sort={sort} onSortChange={setSort} />
+              <ProductGrid english={english} products={products.items} loading={products.loading} error={products.error} onRetry={() => products.load(1)} />
             </>
           ) : (
             <section id="stores" data-market-walkway="" aria-labelledby="market-stores-heading" className={s.storesSection}>
-              <WalkwayHeading id="market-stores-heading" titleClassName={s.storesTitle} />
-              <SortBar total={stores.pagination.total} unit="بسطة" />
-              <StoreGrid stores={stores.items} loading={stores.loading} error={stores.error} onRetry={() => stores.load(1)} />
+              <WalkwayHeading english={english} id="market-stores-heading" titleClassName={s.storesTitle} />
+              <SortBar total={stores.pagination.total} english={english} unit={english ? (stores.pagination.total === 1 ? "stall" : "stalls") : "بسطة"} />
+              <StoreGrid english={english} stores={stores.items} loading={stores.loading} error={stores.error} onRetry={() => stores.load(1)} />
             </section>
           )}
 
-          <Pagination page={active.pagination.page} pages={active.pagination.pages} onChange={active.load} />
+          <Pagination english={english} page={active.pagination.page} pages={active.pagination.pages} onChange={active.load} />
         </div>
       </div>
-    </SiteShell>
   );
+  return english ? content : <SiteShell marketplaceHeader>{content}</SiteShell>;
 }

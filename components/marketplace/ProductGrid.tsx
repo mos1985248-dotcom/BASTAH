@@ -10,16 +10,18 @@ import s from "./market.module.css";
 
 export default function ProductGrid({
   products,
+  english = false,
   loading,
   error,
   onRetry,
 }: {
   products: MarketplaceProduct[];
+  english?: boolean;
   loading: boolean;
   error: string;
   onRetry?: () => void;
 }) {
-  const { favoriteIds, toggleFavorite } = useFavorites();
+  const { favoriteIds, toggleFavorite } = useFavorites(english ? "/en/login?redirect=%2Fen%2Fmarketplace" : undefined);
   if (loading) {
     return (
       <div className={s.grid} style={uiVars} aria-busy="true">
@@ -40,10 +42,10 @@ export default function ProductGrid({
     return (
       <div className={s.notice} style={uiVars} role="alert">
         <AlertTriangle size={26} strokeWidth={1.8} aria-hidden="true" />
-        <p>{error}</p>
+        <p>{english ? "Unable to load products." : error}</p>
         {onRetry && (
           <button type="button" className={s.retry} onClick={onRetry}>
-            إعادة المحاولة
+            {english ? "Try again" : "إعادة المحاولة"}
           </button>
         )}
       </div>
@@ -51,13 +53,13 @@ export default function ProductGrid({
   }
   if (products.length === 0) {
     return (
-      <EmptyState title="لا توجد منتجات حالياً" description="جرّب تغيير القسم أو كلمة البحث." />
+      <EmptyState title={english ? "No products found" : "لا توجد منتجات حالياً"} description={english ? "Try a different category, city or search term." : "جرّب تغيير القسم أو كلمة البحث."} />
     );
   }
   return (
     <div className={s.grid} style={uiVars}>
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} isFavorite={favoriteIds.has(p.id)} onToggleFavorite={toggleFavorite} />
+        <ProductCard key={p.id} product={p} english={english} isFavorite={favoriteIds.has(p.id)} onToggleFavorite={toggleFavorite} />
       ))}
     </div>
   );

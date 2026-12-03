@@ -10,6 +10,7 @@ import { EnglishWalkwayStall, type EnglishStore } from "./EnglishMarketCards";
 import StoreLane from "@/components/home/StoreLane";
 import Skeleton from "@/components/ui/Skeleton";
 import walkway from "@/components/home/stalls.module.css";
+import homeLayout from "@/app/en/english-home-layout.module.css";
 type Category={id:string;slug:string;nameAr:string;nameEn?:string|null;image:string|null};
 const categoryNotes: Record<string,string> = {
  dates:"Discover a Saudi pantry favourite.", honey:"Explore local honey from Saudi sellers.",
@@ -32,11 +33,11 @@ export default function EnglishCatalog() {
  },[]);
  return <div className={s.wrap}>
  <section id="souk" className={s.section} aria-labelledby="en-souk-heading" aria-busy={!storeError && stores===null}>
- <div className={`${s.heading} ${walkway.englishWalkwayHeading}`} data-munira-clear="">
+ <header className={`${s.heading} ${homeLayout.walkwayHeading}`} data-munira-clear="">
    <h2 id="en-souk-heading">Meet the stalls in our souk</h2>
    <p>Each stall is run by a Saudi family or artisan. Step inside to see what the seller makes.</p>
-   <a className={walkway.all} href="/en/marketplace?view=stores">All stalls</a>
- </div>
+   <a className={walkway.all} href="/en/marketplace?view=stores#stores">All stalls</a>
+ </header>
  {storeError ? <p role="alert" className={walkway.notice}>Stalls could not be loaded.</p> : stores?.length===0 ? <p className={walkway.notice}>No featured stalls are available yet.</p> : (
    <>
    {stores===null && <p role="status" className={s.note}>Loading local stalls…</p>}
@@ -52,7 +53,7 @@ export default function EnglishCatalog() {
        <div className={walkway.endCard}>
          <h3 className={walkway.endTitle}>There’s more around the corner</h3>
          <p className={walkway.endText}>Find more Saudi makers. Delivery depends on each stall and your address.</p>
-         <a className={walkway.endCta} href="/en/marketplace?view=stores">Browse all stalls</a>
+         <a className={walkway.endCta} href="/en/marketplace?view=stores#stores">Browse all stalls</a>
        </div>
      </>}
    </StoreLane>

@@ -10,11 +10,13 @@ const OPTIONS = [
 
 export default function SortBar({
   total,
+  english = false,
   unit,
   sort,
   onSortChange,
 }: {
   total: number;
+  english?: boolean;
   unit: string;
   sort?: string;
   onSortChange?: (v: string) => void;
@@ -27,11 +29,11 @@ export default function SortBar({
       {onSortChange && (
         <select
           className={s.select}
-          aria-label="ترتيب المنتجات"
+          aria-label={english ? "Sort products" : "ترتيب المنتجات"}
           value={sort}
           onChange={(e) => onSortChange(e.target.value)}
         >
-          {OPTIONS.map((o) => (
+          {(english ? [{id:"popular",label:"Popular"},{id:"newest",label:"Newest"},{id:"price_asc",label:"Price: low to high"},{id:"price_desc",label:"Price: high to low"},{id:"rating",label:"Top rated"}] : OPTIONS).map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
             </option>

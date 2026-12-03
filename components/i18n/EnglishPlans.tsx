@@ -26,7 +26,7 @@ export default function EnglishPlans({ pricingPage = false }: { pricingPage?: bo
   if (!plans.length) return <p>No plans are available right now.</p>;
 
   return (
-    <div className={s.grid}>
+    <div className={s.grid} data-tier-count={plans.length}>
       {plans.map((plan) => {
         const card = englishPlanCard(plan);
         const anchor = `plan-${plan.plan.toLowerCase()}`;
