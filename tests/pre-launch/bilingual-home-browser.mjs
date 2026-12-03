@@ -24,7 +24,7 @@ try {
         assert.fail(`${locale} autoplay at ${width}px: ${JSON.stringify(state)}`);
       }
       const filename = await video.getAttribute("src");
-      const supported = locale === "en" ? ["/videos/bastah-heritage-en.mp4", "/videos/bastah-heritage-en.webm"] : ["/videos/bastah-heritage-readex-logo.mp4", "/videos/bastah-heritage-ar.webm"];
+      const supported = locale === "en" ? ["/videos/buraidah-souk-en.mp4", "/videos/buraidah-souk-en.webm"] : ["/videos/buraidah-souk-ar.mp4", "/videos/buraidah-souk-ar.webm"];
       assert.ok(supported.includes(filename), filename);
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       const type = await page.evaluate(() => {
@@ -115,7 +115,7 @@ try {
   }
   const quiet = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await quiet.goto(base + "/en", { waitUntil: "load" });
-  const poster = quiet.getByAltText("Lanterns in a traditional Saudi souk");
+  const poster = quiet.getByAltText("Date traders at the Buraidah market in 2010");
   await poster.waitFor();
   assert.ok(await poster.evaluate(image => image.complete && image.naturalWidth > 0));
   assert.equal(await quiet.locator("video").first().getAttribute("src"), null);

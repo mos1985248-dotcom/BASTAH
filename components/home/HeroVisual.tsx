@@ -6,8 +6,8 @@ import { Pause, Play } from "lucide-react";
 import s from "./hero.module.css";
 
 const FILES = {
-  ar: { poster: "/images/bastah-heritage-premium-poster.webp", video: "/videos/bastah-heritage-readex-logo.mp4", compatibleVideo: "/videos/bastah-heritage-ar.webm", alt: "ممر تراثي سعودي تضيئه الفوانيس", play: "شغّل فيديو السوق", pause: "أوقف فيديو السوق مؤقتًا" },
-  en: { poster: "/images/bastah-heritage-en-poster.webp", video: "/videos/bastah-heritage-en.mp4", compatibleVideo: "/videos/bastah-heritage-en.webm", alt: "Lanterns in a traditional Saudi souk", play: "Play the souk film", pause: "Pause the souk film" },
+  ar: { poster: "/images/buraidah-souk-ar.webp", video: "/videos/buraidah-souk-ar.mp4", compatibleVideo: "/videos/buraidah-souk-ar.webm", alt: "باعة التمور في سوق بريدة عام ٢٠١٠", play: "شغّل فيديو السوق", pause: "أوقف فيديو السوق مؤقتًا" },
+  en: { poster: "/images/buraidah-souk-en.webp", video: "/videos/buraidah-souk-en.mp4", compatibleVideo: "/videos/buraidah-souk-en.webm", alt: "Date traders at the Buraidah market in 2010", play: "Play the souk film", pause: "Pause the souk film" },
 };
 type Connection = EventTarget & { saveData?: boolean };
 
