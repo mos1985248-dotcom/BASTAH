@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, Calculator, ClipboardList, PackagePlus, Receipt, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, Calculator, ClipboardList, ImageIcon, PackagePlus, PenLine, Receipt, TrendingUp, Wallet } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import s from "./english-merchant-tools.module.css";
 
@@ -63,14 +63,33 @@ export default function EnglishMerchantTools() {
           </dl>
         </article>
       </div>
-      <aside className={s.muniraSeller} aria-labelledby="munira-sellers-title">
-        <Image src="/images/munira-avatar.png" alt="" width={62} height={62} />
-        <div>
-          <h3 id="munira-sellers-title">Munira for sellers</h3>
-          <p>Get help writing product descriptions and preparing stall images, depending on your seller plan.</p>
+      <article className={s.muniraSeller} aria-labelledby="munira-sellers-title">
+        <div className={s.muniraPortrait}>
+          <Image src="/images/munira-avatar.png" alt="Munira" width={320} height={320} sizes="(max-width: 767px) 132px, 244px" />
         </div>
-        <a className={s.link} href="/en/pricing">See seller plans <ArrowRight size={16} aria-hidden="true" /></a>
-      </aside>
+        <div className={s.muniraCopy}>
+          <p className={s.eyebrow}>Your stall’s AI assistant</p>
+          <h3 id="munira-sellers-title">Munira for sellers</h3>
+          <p className={s.muniraLead}>Turn what makes your product special into a listing shoppers can understand. Start with a few details and make the draft your own.</p>
+          <ul className={s.muniraFeatures}>
+            <li>
+              <PenLine size={19} strokeWidth={1.7} aria-hidden="true" />
+              <div><strong>Write product listings</strong><p>Get ideas for product names and draft descriptions in your own voice.</p></div>
+            </li>
+            <li>
+              <ImageIcon size={19} strokeWidth={1.7} aria-hidden="true" />
+              <div>
+                <div className={s.muniraFeatureHead}><strong>Generate product images</strong><span className={s.muniraBadge}>Coming soon</span></div>
+                <p>Image generation isn’t available yet.</p>
+              </div>
+            </li>
+          </ul>
+          <div className={s.muniraActions}>
+            <a className={s.muniraCta} href="#seller-plans">Compare Munira access <ArrowRight size={17} aria-hidden="true" /></a>
+            <p>Message allowances vary by plan.</p>
+          </div>
+        </div>
+      </article>
       <p className={s.foot}>
         Bastah Mart takes no commission on sales. <a href="/en/pricing">Compare fixed monthly plans</a> or{" "}
         <a href="/dashboard/products">manage products (Arabic dashboard)</a>.

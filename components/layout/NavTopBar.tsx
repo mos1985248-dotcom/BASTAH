@@ -19,7 +19,7 @@ export default function NavTopBar() {
             {label}
           </span>
         ))}
-        <LanguageSwitch />
+        <span className={s.topLanguage}><LanguageSwitch /></span>
       </div>
     </div>
   );

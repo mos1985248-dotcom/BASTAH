@@ -1,90 +1,77 @@
+/* Seller comparison cards, using the souk's ivory, warm brass, and deep green. */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: .9rem;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:1rem;
 }
-
 .card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: clamp(1rem, 2.2vw, 1.5rem);
-  border: 1px solid var(--ui-ticket-border);
-  border-radius: 1rem;
-  color: var(--ui-ink);
-  background: var(--ui-ticket-ivory);
+  --plan-ink:#263d30;
+  --plan-muted:#5b5040;
+  --plan-rule:#e6d8bf;
+  --plan-fill:#fffbf2;
+  --plan-rail:#a47742;
+  --plan-action:#234c37;
+  --plan-action-ink:#fffaf0;
+  box-sizing:border-box;
+  display:flex; flex-direction:column; min-width:0;
+  scroll-margin-top:1.5rem;
+  padding:clamp(.95rem,1.6vw,1.45rem);
+  border:1px solid #ccb088; border-block-start:4px solid var(--plan-rail); border-radius:1rem;
+  background:var(--plan-fill); color:var(--plan-ink);
+  box-shadow:0 4px 14px rgb(90 63 33 / 8%);
 }
-
+.card[data-popular="true"] {
+  --plan-ink:#fff8e8;
+  --plan-muted:#e8dbc0;
+  --plan-rule:#557663;
+  --plan-fill:#224634;
+  --plan-rail:#e9c079;
+  --plan-action:#f1cd8f;
+  --plan-action-ink:#273b2e;
+  border-color:var(--plan-rail);
+}
 .header {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .25rem .6rem;
-  min-height: 1.5rem;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  min-height:1.7rem; gap:.3rem .5rem; margin-block-end:.35rem;
 }
-
-.arabic,
-.badge,
-.tagline,
-.annual {
-  color: var(--ui-ink-muted);
-  font-size: .82rem;
-}
-
+.arabic { color:var(--plan-muted); font-size:.85rem; }
 .badge {
-  color: var(--ui-green-deep);
-  font-weight: 650;
+  padding:.22rem .55rem; border-radius:99rem;
+  color:#253a2d; background:#f1cd8f;
+  font-size:.75rem; font-weight:750; line-height:1.35;
 }
-
 .card h3 {
-  margin: .35rem 0;
-  color: var(--en-heading-ink);
-  font-family: var(--display-font, Georgia, serif);
-  font-size: clamp(1.55rem, 2.2vw, 2rem);
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  margin:0; color:var(--plan-ink); font-family:var(--display-font,Georgia,serif);
+  font-size:clamp(1.55rem,2.4vw,2.1rem); font-weight:650; line-height:1.1; overflow-wrap:anywhere;
 }
-
-.tagline {
-  margin: 0 0 .35rem;
-}
-
+.tagline { margin:.45rem 0 0; color:var(--plan-muted); font-size:.88rem; line-height:1.4; }
 .prices {
-  margin-block: .65rem;
-  padding-block-end: .7rem;
-  border-block-end: 1px solid var(--ui-border);
+  min-height:3.65rem; margin-block:.88rem .28rem; padding:.65rem 0 .65rem;
+  border-block:1px solid var(--plan-rule);
 }
-
-.monthly {
-  margin: 0;
-  color: var(--ui-green-deep);
-  font-size: 1.13rem;
-  font-weight: 650;
-}
-
-.annual { margin: .25rem 0 0; }
-
+.monthly { margin:0; font-size:clamp(1.18rem,1.9vw,1.55rem); font-weight:750; line-height:1.25; }
+.annual { margin:.26rem 0 0; color:var(--plan-muted); font-size:.82rem; line-height:1.35; }
 .features {
-  display: grid;
-  align-content: start;
-  gap: .48rem;
-  margin: 0 0 1.15rem;
-  padding-inline-start: 1.13rem;
-  font-size: .84rem;
-  line-height: 1.45;
+  display:grid; align-content:start; list-style:none; padding:0; margin:0 0 1rem;
+  font-size:.9rem; line-height:1.45;
 }
-
+.features li { display:grid; grid-template-columns:10px 1fr; align-items:start; gap:.42rem; padding-block:.43rem; }
+.features li + li { border-block-start:1px solid var(--plan-rule); }
+.features li::before {
+  content:""; width:5px; height:5px; border-radius:50%;
+  margin-block-start:.52em; background:var(--plan-rail);
+}
+.features li:is([data-availability="limited"],[data-availability="upcoming"]) { color:var(--plan-muted); }
+.features li[data-availability="limited"]::before { background:transparent; border:1px solid currentColor; box-sizing:border-box; }
 .cta {
-  align-self: flex-start;
-  margin-block-start: auto;
-  padding-block: .45rem;
-  color: var(--ui-green-deep);
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: .2em;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; margin-block-start:auto; padding:.55rem .65rem;
+  border-radius:.65rem; background:var(--plan-action); color:var(--plan-action-ink);
+  font-weight:700; font-size:.88rem; text-align:center;
 }
-
-.cta:focus-visible { outline: 2px solid var(--ui-green); outline-offset: 3px; }
+.cta svg { flex:none; }
+.card .cta:hover { text-decoration:underline; text-underline-offset:.18em; }
+.card .cta:focus-visible { outline:2px solid var(--plan-ink); outline-offset:3px; }
 
 /* Keep comparison rows balanced when the live catalogue supplies 4 or 5 tiers. */
 @media (min-width:600px) and (max-width:959px) {

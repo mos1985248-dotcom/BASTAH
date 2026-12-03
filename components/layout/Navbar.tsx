@@ -8,6 +8,7 @@ import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import { useCurrentUser } from "@/app/providers";
 import NavTopBar from "./NavTopBar";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import NavLinks from "./NavLinks";
 import MobileNav from "./MobileNav";
 import NavAuthArea from "./NavAuthArea";
@@ -61,6 +62,8 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
         >
           {menuOpen ? <X size={20} strokeWidth={1.9} /> : <Menu size={20} strokeWidth={1.9} />}
         </button>
+
+        <LanguageSwitch className={s.desktopLanguage} showIcon />
 
         {/* الشعار */}
         <a href="/" className={s.logo} aria-label="بسطة مارت — الصفحة الرئيسية">
