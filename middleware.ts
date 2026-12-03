@@ -131,7 +131,15 @@ export async function middleware(request: NextRequest) {
   // request headers without serializing duplicate middleware override headers.
   // Origin checks, custom-domain resolution and rate limiting have already run.
   if (skipAnonymousAuth) return withSecurityHeaders(NextResponse.next());
-  let response = NextResponse.next({ request: { headers: request.headers } });
+  const forwardRequest = () => {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.delete("x-bastah-store-locale");
+    if (pathname === "/en/store" || pathname.startsWith("/en/store/")) {
+      requestHeaders.set("x-bastah-store-locale", "en");
+    }
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  };
+  let response = forwardRequest();
   if (supabaseUrl && supabaseKey && !skipDuplicateShoppingAuth(pathname,request.method)) {
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
@@ -140,7 +148,7 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request: { headers: request.headers } });
+          response = forwardRequest();
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },

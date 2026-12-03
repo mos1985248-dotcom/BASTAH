@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(process.env.BROWSER_FIXTURE_DEPS + "/package.json");
+const { chromium } = require("playwright");
+const base = "http://localhost:3000";
+
+const browser = await chromium.launch({ headless: true, executablePath: process.env.BASTAH_TEST_CHROMIUM || undefined });
+try {
+  for (const [width, height] of [[390, 844], [820, 1024], [1440, 950]]) {
+    for (const locale of ["ar", "en"]) {
+      const page = await browser.newPage({ viewport: { width, height } });
+      await page.route("**/*", route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+      await page.goto(base + (locale === "en" ? "/en" : "/"), { waitUntil: "load" });
+      const video = page.locator("video[playsinline]").first();
+      await video.waitFor({ state: "attached" });
+      try {
+        await page.waitForFunction(() => {
+          const video = document.querySelector("video");
+          return video?.readyState >= 2 && !video.paused && video.currentTime > .15;
+        }, undefined, { timeout: 16000 });
+      } catch {
+        const state = await video.evaluate(v => ({ src: v.getAttribute("src"), current: v.currentSrc, paused: v.paused, ready: v.readyState, time: v.currentTime, error: v.error?.message, mp4: v.canPlayType('video/mp4; codecs="avc1.64001f"'), reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, saveData: navigator.connection?.saveData }));
+        assert.fail(`${locale} autoplay at ${width}px: ${JSON.stringify(state)}`);
+      }
+      const filename = await video.getAttribute("src");
+      const supported = locale === "en" ? ["/videos/bastah-heritage-en.mp4", "/videos/bastah-heritage-en.webm"] : ["/videos/bastah-heritage-readex-logo.mp4", "/videos/bastah-heritage-ar.webm"];
+      assert.ok(supported.includes(filename), filename);
+      const widthCheck = await page.evaluate(() => {
+        const souk = document.getElementById("souk");
+        return { inner: innerWidth, scroll: document.documentElement.scrollWidth, souk: souk?.getBoundingClientRect().width };
+      });
+      assert.ok(widthCheck.scroll <= widthCheck.inner + 1, `${locale} layout overflow @ ${width}`);
+      if (locale === "en") {
+        assert.ok(widthCheck.souk > 0 && widthCheck.souk <= 1241, "English content uses the readable width limit");
+        await page.getByRole("heading", { name: "Meet the shops in our souk" }).waitFor();
+        assert.ok(await page.evaluate(() => document.getElementById("souk").offsetTop < document.getElementById("categories").offsetTop));
+      }
+      const pause = page.getByRole("button", { name: locale === "en" ? "Pause the souk film" : "أوقف فيديو السوق مؤقتًا" });
+      await pause.click();
+      assert.equal(await video.evaluate(v => v.paused), true);
+      if (process.env.BASTAH_SCREENSHOTS && [390, 1440].includes(width)) {
+        await page.screenshot({ path: `${process.env.BASTAH_SCREENSHOTS}/${locale}-${width}.jpg`, type: "jpeg", quality: 83 });
+      }
+      await page.close();
+    }
+  }
+  const quiet = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await quiet.goto(base + "/en", { waitUntil: "load" });
+  const poster = quiet.getByAltText("Lanterns in a traditional Saudi souk");
+  await poster.waitFor();
+  assert.ok(await poster.evaluate(image => image.complete && image.naturalWidth > 0));
+  assert.equal(await quiet.locator("video").first().getAttribute("src"), null);
+  await quiet.getByRole("button", { name: "Play the souk film" }).click();
+  await quiet.waitForFunction(() => document.querySelector("video")?.currentTime > .15);
+  console.log("Bilingual home: playback and pause at 390/820/1440; bounded English layout; poster and opt-in playback for reduced motion.");
+} finally {
+  await browser.close();
+}

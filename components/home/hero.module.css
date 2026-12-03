@@ -81,3 +81,14 @@
 @media (prefers-reduced-motion: reduce) {
   .titleAccent { animation: none; opacity: 1; transform: none; }
 }
+
+/* A shared, optional film: the poster remains loaded underneath at all times. */
+.visualEnglish .image, .visualEnglish .video { object-fit: cover; object-position: center 53%; }
+.playback {
+  position: absolute; z-index: 2; inset-inline-end: 14px; inset-block-end: 14px;
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  color: var(--ui-white); background: var(--ui-green-deep);
+  border: 1px solid var(--ui-gold); border-radius: 50%; cursor: pointer;
+}
+.playback:focus-visible { outline: 2px solid var(--ui-white); outline-offset: 3px; }
+.visualEnglish .playback { inset-block-start: 14px; inset-block-end: auto; }

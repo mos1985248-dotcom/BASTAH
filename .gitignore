@@ -9,3 +9,9 @@ tsconfig.tsbuildinfo
 
 /public/videos/bastah-heritage-readex-logo.mp4
 /public/videos/bastah-heritage-readex-logo.mp4.tmp
+
+/public/videos/bastah-heritage-en.mp4
+/public/videos/bastah-heritage-en.mp4.tmp
+
+/public/videos/bastah-heritage-*.webm
+/public/videos/bastah-heritage-*.webm.tmp
