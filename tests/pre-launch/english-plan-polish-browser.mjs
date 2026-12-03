@@ -49,6 +49,10 @@ try {
     await portrait.getByRole("heading",{name:"Munira for sellers"}).waitFor();
     assert.equal(await portrait.getByRole("link").getAttribute("href"),"#seller-plans");
     assert.ok(await portrait.getByText("Coming soon",{exact:true}).isVisible());
+    const image=portrait.getByRole("img",{name:"Munira",exact:true});
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(img=>img.decode());
+    assert.ok(await image.evaluate(img=>img.naturalWidth>0));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     if (process.env.BASTAH_SCREENSHOTS && [390,1440].includes(width)) {
       if (width === 1440) await plansSection.screenshot({path:`${process.env.BASTAH_SCREENSHOTS}/plans-en-desktop.jpg`});
