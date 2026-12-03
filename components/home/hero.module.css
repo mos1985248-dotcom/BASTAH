@@ -68,20 +68,6 @@
 }
 
 
-/* Gentle entrance and fade for the slogan only; preserve its reserved layout. */
-@keyframes heroSloganReveal {
-  0% { opacity: 0; transform: translateY(5px); }
-  16%, 48% { opacity: 1; transform: translateY(0); }
-  65%, 71% { opacity: 0; transform: translateY(0); }
-  90%, 100% { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .titleAccent { animation: heroSloganReveal 4.8s ease-in-out 1 both; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .titleAccent { animation: none; opacity: 1; transform: none; }
-}
-
 /* A shared, optional film: the poster remains loaded underneath at all times. */
 .visualEnglish .image, .visualEnglish .video { object-fit:contain; object-position:center; z-index:1; }
 .visualEnglish::before {

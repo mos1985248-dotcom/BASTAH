@@ -1,0 +1,31 @@
+/* Keep the copy readable throughout the entrance and retain its final layout. */
+@keyframes rise {
+  from { opacity: .72; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes greeting {
+  0%, 100% { opacity: 1; }
+  52% { opacity: .64; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sequence > h1,
+  .sequence > p,
+  .sequence > div {
+    animation: rise 640ms cubic-bezier(.2,.75,.2,1) backwards;
+  }
+  .sequence > p { animation-delay: 110ms; }
+  .sequence > div { animation-delay: 220ms; }
+  .sequence > div + p { animation-delay: 330ms; }
+
+  .sequence > h1 > span,
+  .sequence > h1 > em { animation: greeting 1800ms ease-in-out 750ms; }
+
+  .sequence > div > a { transition: translate 160ms ease-out; }
+  .sequence > div > a:active { translate: 0 1px; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sequence > div > a:hover { translate: 0 -2px; }
+}

@@ -6,6 +6,7 @@ import EnglishCatalog from "@/components/i18n/EnglishCatalog";
 import EnglishPlans from "@/components/i18n/EnglishPlans";
 import EnglishMerchantTools from "@/components/i18n/EnglishMerchantTools";
 import EnglishVisitorGuide from "@/components/i18n/EnglishVisitorGuide";
+import motion from "@/components/home/hero-motion.module.css";
 import s from "./english.module.css";
 import homeLayout from "./english-home-layout.module.css";
 export const metadata: Metadata = { title:"Shop the Saudi souk",alternates:{canonical:"/en",languages:{ar:"/",en:"/en"}} };
@@ -13,7 +14,7 @@ export default function EnglishHome() {
  return <>
   <section aria-labelledby="souk-intro">
     <div className={s.hero}>
-      <div className={s.heroCopy}>
+      <div className={`${s.heroCopy} ${motion.sequence}`}>
         <span className={s.heroKicker}>The Saudi souk, online</span>
         <h1 id="souk-intro">Take a piece of <em>Saudi Arabia home.</em></h1>
         <p className={s.heroDesktopIntro}>Shop Qassim dates, oud and handmade finds from Saudi family-run stalls. Meet the makers behind the things you bring home.</p>
