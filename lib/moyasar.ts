@@ -11,6 +11,8 @@
 // صفحة دفع مُستضافة من Moyasar، نوجّه المشتري له، وهو يختار ويُدخل وسيلة
 // الدفع هناك مباشرة — بطاقة/مدى/Apple Pay/STC Pay حسب ما فعّله التاجر.
 
+import { isMoyasarTestKey } from "./provider-stage-meta.cjs";
+
 const MOYASAR_API = "https://api.moyasar.com/v1";
 
 export class MoyasarError extends Error {
@@ -21,6 +23,9 @@ export class MoyasarError extends Error {
 }
 
 function authHeader(secretKey: string): string {
+  if (process.env.BASTAH_PROVIDER_TEST_ONLY === "1" && !isMoyasarTestKey(secretKey)) {
+    throw new MoyasarError("Test credentials are required in provider staging.", 422);
+  }
   return "Basic " + Buffer.from(`${secretKey}:`).toString("base64");
 }
 

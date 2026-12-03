@@ -27,6 +27,8 @@ export async function withConnectLock<T>(id:string,fn:()=>Promise<T>){
   try{return await fn();}finally{try{await r.eval("if redis.call('GET',KEYS[1]) == ARGV[1] then return redis.call('DEL',KEYS[1]) else return 0 end",[k],[token]);}catch{/* expires automatically */}}
 }
 async function request<T>(secret:string,path:string,method="GET",body?:object):Promise<T>{
+  // This flow pins its webhook to production; do not provision it from staging.
+  if (process.env.BASTAH_PROVIDER_TEST_ONLY === "1") throw new ConnectError("Merchant webhook enrollment is disabled in provider staging.", 403);
   let res:Response;
   try{res=await fetch("https://api.moyasar.com/v1"+path,{method,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000),headers:{Authorization:"Basic "+Buffer.from(secret+":").toString("base64"),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});}
   catch{throw new ConnectError("تعذّر الاتصال بميسر. تحقق من حالة الربط قبل إعادة المحاولة.",503);}

@@ -1,0 +1,12 @@
+# بسطة مارت: تشغيل اختبار Google وميسر على بسطة تيست
+
+هذا الفرع منفصل: `security/provider-staging-20261203`. لا يُدمج ولا يُرقّى إلى الإنتاج. ما دام إعداد الاختبار ناقصًا، يتوقف البناء قبل محاولة الوصول إلى قواعد البيانات. سجل البناء يذكر أسماء الإعدادات فقط.
+
+1. في **Vercel → Settings → Environment Variables** اختر **Preview** وخصّص القيم لهذا الفرع فقط. لا تستبدل القيم المشتركة ولا تستخدم `Production`.
+2. ضع رابط Supabase الخاص بمشروع **basta-test** في `NEXT_PUBLIC_SUPABASE_URL`، واتصالي قاعدة **بِسطة تيست** فقط في `DATABASE_URL` و`DIRECT_URL`. استخدم مفتاحَي `anon` و`service_role` القديمين من نفس مشروع الاختبار؛ التفحّص يعتمد معرّف المشروع داخل JWT، ولذلك لا يقبل المفاتيح المعتمة في هذا المسار حاليًا.
+3. ضع عنوان فرع Vercel الثابت نفسه في `NEXT_PUBLIC_APP_URL` (مع `https://`) و`NEXT_PUBLIC_APP_HOST` (اسم المضيف فقط). خذ العنوان المطابق لـ`VERCEL_BRANCH_URL` من Vercel، لا رابط الإنتاج ولا رابط بناء متغيّر. افتح المعاينة بالعنوان الثابت نفسه حتى ترجع جلسة Google إلى المضيف الذي بدأها. في Supabase الخاص بالاختبار فعّل Google بتطبيق OAuth تجريبي، وأضف ردّ اتصال Supabase في Google، وأضف `/auth/callback` على عنوان المعاينة إلى قائمة العودة في Supabase.
+4. استخدم **قاعدة Redis مخصّصة للاختبار**. اضبط `BASTAH_STAGE_REDIS_HOST` و`UPSTASH_REDIS_REST_URL` على المضيف الاختباري نفسه، و`UPSTASH_REDIS_REST_TOKEN` على توكنه. فحص البناء يطابق المضيف؛ تخصيص القاعدة مسؤولية الإعداد، وليس اختبارًا للملكية.
+5. خزّن `PLATFORM_MOYASAR_SECRET_KEY` من وضع **Test**، ومفتاح `MOYASAR_ENCRYPTION_KEY` جديدًا خاصًا بالاختبار. اضبط `GUEST_CHECKOUT_ENABLED` و`NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED` و`GUEST_MOYASAR_ENABLED` و`NEXT_PUBLIC_GUEST_MOYASAR_ENABLED` على `true` لهذا الفرع. لا يُقبل أي مفتاح ميسر حي، حتى من حساب التاجر. لا تستعمل تاجرًا أو بيانات فعلية. تجربة بطاقة الزائر تحتاج بسطة اختبار محضّرة بمفاتيح Test فقط؛ سجل إنشاء Webhooks التلقائي معطّل لأن رابط التسجيل الحالي يشير للإنتاج. تجربة العودة والتحقق من الفاتورة لا تحتاج تسجيل Webhook إنتاجي.
+6. بعد نجاح البناء، اختبر حساب Google تجريبيًا، ثم فاتورة ميسر Test على البسطة التجريبية. تحقّق من أن العودة على نفس المضيف، وأن التحقق لا يُنشئ دفعة ثانية. إكمال تهيئة Google وميسر الحقيقيين يحتاج بيانات وضع الاختبار في اللوحات الآمنة، لا في المحادثة أو Git.
+
+[Google في Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google) · [روابط العودة](https://supabase.com/docs/guides/auth/redirect-urls) · [وضع الاختبار في ميسر](https://docs.moyasar.com/api/authentication)

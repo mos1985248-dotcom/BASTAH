@@ -9,6 +9,7 @@ export function parseMoyasarVerification(value: unknown) {
   return { webhookId: event.data.webhook_id, code: event.data.verification_code, secretToken: event.secret_token, live: typeof event.live === "boolean" ? event.live : undefined };
 }
 export async function verifyMoyasarWebhook(event: NonNullable<ReturnType<typeof parseMoyasarVerification>>, secretKey: string) {
+  if (process.env.BASTAH_PROVIDER_TEST_ONLY === "1") return false;
   if (!/^sk_(test|live)_/.test(secretKey) || (event.live !== undefined && event.live !== secretKey.startsWith("sk_live_"))) return false;
   try {
     const response = await fetch("https://api.moyasar.com/v1/webhooks/" + encodeURIComponent(event.webhookId) + "/verify", {

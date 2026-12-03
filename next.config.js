@@ -1,8 +1,12 @@
 const { previewCspHeaders } = require("./lib/csp-preview.cjs");
+const { enforceProviderStageBuild } = require("./lib/provider-stage-preflight.cjs");
+const providerTestOnly = enforceProviderStageBuild();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Build-time public boolean only; no provider credentials included.
+  env: { BASTAH_PROVIDER_TEST_ONLY: providerTestOnly ? "1" : "0" },
 
   images: {
     remotePatterns: [
