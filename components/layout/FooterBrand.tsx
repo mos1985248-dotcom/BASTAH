@@ -1,7 +1,6 @@
 // components/layout/FooterBrand.tsx — هوية الفوتر (الشعار الحالي + الاسم)
 import Image from "next/image";
 import s from "./footer.module.css";
-import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 
 export default function FooterBrand() {
   return (
@@ -19,7 +18,6 @@ export default function FooterBrand() {
         منصة سعودية تجمع الأسر المنتجة وأصحاب المتاجر الصغيرة في مكان واحد،
         لتقديم منتجاتهم وخدماتهم بطريقة عصرية بروح السوق السعودي.
       </p>
-      <LanguageSwitch />
     </div>
   );
 }

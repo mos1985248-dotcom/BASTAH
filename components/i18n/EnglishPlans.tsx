@@ -33,10 +33,9 @@ export default function EnglishPlans({ pricingPage = false }: { pricingPage?: bo
         return (
           <article id={pricingPage ? anchor : undefined} className={s.card} key={plan.plan} data-popular={card.badge ? "true" : undefined}>
             <div className={s.header}>
-              {card.isNameTranslated && <bdi className={s.arabic} lang="ar">{card.arabicName}</bdi>}
               {card.badge && <span className={s.badge}>{card.badge}</span>}
             </div>
-            <h3 lang={card.isNameTranslated ? "en" : "ar"}>{card.name}</h3>
+            <h3>{card.name}</h3>
             {card.tagline && <p className={s.tagline}>{card.tagline}</p>}
             <div className={s.prices}>
               <p className={s.monthly}>{card.monthly}</p>

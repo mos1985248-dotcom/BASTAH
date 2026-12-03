@@ -69,8 +69,8 @@ function FeaturedProducts({ storeId, favoriteIds, onToggleFavorite, english = fa
   useEffect(() => {
     let active = true;
     Promise.all([
-      api.get<{ products: MarketplaceProduct[] }>(`/api/products?storeId=${storeId}&sort=popular&limit=8`),
-      api.get<{ products: MarketplaceProduct[] }>(`/api/products?storeId=${storeId}&sort=newest&limit=8`),
+      api.get<{ products: MarketplaceProduct[] }>(`/api/products?storeId=${storeId}&sort=popular&limit=8${english ? "&locale=en" : ""}`),
+      api.get<{ products: MarketplaceProduct[] }>(`/api/products?storeId=${storeId}&sort=newest&limit=8${english ? "&locale=en" : ""}`),
     ])
       .then(([pop, recent]) => {
         if (!active) return;
@@ -88,7 +88,7 @@ function FeaturedProducts({ storeId, favoriteIds, onToggleFavorite, english = fa
     return () => {
       active = false;
     };
-  }, [storeId]);
+  }, [storeId, english]);
 
   const empty = !loading && bestSellers.length === 0 && newest.length === 0;
 
@@ -152,12 +152,13 @@ function SectionProducts({ storeId, sectionId, title, favoriteIds, onToggleFavor
   useEffect(() => {
     let active = true;
     const query = new URLSearchParams({ storeId, sort: "newest", page: String(page), limit: "20" });
+    if (english) query.set("locale", "en");
     if (sectionId) query.set("storeSectionId", sectionId);
     api.get<NonNullable<typeof result>>(`/api/products?${query}`)
       .then((data) => { if (active) setResult(data); })
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [page, request, sectionId, storeId]);
+  }, [page, request, sectionId, storeId, english]);
 
   function goToPage(next: number) {
     setResult(null);

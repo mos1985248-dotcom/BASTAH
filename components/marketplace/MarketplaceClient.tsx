@@ -56,7 +56,7 @@ function MarketplaceContent({ english }: { english: boolean }) {
   }, [search]);
 
   const filters = { ...(term ? { search: term } : {}), ...(category ? { category } : {}), ...(city ? { city } : {}) };
-  const products = useMarketData<MarketplaceProduct>("products", { sort, ...filters }, view === "products");
+  const products = useMarketData<MarketplaceProduct>("products", { sort, ...filters, ...(english ? { locale: "en" } : {}) }, view === "products");
   const stores = useMarketData<HomeStore>("stores", { limit: "12", ...filters }, view === "stores");
   const active = view === "products" ? products : stores;
 

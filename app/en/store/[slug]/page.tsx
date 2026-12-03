@@ -10,6 +10,7 @@ import StoreClosingBanner from "@/components/store/StoreClosingBanner";
 import type { StoreDetail } from "@/components/store/types";
 import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { storeRouteSlug } from "@/lib/i18n/store-route-slug";
+import { translatePublicCatalogFields } from "@/lib/i18n/public-catalog-translation";
 import { prisma } from "@/lib/prisma";
 import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
 import s from "../../english.module.css";
@@ -73,7 +74,19 @@ export default async function Page({ params }: Props) {
   const store = await storeForRoute(params);
   if (!store) notFound();
 
-  const detail: StoreDetail = { ...store, createdAt: store.createdAt.toISOString() };
+  const originalStory = store.publicInfo?.storyAr?.trim() || store.description?.trim() || null;
+  const authoredStory = store.publicInfo?.storyEn?.trim() || null;
+  const [localized] = await translatePublicCatalogFields("stall", [{
+    bio: { ar: store.shortDesc, en: null },
+    story: { ar: originalStory, en: authoredStory },
+  }], 1400);
+  const localizedStory = authoredStory || (localized?.story &&
+    (localized.story !== originalStory || !/\p{Script=Arabic}/u.test(localized.story)) ? localized.story : null);
+  const detail: StoreDetail = {
+    ...store,
+    shortDesc: localized?.bio || store.shortDesc,
+    createdAt: store.createdAt.toISOString(),
+  };
   return (
     <div data-english-stall>
       <div className={s.wrap} style={{ paddingBlock: 12 }}>
@@ -82,7 +95,7 @@ export default async function Page({ params }: Props) {
       <StoreHero store={detail} english />
       <StoreProductsSection storeId={detail.id} sections={detail.sections} english
         loginHref={`/en/login?redirect=${encodeURIComponent(`/en/store/${encodeURIComponent(detail.slug)}`)}`} />
-      <StoreStoryAndBadges store={detail} english />
+      <StoreStoryAndBadges store={detail} english localizedStory={localizedStory} />
       <StoreAchievements store={detail} english />
       <StoreReviewsSection store={detail} english />
       <StoreClosingBanner store={detail} english />

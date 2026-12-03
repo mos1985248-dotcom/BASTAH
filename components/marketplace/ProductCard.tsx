@@ -18,6 +18,7 @@ export interface MarketplaceProduct {
   id: string;
   nameAr: string;
   nameEn?: string | null;
+  excerpt?: string | null;
   mainImage: string | null;
   price: number;
   quantity?: number;
@@ -92,8 +93,8 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           setMessage(english ? "Your cart already holds the available quantity" : "بلغت الكمية المتاحة في السلة"); return;
         }
         addGuestCartLine({ productId: detail.id, quantity: 1, maxQuantity: detail.quantity,
-          storeId: detail.store.id, storeName: english ? displayStoreName(detail.store) : detail.store.nameAr, name: english ? displayName(detail) : detail.nameAr,
-          nameAr: detail.nameAr, nameEn: detail.nameEn, storeNameAr: detail.store.nameAr, storeNameEn: displayStoreName(detail.store),
+          storeId: detail.store.id, storeName: english ? displayStoreName(detail.store) : detail.store.nameAr, name: english ? (product.nameEn?.trim() || displayName(detail)) : detail.nameAr,
+          nameAr: detail.nameAr, nameEn: detail.nameEn || (english ? product.nameEn : undefined), storeNameAr: detail.store.nameAr, storeNameEn: displayStoreName(detail.store),
           image: detail.mainImage ?? detail.productImages[0]?.thumbnailUrl ?? null });
       }
       setAdded(true);
@@ -132,6 +133,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           <span className={s.name}>
             <bdi>{productName}</bdi>
           </span>
+          {english && product.excerpt && <span className={s.excerpt}><bdi>{product.excerpt}</bdi></span>}
           <span className={s.store}>
             <bdi>{english ? displayStoreName(product.store) : product.store.nameAr}</bdi> · <bdi>{english ? displayCity(product.store.city) : product.store.city}</bdi>
           </span>

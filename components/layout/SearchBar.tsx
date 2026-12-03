@@ -8,7 +8,7 @@ export default function SearchBar({
   value,
   onChange,
   onSubmit,
-  placeholder = "ابحث عن منتج، متجر أو تصنيف...",
+  placeholder = "ابحث عن منتج، بسطة أو تصنيف...",
   variant = "light",
   showLeadingIcon = true,
   english = false,

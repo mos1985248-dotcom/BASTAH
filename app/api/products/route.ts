@@ -13,6 +13,16 @@ import { assertCanAddProduct, PlanLimitError, GOOD_STANDING_STATUSES } from "@/l
 import { createProductSchema, listProductsQuerySchema, formatZodError } from "@/lib/validation";
 import type { Prisma } from "@prisma/client";
 
+import { translatePublicCatalogFields } from "@/lib/i18n/public-catalog-translation";
+
+function excerpt(text: string | null | undefined) {
+  const normalized = text?.trim().replace(/\s+/g, " ");
+  if (!normalized || normalized.length <= 220) return normalized;
+  const slice = normalized.slice(0, 220);
+  const boundary = slice.lastIndexOf(" ");
+  return slice.slice(0, boundary > 180 ? boundary : slice.length).trimEnd() + "…";
+}
+
 const SORT_MAP: Record<string, Prisma.ProductOrderByWithRelationInput> = {
   popular: { totalSold: "desc" },
   newest: { createdAt: "desc" },
@@ -21,7 +31,7 @@ const SORT_MAP: Record<string, Prisma.ProductOrderByWithRelationInput> = {
   rating: { avgRating: "desc" },
 };
 
-async function listPublicProducts(where: Prisma.ProductWhereInput, sort: string, page: number, limit: number) {
+async function listPublicProducts(where: Prisma.ProductWhereInput, sort: string, page: number, limit: number, english: boolean) {
   const [products, total] = await Promise.all([
     prisma.product.findMany({
       where,
@@ -29,6 +39,7 @@ async function listPublicProducts(where: Prisma.ProductWhereInput, sort: string,
         id: true,
         nameAr: true,
         nameEn: true,
+        shortDescAr: english, shortDescEn: english, descAr: english, descEn: english,
         slug: true,
         mainImage: true,
         price: true,
@@ -81,6 +92,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  const english = searchParams.get("locale") === "en";
   const parsed = listProductsQuerySchema.safeParse(Object.fromEntries(searchParams));
   if (!parsed.success) {
     return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
@@ -123,12 +135,20 @@ export async function GET(req: NextRequest) {
     const started = performance.now();
     const firstPublicPage = page === 1 && !storeId && !storeSectionId && !category && !city && !search &&
       minPrice === undefined && maxPrice === undefined && !view;
-    const cacheable = firstPublicPage && !req.headers.has("cookie") && !req.headers.has("authorization");
-    const key = JSON.stringify([where, sort, page, limit]);
-    const load = () => publicReads.run(key, () => listPublicProducts(where, sort, page, limit));
+    const cacheable = !english && firstPublicPage && !req.headers.has("cookie") && !req.headers.has("authorization");
+    const key = JSON.stringify([where, sort, page, limit, english]);
+    const load = () => publicReads.run(key, () => listPublicProducts(where, sort, page, limit, english));
     const serialize = async () => {
       const { products, total } = await load();
-      return JSON.stringify({ products, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+      const localized = english ? await translatePublicCatalogFields("product", products.map(p => ({
+        name: { ar: p.nameAr, en: p.nameEn },
+        excerpt: { ar: excerpt(p.shortDescAr?.trim() || p.descAr), en: excerpt(p.shortDescEn?.trim() || p.descEn) },
+      }))) : null;
+      const entries = localized ? products.map(({ shortDescAr, shortDescEn, descAr, descEn, ...p }, index) => ({
+        ...p, nameEn: p.nameEn?.trim() || (localized[index].name !== p.nameAr.trim() ? localized[index].name : null),
+        excerpt: localized[index].excerpt,
+      })) : products;
+      return JSON.stringify({ products: entries, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
     };
     const body = cacheable ? await publicCatalog.get(key, serialize) : await serialize();
     const timing = `catalog;dur=${(performance.now() - started).toFixed(1)}`;

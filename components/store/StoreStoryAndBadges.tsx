@@ -16,8 +16,12 @@ const PLATFORM_BADGES: { label: string; Icon: LucideIcon }[] = [
   { label: "استجابة سريعة", Icon: Clock },
 ];
 
-export default function StoreStoryAndBadges({ store, english = false }: { store: StoreDetail; english?: boolean }) {
-  const translatedStory = store.publicInfo?.storyEn?.trim();
+export default function StoreStoryAndBadges({ store, english = false, localizedStory }: {
+  store: StoreDetail;
+  english?: boolean;
+  localizedStory?: string | null;
+}) {
+  const translatedStory = store.publicInfo?.storyEn?.trim() || localizedStory?.trim();
   const original = store.publicInfo?.storyAr?.trim() || store.description?.trim();
   const image = store.bannerImages?.[0] ?? null;
   const video = resolveStoreVideo(store.publicInfo?.videoUrl);

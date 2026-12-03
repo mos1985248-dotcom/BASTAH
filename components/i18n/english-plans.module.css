@@ -31,10 +31,9 @@
   border-color:var(--plan-rail);
 }
 .header {
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap;
   min-height:1.7rem; gap:.3rem .5rem; margin-block-end:.35rem;
 }
-.arabic { color:var(--plan-muted); font-size:.85rem; }
 .badge {
   padding:.22rem .55rem; border-radius:99rem;
   color:#253a2d; background:#f1cd8f;

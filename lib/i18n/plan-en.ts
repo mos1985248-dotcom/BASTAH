@@ -8,6 +8,10 @@ const names: Record<string, string> = {
   "أزهار": "Blossoms",
 };
 
+const defaultNames: Record<PlanConfig["plan"], string> = {
+  FREE: "Beginning", STARTER: "Growth", GROWTH: "Launch", PRO: "Prosperity",
+};
+
 const taglines: Record<string, string> = {
   "خطوتك الأولى للسوق": "Your first step into the market",
   "خل بسطتك تكبر": "Help your stall grow",
@@ -22,7 +26,7 @@ const count = (value: number, singular: string) => `${sar.format(value)} ${value
 export function englishPlanCard(plan: PlanConfig) {
   const arabicName = clean(plan.nameAr).replace(/^بسطة(?:\s+مارت)?\s+/, "");
   const translatedName = names[arabicName] ?? names[arabicName.replace(/^ال/, "")];
-  const name = translatedName ?? arabicName;
+  const name = translatedName ?? defaultNames[plan.plan] ?? "Seller plan";
   const tagline = plan.taglineAr ? taglines[clean(plan.taglineAr)] : undefined;
   const badge = plan.badgeAr?.includes("الأكثر شعبية") ? "Most popular" : undefined;
   const monthly = plan.priceMonthly === 0 ? "Free" : `SAR ${sar.format(plan.priceMonthly)} / month`;
@@ -33,7 +37,7 @@ export function englishPlanCard(plan: PlanConfig) {
   const messages = plan.muniraMonthlyMessages ?? 0;
   const images = plan.muniraMonthlyImages ?? 0;
   return {
-    name, arabicName, isNameTranslated: Boolean(translatedName), tagline, badge, monthly, annual,
+    name, tagline, badge, monthly, annual,
     features: [
       products,
       trial > 0 ? `Munira: ${count(trial, "one-time trial message")}`

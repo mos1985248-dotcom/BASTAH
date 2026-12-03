@@ -18,7 +18,7 @@ export default function EnglishProductExtras({ productId, storeId, category }: {
   useEffect(() => {
     let active = true;
     const query: Record<string,string> = category ? { category } : { storeId };
-    const params = new URLSearchParams({ ...query, limit: "9", sort: "popular" });
+    const params = new URLSearchParams({ ...query, locale: "en", limit: "9", sort: "popular" });
     api.get<{ products: MarketplaceProduct[] }>("/api/products?" + params)
       .then(({ products }) => { if (active) setItems(products.filter(item => item.id !== productId).slice(0, 8)); })
       .catch(() => { if (active) setItems([]); });

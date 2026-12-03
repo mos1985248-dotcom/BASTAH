@@ -22,7 +22,7 @@ test("English plan labels follow the live Arabic names, not the internal tier ke
   assert.equal(englishPlanCard({ ...base, plan: "GROWTH", nameAr: "انطلاق" }).name, "Launch");
   assert.equal(englishPlanCard({ ...base, plan: "PRO", nameAr: "ازدهار" }).name, "Prosperity");
   assert.equal(englishPlanCard({ ...base, nameAr: "أزهار" }).name, "Blossoms");
-  assert.equal(englishPlanCard({ ...base, nameAr: "تجربة" }).name, "تجربة");
+  assert.equal(englishPlanCard({ ...base, nameAr: "تجربة" }).name, "Beginning");
 });
 
 test("English plan display retains source prices, billing, caps and feature flags", () => {
