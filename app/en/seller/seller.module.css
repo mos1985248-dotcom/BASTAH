@@ -32,3 +32,9 @@
 .inventory strong { color:var(--ui-green-deep); overflow-wrap:anywhere; }
 .inventory p { margin:5px 0 0; color:var(--ui-ink-muted); font-size:13px; }
 @media(max-width:520px){.metrics{grid-template-columns:1fr}.inventory li{grid-template-columns:1fr}}
+@media print {
+  .workspace:has([data-seller-receipt]) .bar,
+  .workspace:has([data-seller-receipt]) .nav,
+  .workspace [data-seller-receipt-actions] { display:none; }
+  .workspace:has([data-seller-receipt]) { background:#fff; }
+}

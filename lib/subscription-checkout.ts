@@ -35,6 +35,7 @@ type Checkout = {
   amount: number;
   description: string;
   appUrl: string;
+  locale?: "ar" | "en";
   secretKey: string;
   now: Date;
 };
@@ -106,7 +107,8 @@ export async function startSubscriptionCheckout(input: Checkout) {
       secretKey,
       amountHalalas: toHalalas(invoice.amount),
       description: input.description,
-      successUrl: `${input.appUrl}/dashboard/subscription/return?invoiceId=${invoice.id}`,
+      successUrl: `${input.appUrl.replace(/\/+$/, "")}${input.locale === "en" ? "/en/seller/billing/return" : "/dashboard/subscription/return"}?invoiceId=${encodeURIComponent(invoice.id)}`,
+      ...(input.locale === "en" ? { backUrl: `${input.appUrl.replace(/\/+$/, "")}/en/seller/billing#invoices` } : {}),
       expiresAt: dueDate,
       metadata: { subscriptionInvoiceId: invoice.id, storeId: input.storeId, userId: input.userId },
     });

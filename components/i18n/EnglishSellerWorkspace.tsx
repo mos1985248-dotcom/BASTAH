@@ -8,6 +8,10 @@ import { api } from "@/lib/api-client";
 import { englishSignInHref } from "@/lib/i18n/english-account";
 import s from "@/app/en/seller/seller.module.css";
 
+const sellerSections = [
+  ["Products","products"],["Orders","orders"],["Shipping","shipping"],["Billing","billing"],["Settings","settings"],
+] as const;
+
 export default function EnglishSellerWorkspace({children}:{children:React.ReactNode}) {
   const path = usePathname();
   const router = useRouter();
@@ -26,11 +30,14 @@ export default function EnglishSellerWorkspace({children}:{children:React.ReactN
   },[sellerId,retry]);
   useEffect(()=>{
     if(loading||error)return;
-    if(!user){router.replace(englishSignInHref(path));return;}
+    const params = path === "/en/seller/billing/return" ? new URLSearchParams(window.location.search) : null;
+    const invoiceId = params?.get("invoiceId");
+    const returnPath = invoiceId && /^c[a-z0-9]{8,31}$/.test(invoiceId) ? path+"?invoiceId="+encodeURIComponent(invoiceId) : path;
+    if(!user){router.replace(englishSignInHref(returnPath));return;}
     if(!sellerId||terms?.id!==sellerId||terms.failed)return;
-    if(!allowed){router.replace("/en/account/terms?redirect="+encodeURIComponent(path));return;}
+    if(!allowed){router.replace("/en/account/terms?redirect="+encodeURIComponent(returnPath));return;}
     if(user.store&&path==="/en/seller/create-stall")router.replace("/en/seller");
-    else if(!user.store&&path.startsWith("/en/seller/products"))router.replace("/en/seller/create-stall");
+    else if(!user.store&&path!=="/en/seller"&&path!=="/en/seller/create-stall")router.replace("/en/seller/create-stall");
   },[user,loading,error,path,router,sellerId,terms,allowed]);
 
   const scopeReady = allowed && !!user && (path === "/en/seller" ||
@@ -43,7 +50,10 @@ export default function EnglishSellerWorkspace({children}:{children:React.ReactN
     <div className={s.frame}>
       {sellerId && allowed && <nav className={s.nav} aria-label="Seller navigation">
         <a href="/en/seller" aria-current={path==="/en/seller"?"page":undefined}>Overview</a>
-        {user?.store&&<a href="/en/seller/products" aria-current={path.startsWith("/en/seller/products")?"page":undefined}>Products</a>}
+        {user?.store&&sellerSections.map(([label,segment])=>{
+          const href="/en/seller/"+segment;
+          return <a key={segment} href={href} aria-current={path===href||path.startsWith(href+"/")?"page":undefined}>{label}</a>;
+        })}
         <a href="/en/account">My account</a>
       </nav>}
       {error ? <section className={s.panel}><p role="alert">We couldn’t check your session.</p><button className={s.secondary} onClick={()=>void refresh()}>Try again</button></section>

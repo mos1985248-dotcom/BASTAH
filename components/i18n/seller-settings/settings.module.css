@@ -1,0 +1,14 @@
+.title { margin:0 0 .55rem; color:var(--ui-green-deep); font-size:clamp(1.25rem,3vw,1.65rem); }
+.fields { display:grid; gap:.6rem; }
+.fields label, .file { display:grid; gap:.35rem; }
+.fields .checkbox { display:flex; align-items:flex-start; gap:.6rem; }
+.checkbox input { width:1.2rem; height:1.2rem; flex:none; margin:.1rem 0; }
+.coordinates, .images { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.images > div { display:grid; align-content:start; min-width:0; gap:.45rem; }
+.logo, .cover { display:block; max-width:100%; object-fit:cover; border-radius:8px; background:var(--ui-sand); }
+.logo { width:5rem; aspect-ratio:1; }
+.cover { width:16rem; aspect-ratio:8/3; }
+.file input { font-size:.8rem !important; }
+.success { margin:0; color:var(--ui-green-deep); }
+.filename { overflow-wrap:anywhere; }
+@media(max-width:560px){.images{grid-template-columns:minmax(0,1fr)}}
