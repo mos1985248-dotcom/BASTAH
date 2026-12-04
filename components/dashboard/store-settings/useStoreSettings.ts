@@ -3,16 +3,18 @@
 // بيانات البسطة تُحفظ عبر PATCH /api/stores/[slug]، والمعلومات العامة عبر PATCH /api/stores/[slug]/public-info.
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api-client";
+import { isEnglishStoreName, literalStoreName } from "@/lib/i18n/store-name-en";
 import type { EditableStoreData, SettingsForm } from "./types";
 
 export function useStoreSettings(
   store: EditableStoreData,
-  onSaved?: (saved: Pick<EditableStoreData, "nameAr" | "shortDesc">) => void,
+  onSaved?: (saved: Pick<EditableStoreData, "nameAr" | "nameEn" | "shortDesc">) => void,
 ) {
   const [form, setForm] = useState<SettingsForm>({
     nameAr: store.nameAr ?? "",
+    nameEn: store.nameEn ?? "",
     shortDesc: store.shortDesc ?? "",
     logo: store.logo ?? "",
     coverImage: store.coverImage ?? "",
@@ -32,6 +34,12 @@ export function useStoreSettings(
     pickupEnabled: store.pickupEnabled,
   });
 
+  const [translatingName, setTranslatingName] = useState(false);
+  const [translationStatus, setTranslationStatus] = useState("");
+  const translationPending = useRef(false);
+  const current = useRef(form);
+  current.current = form;
+
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState("");
   const [tagInput, setTagInput] = useState("");
@@ -41,7 +49,38 @@ export function useStoreSettings(
   const [error, setError] = useState("");
 
   const set = <K extends keyof SettingsForm>(key: K, value: SettingsForm[K]) => {
+    current.current = { ...current.current, [key]: value };
     setForm((previous) => ({ ...previous, [key]: value }));
+  };
+
+  const translateStoreName = async () => {
+    const { nameAr, nameEn } = form;
+    const title = nameAr.trim();
+    if (translationPending.current || saving || title.length < 2 || title.length > 100) return;
+    translationPending.current = true;
+    setTranslationStatus("");
+    setTranslatingName(true);
+    try {
+      const approvedLiteral = literalStoreName(title);
+      const suggestion = approvedLiteral ?? (await api.post<{ title: string }>("/api/ai/translate", {
+        title, from: "ar", to: "en", purpose: "store-name",
+      })).title;
+      if (current.current.nameAr !== nameAr || current.current.nameEn !== nameEn) {
+        setTranslationStatus("تغيّر الاسم أثناء الترجمة. يمكنك طلب اقتراح جديد.");
+        return;
+      }
+      if (typeof suggestion !== "string" || !isEnglishStoreName(suggestion)) {
+        setTranslationStatus("تعذّر اقتراح اسم صالح. يمكنك كتابة الاسم يدويًا.");
+        return;
+      }
+      set("nameEn", suggestion.trim());
+      setTranslationStatus("راجع الاسم وعدّله إن لزم، ثم احفظ لنشره بالإنجليزية.");
+    } catch {
+      setTranslationStatus("الترجمة غير متاحة الآن. يمكنك كتابة الاسم بالإنجليزية يدويًا.");
+    } finally {
+      translationPending.current = false;
+      setTranslatingName(false);
+    }
   };
 
   const addTag = () => {
@@ -103,6 +142,7 @@ export function useStoreSettings(
   const hasCoords = form.latitude.trim() !== "" && form.longitude.trim() !== "";
 
   const handleSave = async () => {
+    if (translationPending.current) return;
     setSaving(true);
     setError("");
     setSavedMsg("");
@@ -120,11 +160,21 @@ export function useStoreSettings(
       return;
     }
 
-    const identity = { nameAr: form.nameAr.trim(), shortDesc: form.shortDesc.trim() || null };
+    const nameEn = form.nameEn.trim() || null;
+    const englishNameChanged = nameEn !== (store.nameEn?.trim() || null);
+    if (englishNameChanged && nameEn && !isEnglishStoreName(nameEn)) {
+      setError("اكتب اسم البسطة بالإنجليزية من حرفين إلى 100 حرف.");
+      setSaving(false);
+      return;
+    }
+
+    const identity = { nameAr: form.nameAr.trim(), nameEn, shortDesc: form.shortDesc.trim() || null };
     try {
       await Promise.all([
         api.patch(`/api/stores/${store.slug}`, {
-          ...identity,
+          nameAr: identity.nameAr,
+          shortDesc: identity.shortDesc,
+          ...(englishNameChanged ? { nameEn } : {}),
           whatsapp: form.whatsapp || undefined,
           city: form.city || undefined,
           latitude: hasCoords ? Number(form.latitude) : undefined,
@@ -153,7 +203,7 @@ export function useStoreSettings(
   };
 
   return {
-    form, set, locating, locateError, tagInput, setTagInput, paymentInput,
+    form, set, translateStoreName, translatingName, translationStatus, locating, locateError, tagInput, setTagInput, paymentInput,
     setPaymentInput, saving, savedMsg, error, addTag, removeTag, addPayment,
     removePayment, locateMe, hasCoords, handleSave,
   };

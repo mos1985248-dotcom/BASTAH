@@ -56,17 +56,22 @@
 .reviewImages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .reviewThumb { width: 72px; height: 72px; padding: 0; border-radius: 14px; border: 1px solid var(--ui-border); background: var(--ui-sand) center / cover no-repeat; cursor: pointer; }
 .reviewThumb:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
-.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px; }
-@media (max-width: 767px) { .related { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+@media (max-width: 767px) { .related { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 
 .stickyCart { display: inline-flex; flex: 0 0 48px; align-items:center; justify-content:center; width:48px; height:48px; border:1px solid var(--ui-green); border-radius: var(--ui-pill); background:var(--ui-card); color:var(--ui-green-deep); cursor:pointer; }
 .stickyCart:disabled { opacity:.55; cursor:not-allowed; }
 .stickyCart:focus-visible { outline:2px solid var(--ui-gold); outline-offset:2px; }
 @media(max-width:767px) { .sticky { padding:8px 12px; gap:8px; } .stickyBuy { font-size:14px; font-weight:500; min-height:48px; } }
 
-/* Related products: balanced two-column rows, including a single centered card. */
+/* Related product tags fill each mobile row. */
 @media (max-width: 767px) {
   .related { align-items: stretch; grid-auto-rows: 1fr; }
   .related > * { min-width: 0; }
-  .related > :only-child { grid-column: 1 / -1; justify-self: center; width: calc((100% - 12px) / 2); }
+  .related > :only-child { grid-column: 1 / -1; justify-self: center; width: 100%; }
+}
+.stickyCart { border-color: var(--ui-gold); background: var(--ui-gold); }
+
+@media (max-width:767px) {
+  .stickyEnglish { inset-block-end:calc(64px + env(safe-area-inset-bottom,0px)); }
 }

@@ -118,6 +118,14 @@
   font-family: var(--font-readex), sans-serif;
   text-align: center; font-size: 21px; line-height: 1.5; font-weight: 500; color: #3c2618;
 }
+/* Match the English typography without altering the Arabic stall artwork. */
+.name:lang(en) {
+  font-family: var(--display-font, Georgia, serif);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 55, "WONK" 1;
+  letter-spacing: -.025em;
+}
 .verified { flex: none; color: #08744a; }
 .counter {
   position: absolute; z-index: 2; bottom: 0; inset-inline: 0; height: 19px;
@@ -154,6 +162,7 @@
   flex: none; width: 280px; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; gap: 12px;
   margin-top: 22px; padding: 28px 24px; border-radius: 24px; background: var(--ui-green-deep); color: var(--ui-white); border: 1px solid var(--ui-gold);
 }
+.endCard:lang(en) { --en-heading-color:var(--ui-ticket-ivory); }
 .endTitle { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.6; }
 .endText { margin: 0; font-size: 14px; line-height: 1.8; color: var(--ui-card); opacity: 0.85; }
 .endCta {
@@ -589,3 +598,21 @@
   .lane::before { inset-block-start: 0; }
 }
 @media (max-width: 359px) { .laneWrap { padding-inline: 2px; } }
+
+/* English uses the same promenade; only text alignment and reading direction differ. */
+.englishWalkwayHeading { text-align: center; }
+.englishWalkwayHeading > p { margin-inline: auto; }
+.englishWalkwayHeading > .all { justify-content: center; margin-block-start: 12px; }
+@media (max-width: 479px) {
+  .laneWrap[dir="ltr"] .compact .infoTop { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 5px; }
+  .laneWrap[dir="ltr"] .compact .logo { grid-row: span 2; }
+  .laneWrap[dir="ltr"] .compact .rating { grid-column: 2; margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .laneWrap[dir="ltr"] .lane .stallLink:is(:active, :focus-visible) .enter svg:last-child {
+    transform: translateX(3px);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .laneWrap[dir="ltr"] .lane > .stall:hover .enter svg:last-child { transform: translateX(3px); }
+}

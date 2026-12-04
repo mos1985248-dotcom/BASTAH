@@ -44,7 +44,7 @@
 }
 
 /* ───── الشبكات ───── */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
 .storeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
 /* ───── ممشى البسطات: زينة معلّقة فوق الصفوف وأرضية ممشى تحتها (ألوان الهوية فقط) ───── */
 .walkway { position: relative; padding: 46px 0 6px; }
@@ -86,7 +86,7 @@
   .heroWrap { padding: 12px 12px 0; }
   .hero { border-radius: 24px; }
   .page { padding: 0 12px 40px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .storeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; align-items: stretch; }
   .storeGrid > * { min-width: 0; }
   .walkway { padding-top: 44px; }
@@ -359,7 +359,7 @@
   .desktopGate .lanternFrame { fill: var(--ui-ink); stroke: var(--gate-edge); stroke-width: 1.4; stroke-linejoin: round; }
   .desktopGate .lanternLight { fill: var(--ui-sand); stroke: var(--ui-gold); stroke-width: 2; }
   .desktopWelcomeSign {
-    position: absolute; inset-inline-start: 50%; top: 53%; transform: translate(50%, -50%);
+    position: absolute; inset-inline: 0; margin-inline: auto; top: 53%; transform: translateY(-50%);
     max-width: 78%; width: max-content; box-sizing: border-box; padding: 10px clamp(22px, 4vw, 50px);
     border: 4px double var(--ui-gold); border-radius: 12px; background: var(--ui-green-deep);
     color: var(--ui-white); box-shadow: 0 4px 10px rgb(0 0 0 / 14%);
@@ -373,4 +373,18 @@
   .marketHeritageSign { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 3px 18px; border-block: 1px solid color-mix(in srgb, var(--ui-gold) 70%, transparent); color: var(--ui-gold); font-family: var(--font-readex), sans-serif; font-size: 20px; font-weight: 600; line-height: 1.6; }
   .marketHeritageSign svg { width: 32px; height: 18px; flex: none; fill: currentColor; opacity: .85; }
   .marketHeritageSign .marketSignInset { fill: var(--ui-green-deep); }
+}
+
+/* Same walkway structure in either language, with English reading direction. */
+[data-marketplace="en"] .page,
+[data-marketplace="en"] .heroWrap,
+.walkwayHeading:lang(en) { direction:ltr; }
+[data-marketplace="en"] .heroTitle,
+.walkwayHeading:lang(en) .walkwayHeadingTitle { font-family:var(--display-font) !important; }
+.walkwayHeading:lang(en) .walkwayWelcome,
+[data-marketplace="en"] .marketHeritageSign,
+[data-marketplace="en"] .walkwayClosing,
+.desktopWelcomeSign:lang(en), .welcomeSign:lang(en) { font-family:var(--en-body-font); }
+@media (max-width:767px) {
+  [data-marketplace="en"] .tab { min-inline-size:0; padding-inline:10px; }
 }

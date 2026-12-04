@@ -1,19 +1,25 @@
 // components/product/ProductStoreCard.tsx
 "use client";
 import { BadgeCheck, Star, Users } from "lucide-react";
+import { displayCity } from "@/lib/i18n/catalog-en";
+import { displayStoreName, displayStoreNameLanguage } from "@/lib/i18n/store-name-en";
 import { uiVars } from "@/components/ui/vars";
 import { useStoreFollow } from "@/hooks/useStoreFollow";
 import type { ProductStore } from "./types";
 import s from "./extras.module.css";
 
-export default function ProductStoreCard({ store, redirectPath }: { store: ProductStore; redirectPath: string }) {
+export default function ProductStoreCard({ store, redirectPath, english = false }: { store: ProductStore; redirectPath: string; english?: boolean }) {
   const { following, followers, busy, toggle } = useStoreFollow(
     store.slug,
     !!store.isFollowing,
     store.totalFollowers,
     redirectPath,
+    english,
   );
-  const initial = store.nameAr.trim().charAt(0);
+  const name = english ? displayStoreName(store) : store.nameAr;
+  const initial = name.trim().charAt(0);
+  const href = `${english ? "/en" : ""}/store/${encodeURIComponent(store.slug)}`;
+  const city = english ? displayCity(store.city) : "";
 
   return (
     <div className={s.store} style={uiVars}>
@@ -21,9 +27,9 @@ export default function ProductStoreCard({ store, redirectPath }: { store: Produ
         {!store.logo && initial}
       </span>
       <div className={s.storeBody}>
-        <a href={`/store/${store.slug}`} className={s.storeName}>
-          {store.nameAr}
-          {store.isVerified && <BadgeCheck size={17} strokeWidth={1.9} aria-label="متجر موثّق" />}
+        <a href={href} className={s.storeName}>
+          <bdi lang={english ? displayStoreNameLanguage(store) : undefined}>{name}</bdi>
+          {store.isVerified && <BadgeCheck size={17} strokeWidth={1.9} aria-label={english ? "Verified stall" : "متجر موثّق"} />}
         </a>
         <div className={s.storeMeta}>
           {store.totalReviews > 0 && (
@@ -34,8 +40,9 @@ export default function ProductStoreCard({ store, redirectPath }: { store: Produ
           )}
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
             <Users size={13} strokeWidth={1.8} aria-hidden="true" />
-            {followers} متابع
+            {followers} {english ? (followers === 1 ? "follower" : "followers") : "متابع"}
           </span>
+          {city && <bdi>{city}</bdi>}
         </div>
       </div>
       <div className={s.storeActions}>
@@ -45,11 +52,11 @@ export default function ProductStoreCard({ store, redirectPath }: { store: Produ
           onClick={toggle}
           disabled={busy}
           aria-pressed={following}
-          aria-label={following ? "إلغاء متابعة المتجر" : "متابعة المتجر"}
+          aria-label={english ? (following ? "Unfollow stall" : "Follow stall") : following ? "إلغاء متابعة المتجر" : "متابعة المتجر"}
         >
-          {following ? "بالمتابعة" : "متابعة"}
+          {english ? (following ? "Following" : "Follow") : following ? "بالمتابعة" : "متابعة"}
         </button>
-        <a href={`/store/${store.slug}`} className={s.pill}>عرض المتجر</a>
+        <a href={href} className={s.pill}>{english ? "Visit stall" : "عرض المتجر"}</a>
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export default function DashboardTopbar({ userId, userName }: { userId: string |
           مرحبًا <span className={s.helloName}>{userName ?? "..."}</span>
         </span>
       </div>
-      <NotificationBell userId={userId} />
+      {userId && <NotificationBell userId={userId} />}
     </header>
   );
 }

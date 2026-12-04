@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState, type SyntheticEvent } from "react";
 // components/home/StallCard.tsx
 // بطاقة بسطة تراثية: اسم المتجر يظهر مرة واحدة فقط على اللافتة.
-import { ArrowLeft, BadgeCheck, Heart, MapPin, Star, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Heart, MapPin, Star, Store } from "lucide-react";
 import type { HomeStore } from "./StoreCard";
 import s from "./stalls.module.css";
 
@@ -12,7 +12,9 @@ function hideFailedImage(event: SyntheticEvent<HTMLImageElement>) {
   event.currentTarget.hidden = true;
 }
 
-export default function StallCard({ store, fluid, reveal = false, compact = false }: { store: HomeStore; fluid?: boolean; reveal?: boolean; compact?: boolean }) {
+type EnglishText = { name: string; nameLang: "ar" | "en"; city: string; description?: string | null };
+
+export default function StallCard({ store, fluid, reveal = false, compact = false, english }: { store: HomeStore; fluid?: boolean; reveal?: boolean; compact?: boolean; english?: EnglishText }) {
   const [favorite, setFavorite] = useState(false);
   useEffect(() => {
     try {
@@ -39,23 +41,33 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
     p.image ? [p.image] : p.imageUrl ? [p.imageUrl] : p.images?.slice(0, 1) ?? []
   ) ?? []).filter((url): url is string => typeof url === "string" && url.length > 0).slice(0, 3);
   const hasProducts = productImages.length > 0;
+  const name = english?.name ?? store.nameAr;
+  const city = english?.city ?? store.city;
+  const translatedDescription = english?.description?.trim();
+  const desc = translatedDescription || store.shortDesc;
+  const rating = store.totalReviews > 0 ? `${store.avgRating.toFixed(1)} (${store.totalReviews})` : english ? "No reviews yet" : "جديد";
+  const ratingLabel = english
+    ? store.totalReviews > 0 ? `Rated ${store.avgRating.toFixed(1)} out of 5, ${store.totalReviews} reviews` : "Not yet reviewed"
+    : store.totalReviews > 0 ? `التقييم ${store.avgRating.toFixed(1)} من 5، ${store.totalReviews} تقييم` : "لا توجد تقييمات بعد";
   const nameSign = (
     <span className={s.woodSign}>
       <span className={s.name}>
-        <span className={s.nameText} title={compact ? store.nameAr : undefined}>{store.nameAr}</span>
-        {store.isVerified && <BadgeCheck size={16} strokeWidth={1.9} className={s.verified} aria-label="متجر موثّق" />}
+        <span className={s.nameText} title={compact ? name : undefined}>{english ? <bdi lang={english.nameLang}>{name}</bdi> : name}</span>
+        {store.isVerified && <BadgeCheck size={16} strokeWidth={1.9} className={s.verified} aria-label={english ? "Verified stall" : "متجر موثّق"} />}
       </span>
     </span>
   );
   return (
-    <div className={`${s.stall} ${fluid ? s.fluid : ""} ${compact ? s.compact : ""}`} data-home-reveal={reveal ? "" : undefined}>
+    <div className={`${s.stall} ${fluid ? s.fluid : ""} ${compact ? s.compact : ""}`} dir={english ? "ltr" : undefined} data-home-reveal={reveal ? "" : undefined}>
       <button type="button" className={`${s.favorite} ${favorite ? s.favoriteActive : ""}`}
         onClick={toggleFavorite} aria-pressed={favorite}
-        aria-label={favorite ? `إزالة ${store.nameAr} من المفضلة على هذا الجهاز` : `حفظ ${store.nameAr} في المفضلة على هذا الجهاز`}
-        title="مفضلة المتاجر محفوظة على هذا الجهاز فقط">
+        aria-label={english
+          ? favorite ? `Remove ${name} from favourites on this device` : `Save ${name} to favourites on this device`
+          : favorite ? `إزالة ${name} من المفضلة على هذا الجهاز` : `حفظ ${name} في المفضلة على هذا الجهاز`}
+        title={english ? "Favourites are saved on this device only" : "مفضلة المتاجر محفوظة على هذا الجهاز فقط"}>
         <Heart size={18} fill={favorite ? "currentColor" : "none"} strokeWidth={2} />
       </button>
-      <Link prefetch={false} href={`/store/${store.slug}`} className={s.stallLink} aria-label={`ادخل بسطة ${store.nameAr}`}>
+      <Link prefetch={false} href={english ? `/en/store/${encodeURIComponent(store.slug)}` : `/store/${store.slug}`} className={s.stallLink} aria-label={english ? `Explore ${name}` : `ادخل بسطة ${name}`}>
       <span className={s.stallRoof} aria-hidden="true">
         <span className={s.roofEdge} />
       </span>
@@ -90,20 +102,20 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
                 <img key={store.logo} className={s.logoImage} src={store.logo} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />
               )}
             </span>
-            {(!compact || store.city) && <span className={s.meta}>
+            {(!compact || city) && <span className={s.meta}>
               <MapPin size={14} strokeWidth={1.9} aria-hidden="true" />
-              <span title={compact ? store.city : undefined}>{store.city}</span>
+              <span title={compact ? city : undefined}>{english ? <bdi>{city}</bdi> : city}</span>
             </span>}
-            <span className={s.rating} aria-label={store.totalReviews > 0 ? `التقييم ${store.avgRating.toFixed(1)} من 5، ${store.totalReviews} تقييم` : "لا توجد تقييمات بعد"}>
-              <Star size={14} fill={store.totalReviews > 0 ? "currentColor" : "none"} strokeWidth={1.5} aria-hidden="true" />
-              {store.totalReviews > 0 ? `${store.avgRating.toFixed(1)} (${store.totalReviews})` : "جديد"}
+            <span className={s.rating} aria-label={ratingLabel}>
+              {(!english || store.totalReviews > 0) && <Star size={14} fill={store.totalReviews > 0 ? "currentColor" : "none"} strokeWidth={1.5} aria-hidden="true" />}
+              {rating}
             </span>
           </span>
-          {store.shortDesc && <span className={s.desc}>{store.shortDesc}</span>}
+          {desc && <span className={s.desc}>{desc}</span>}
           <span className={s.enter}>
             <Store size={17} strokeWidth={1.9} aria-hidden="true" />
-            ادخل البسطة
-            <ArrowLeft size={17} strokeWidth={2} aria-hidden="true" />
+            {english ? "Visit stall" : "ادخل البسطة"}
+            {english ? <ArrowRight size={17} strokeWidth={2} aria-hidden="true" /> : <ArrowLeft size={17} strokeWidth={2} aria-hidden="true" />}
           </span>
         </span>
       </span>

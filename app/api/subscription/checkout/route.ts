@@ -21,6 +21,7 @@ import type { SubscriptionPlan } from "@prisma/client";
 const checkoutSchema = z.object({
   plan: z.enum(["FREE", "STARTER", "GROWTH", "PRO"]),
   billingCycle: z.enum(["monthly", "yearly"]).default("monthly"),
+  locale: z.enum(["ar", "en"]).default("ar"),
 });
 
 const PLAN_RANK: Record<SubscriptionPlan, number> = { FREE: 0, STARTER: 1, GROWTH: 2, PRO: 3 };
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "بيانات غير صالحة" }, { status: 400 });
     }
-    const { plan: targetPlan, billingCycle } = parsed.data;
+    const { plan: targetPlan, billingCycle, locale } = parsed.data;
 
     const [planConfig, subscription] = await Promise.all([
       prisma.subscriptionPlanConfig.findUnique({ where: { plan: targetPlan } }),
@@ -86,7 +87,10 @@ export async function POST(req: NextRequest) {
       targetPlan,
       billingCycle,
       amount,
-      description: `اشتراك بسطة مارت — ${formatPlatformCopy(planConfig.nameAr)} (${billingCycle === "yearly" ? "سنوي" : "شهري"}) — متجر ${subscription.store.nameAr}`,
+      description: locale === "en"
+        ? `Bastah Mart subscription — ${formatPlatformCopy(planConfig.nameAr)} (${billingCycle === "yearly" ? "annual" : "monthly"}) — ${subscription.store.nameAr}`
+        : `اشتراك بسطة مارت — ${formatPlatformCopy(planConfig.nameAr)} (${billingCycle === "yearly" ? "سنوي" : "شهري"}) — متجر ${subscription.store.nameAr}`,
+      locale,
       appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
       secretKey,
       now: new Date(),

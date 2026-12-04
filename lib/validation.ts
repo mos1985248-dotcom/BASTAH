@@ -1,3 +1,4 @@
+import { isEnglishStoreName } from "@/lib/i18n/store-name-en";
 // lib/validation.ts
 // مخططات Zod — كل API route يتحقق من المدخلات هنا قبل لمس قاعدة البيانات.
 // قاعدة: لا نثق بأي مدخل من العميل، حتى لو الواجهة نفسها تتحقق منه مسبقاً.
@@ -25,7 +26,7 @@ export const syncUserSchema = z.object({
 // ── Store ────────────────────────────────────────────────
 export const createStoreSchema = z.object({
   nameAr: z.string().trim().min(2, "اسم المتجر مطلوب").max(100),
-  nameEn: z.string().trim().max(100).optional(),
+  nameEn: z.string().trim().max(100).refine((value) => !value || isEnglishStoreName(value), "اكتب اسم البسطة بالإنجليزية.").optional(),
   description: z.string().trim().max(1000).optional(),
   shortDesc: z.string().trim().max(160).optional(),
   city: z.string().trim().min(1, "المدينة مطلوبة").max(50),
@@ -44,6 +45,7 @@ export const createStoreSchema = z.object({
 });
 
 export const updateStoreSchema = createStoreSchema.partial().extend({
+  nameEn: createStoreSchema.shape.nameEn.nullable(),
   shortDesc: createStoreSchema.shape.shortDesc.nullable(),
   logo: publicMediaUrl.optional(),
   coverImage: publicMediaUrl.optional(),
@@ -110,7 +112,9 @@ const productBaseSchema = z.object({
   categoryId: z.string().cuid().optional(),
   storeSectionId: z.string().cuid().nullable().optional(),
   shortDescAr: z.string().trim().max(160).optional(),
+  shortDescEn: z.string().trim().max(500).optional(),
   descAr: z.string().trim().max(3000).optional(),
+  descEn: z.string().trim().max(3000).optional(),
 
   price: z.coerce.number().positive("السعر يجب أن يكون أكبر من صفر"),
   comparePrice: z.coerce.number().positive().optional(),
@@ -254,6 +258,7 @@ export const shippingRateRequestSchema = z.object({
 // السبب الموثّق أعلاه لـproductBaseSchema). checkout/preview/route.ts
 // يستخدم .omit() على هذا الكائن الأساسي، فلازم يبقى ZodObject خالصاً.
 export const checkoutBaseSchema = z.object({
+  locale:z.enum(["ar","en"]).optional(),
   storeId: z.string().cuid(),
   items: z
     .array(

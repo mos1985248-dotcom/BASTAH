@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { BookOpen, ChevronLeft, Grid2X2, Heart, Home, Newspaper, ShoppingCart, Store, Tags } from "lucide-react";
 import { NAV_LINKS, isNavActive, useNavHash } from "./NavLinks";
 import s from "./nav.module.css";
+import { englishHref } from "@/lib/i18n/public-routes";
 
 const ICONS = {
   "/": Home,
@@ -42,6 +43,7 @@ export default function MobileNav({ onNavigate }: { onNavigate: () => void }) {
             </a>
           );
         })}
+        <a href={englishHref(pathname)} className={s.drawerLink} onClick={onNavigate} lang="en"><span className={s.drawerLabel}>English (EN)</span></a>
         <span className={s.drawerSep} aria-hidden="true" />
         <div className={s.drawerShortcuts}>
           <a href="/favorites" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/favorites") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/favorites") ? "page" : undefined}>

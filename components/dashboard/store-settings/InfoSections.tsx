@@ -8,7 +8,7 @@ import s from "./settings.module.css";
 import type { StoreSettingsCtx } from "./useStoreSettings";
 
 export function ContactSection({ ctx }: { ctx: StoreSettingsCtx }) {
-  const { form, set } = ctx;
+  const { form, set, translateStoreName, translatingName, translationStatus, saving } = ctx;
 
   return (
     <Panel
@@ -26,6 +26,35 @@ export function ContactSection({ ctx }: { ctx: StoreSettingsCtx }) {
             placeholder="اسم بسطتك كما يظهر للعملاء"
           />
           <span className={s.note}>رابط بسطتك لا يتغير عند تعديل الاسم، فتبقى الروابط المشاركة تعمل.</span>
+        </div>
+
+        <div className={s.full}>
+          <label className={f.fieldWrap} htmlFor="store-name-english">
+            <span className={s.lblBlock}>اسم البسطة بالإنجليزية (اختياري)</span>
+          </label>
+          <div className={s.translationRow}>
+            <input
+              id="store-name-english"
+              className={`${f.field} ${f.ltr}`}
+              value={form.nameEn}
+              onChange={(event) => set("nameEn", event.target.value)}
+              maxLength={100}
+              dir="ltr"
+              lang="en"
+              aria-describedby="store-name-english-hint"
+              placeholder="Al Qassim Dates"
+            />
+            <button
+              type="button"
+              className={s.addBtn}
+              onClick={() => void translateStoreName()}
+              disabled={translatingName || saving || form.nameAr.trim().length < 2 || form.nameAr.trim().length > 100}
+            >
+              {translatingName ? "جاري الترجمة…" : "اقترح ترجمة حرفية"}
+            </button>
+          </div>
+          <span id="store-name-english-hint" className={s.note}>الاقتراح لا يُنشر حتى تحفظه. يمكن تعديله يدويًا.</span>
+          <span role="status" className={s.note}>{translationStatus}</span>
         </div>
 
         <label className={`${f.fieldWrap} ${s.full}`}>

@@ -8,8 +8,10 @@ export default function MarketplaceHero({
   search,
   onSearchChange,
   onSubmit,
+  english = false,
 }: {
   search: string;
+  english?: boolean;
   onSearchChange: (v: string) => void;
   onSubmit: () => void;
 }) {
@@ -21,29 +23,30 @@ export default function MarketplaceHero({
           <path d="M30 10L34 14L30 18L26 14Z M290 10L294 14L290 18L286 14Z" className={s.heroHeritageDiamond}/>
         </svg>
         <p className={s.heroKicker}>
-          <span className={s.marketKickerDesktop}>سوق بسطة مارت</span>
+          <span className={s.marketKickerDesktop}>{english ? "Bastah Mart Souk" : "سوق بسطة مارت"}</span>
           <span className={s.marketHeritageSign}>
             <svg viewBox="0 0 32 18" aria-hidden="true" focusable="false">
               <path d="M1 9L5 5L9 9L5 13Z M11 15L18 3L25 15Z M26 9L29 6L32 9L29 12Z"/>
               <path d="M14 15L18 8L22 15Z" className={s.marketSignInset}/>
             </svg>
-            <span>السوق</span>
+            <span>{english ? "The Souk" : "السوق"}</span>
             <svg viewBox="0 0 32 18" aria-hidden="true" focusable="false">
               <path d="M1 9L5 5L9 9L5 13Z M11 15L18 3L25 15Z M26 9L29 6L32 9L29 12Z"/>
               <path d="M14 15L18 8L22 15Z" className={s.marketSignInset}/>
             </svg>
           </span>
         </p>
-        <h1 className={s.heroTitle} style={{ fontFamily: t.typography.fontFamily.display }}>
-          تسوّق من بيوت سعودية
+        <h1 className={s.heroTitle} style={english ? undefined : { fontFamily: t.typography.fontFamily.display }}>
+          {english ? "Shop from Saudi homes" : "تسوّق من بيوت سعودية"}
         </h1>
-        <p className={s.heroSub}>منتجات وحرف يدوية من الأسر السعودية المنتجة</p>
+        <p className={s.heroSub}>{english ? "Goods and crafts made by Saudi families" : "منتجات وحرف يدوية من الأسر السعودية المنتجة"}</p>
         <div className={s.heroSearch}>
           <SearchBar
             value={search}
             onChange={onSearchChange}
             onSubmit={onSubmit}
-            placeholder="ابحث عن منتج أو بسطة..."
+            placeholder={english ? "Search for a product or stall…" : "ابحث عن منتج أو بسطة..."}
+            english={english}
             variant="onDark"
             showLeadingIcon={false}
           />

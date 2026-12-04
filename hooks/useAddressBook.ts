@@ -3,9 +3,10 @@
 
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api-client";
+import { checkoutCityName } from "@/lib/i18n/catalog-en";
 import { Address } from "@/components/shared/address-types";
 
-export function useAddressBook(enabled: boolean) {
+export function useAddressBook(enabled: boolean, english = false) {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [showAddressForm, setShowAddressForm] = useState(false);
@@ -27,7 +28,7 @@ export function useAddressBook(enabled: boolean) {
 
   const handleAddAddress = async () => {
     try {
-      const { address } = await api.post<{ address: Address }>("/api/addresses", { ...addrForm, isDefault: addresses.length === 0 });
+      const { address } = await api.post<{ address: Address }>("/api/addresses", { ...addrForm, ...(english ? { city: checkoutCityName(addrForm.city), region: checkoutCityName(addrForm.region) } : {}), isDefault: addresses.length === 0 });
       setAddresses((p) => [address, ...p]);
       setSelectedAddressId(address.id);
       setShowAddressForm(false);

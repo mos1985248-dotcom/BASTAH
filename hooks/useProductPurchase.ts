@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { useRouter } from "next/navigation";
 import { invalidateNavCounts } from "@/lib/nav-counts";
 import { api, ApiError } from "@/lib/api-client";
@@ -10,8 +11,9 @@ import { addGuestCartLine, guestCartEnabled } from "@/lib/guest-cart";
 import { useAddressBook } from "@/hooks/useAddressBook";
 import { ProductDetail } from "@/components/product/types";
 
-export function useProductPurchase(product: ProductDetail | null, id: string) {
+export function useProductPurchase(product: ProductDetail | null, id: string, english = false) {
   const router=useRouter();
+  const prefix=english?"/en":"";
   const adding=useRef(false);
   const { user, loading: userLoading } = useCurrentUser();
 
@@ -36,7 +38,7 @@ export function useProductPurchase(product: ProductDetail | null, id: string) {
 
   const toggleFavorite = async () => {
     if (!user) {
-      window.location.href = `/login?redirect=/products/${id}`;
+      window.location.href = `${prefix}/login?redirect=${encodeURIComponent(`${prefix}/products/${id}`)}`;
       return;
     }
     if (isFavorite) {
@@ -75,12 +77,16 @@ export function useProductPurchase(product: ProductDetail | null, id: string) {
   // يُحتسب بالطلب والدفع الفعلي، لا فرق بينهما.
   const handleAddToCart = async () => {
     if (userLoading || adding.current || checkingOut) return;
+    if (english && (!product || !Number.isInteger(qty) || qty < 1 || qty > maxQty || qty > 99)) {
+      setCheckoutError("The requested quantity is unavailable.");
+      return;
+    }
     if (!user && !guestCartEnabled) {
-      window.location.href = `/login?redirect=/products/${id}`;
+      window.location.href = `${prefix}/login?redirect=${encodeURIComponent(`${prefix}/products/${id}`)}`;
       return;
     }
     if (product && product.variants.length > 0 && !selectedVariant) {
-      setCheckoutError("اختاري الخيار المطلوب أولاً");
+      setCheckoutError(english?"Select a product option first.":"اختاري الخيار المطلوب أولاً");
       return;
     }
     adding.current=true;setCheckoutError("");setAddingToCart(true);
@@ -89,8 +95,11 @@ export function useProductPurchase(product: ProductDetail | null, id: string) {
         if (!product || maxQty < 1) return;
         addGuestCartLine({
           productId: id, variantId: selectedVariant?.id, quantity: qty, maxQuantity: maxQty,
-          storeId: product.store.id, storeName: product.store.nameAr,
-          name: selectedVariant ? `${product.nameAr} — ${selectedVariant.nameAr}` : product.nameAr,
+          storeId: product.store.id, storeName: english ? displayStoreName(product.store) : product.store.nameAr,
+          name: (english ? product.nameEn || product.nameAr : product.nameAr) + (selectedVariant ? ` — ${english ? selectedVariant.nameEn || selectedVariant.nameAr : selectedVariant.nameAr}` : ""),
+          nameAr: product.nameAr + (selectedVariant ? ` — ${selectedVariant.nameAr}` : ""),
+          nameEn: (product.nameEn?.trim() || product.nameAr) + (selectedVariant ? ` — ${selectedVariant.nameEn?.trim() || selectedVariant.nameAr}` : ""),
+          storeNameAr: product.store.nameAr, storeNameEn: displayStoreName(product.store),
           image: selectedVariant?.image ?? product.mainImage ?? product.productImages[0]?.thumbnailUrl ?? null,
         });
       } else {
@@ -100,7 +109,7 @@ export function useProductPurchase(product: ProductDetail | null, id: string) {
       setAddedToCart(true);
       setTimeout(() => setAddedToCart(false), 2500);
     } catch (err) {
-      setCheckoutError(err instanceof ApiError ? err.message : "تعذّرت إضافة المنتج للسلة");
+      setCheckoutError(english ? "Unable to add this item. Check stock and try again." : err instanceof ApiError ? err.message : "تعذّرت إضافة المنتج للسلة");
     } finally {
       adding.current=false;setAddingToCart(false);
     }
@@ -109,21 +118,21 @@ export function useProductPurchase(product: ProductDetail | null, id: string) {
   const handleBuyNow = async () => {
     if (!product || userLoading || adding.current || checkingOut) return;
     if (!user) {
-      window.location.href = `/login?redirect=/products/${id}`;
+      window.location.href = `${prefix}/login?redirect=${encodeURIComponent(`${prefix}/products/${id}`)}`;
       return;
     }
     if (product && product.variants.length > 0 && !selectedVariant) {
-      setCheckoutError("اختاري الخيار المطلوب أولاً");
+      setCheckoutError(english?"Select a product option first.":"اختاري الخيار المطلوب أولاً");
       return;
     }
     if (qty < 1 || qty > maxQty || qty > 99) {
-      setCheckoutError("الكمية المطلوبة غير متاحة"); return;
+      setCheckoutError(english?"The requested quantity is unavailable.":"الكمية المطلوبة غير متاحة"); return;
     }
     setCheckingOut(true);
     setCheckoutError("");
     const query = new URLSearchParams({ store: product.store.id, product: product.id, qty: String(qty) });
     if (selectedVariant) query.set("variant", selectedVariant.id);
-    router.push("/checkout?" + query.toString());
+    router.push(prefix+"/checkout?" + query.toString());
   };
 
   return {

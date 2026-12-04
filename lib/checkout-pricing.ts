@@ -15,6 +15,7 @@ export interface ResolvedCheckoutItem {
   productId: string;
   variantId: string | null;
   nameAr: string;
+  nameEn: string | null;
   image?: string | null;
   unitPrice: number;
   quantity: number;
@@ -38,8 +39,8 @@ export async function resolveCheckoutItems(
   const products = await prisma.product.findMany({
     where: { id: { in: productIds }, storeId, status: "ACTIVE" },
     select: {
-      id: true, nameAr: true, price: true, quantity: true, requiresShipping: true, weight: true, mainImage: true,
-      variants: { select: { id: true, nameAr: true, options: true, price: true, quantity: true, image: true } },
+      id: true, nameAr: true, nameEn: true, price: true, quantity: true, requiresShipping: true, weight: true, mainImage: true,
+      variants: { select: { id: true, nameAr: true, nameEn: true, options: true, price: true, quantity: true, image: true } },
     },
   });
   const productMap = new Map(products.map((p) => [p.id, p]));
@@ -56,6 +57,7 @@ export async function resolveCheckoutItems(
     let unitPrice = product.price;
     let availableQty = product.quantity;
     let nameAr = product.nameAr;
+    let nameEn = product.nameEn?.trim() || null;
     let image = product.mainImage;
 
     // ⚠️ منتج له متغيرات يُطلب فقط بمتغيّر محدّد — يمنع تجاوز سعر/مخزون المتغيّر بحذف variantId
@@ -73,6 +75,8 @@ export async function resolveCheckoutItems(
       availableQty = variant.quantity;
       const optionLabel = Array.isArray(variant.options) && (variant.options as { name?: string; value?: string }[])[0]?.value;
       nameAr = optionLabel ? `${product.nameAr} - ${optionLabel}` : `${product.nameAr} - ${variant.nameAr}`;
+      const variantNameEn = variant.nameEn?.trim();
+      if (nameEn || variantNameEn) nameEn = `${nameEn || product.nameAr} — ${variantNameEn || optionLabel || variant.nameAr}`;
     }
 
     if (availableQty < item.quantity) {
@@ -83,6 +87,7 @@ export async function resolveCheckoutItems(
       productId: item.productId,
       variantId: item.variantId ?? null,
       nameAr,
+      nameEn,
       image,
       unitPrice,
       quantity: item.quantity,

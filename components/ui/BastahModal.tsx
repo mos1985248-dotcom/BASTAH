@@ -13,9 +13,11 @@ interface BastahModalProps {
   children: ReactNode;
   compactMobile?: boolean;
   chatLayout?: boolean;
+  direction?: "ltr" | "rtl";
+  closeLabel?: string;
 }
 
-export default function BastahModal({ open, label, onClose, children, compactMobile = false, chatLayout = false }: BastahModalProps) {
+export default function BastahModal({ open, label, onClose, children, compactMobile = false, chatLayout = false, direction = "rtl", closeLabel = "إغلاق النافذة" }: BastahModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -29,7 +31,7 @@ export default function BastahModal({ open, label, onClose, children, compactMob
       ref={dialog}
       className={s.dialog}
       style={uiVars}
-      dir="rtl"
+      dir={direction}
       aria-label={label}
       onCancel={(event) => {
         event.preventDefault();
@@ -56,7 +58,7 @@ export default function BastahModal({ open, label, onClose, children, compactMob
                 transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 32 }}
               >
                 <div className={s.controls}>
-                  <button type="button" className={s.close} autoFocus aria-label="إغلاق النافذة" onClick={onClose}>
+                  <button type="button" className={s.close} autoFocus aria-label={closeLabel} onClick={onClose}>
                     <X size={20} aria-hidden="true" />
                   </button>
                 </div>

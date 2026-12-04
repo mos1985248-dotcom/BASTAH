@@ -3,8 +3,9 @@ import { t } from "@/theme";
 import s from "./market.module.css";
 
 // Shared heading keeps the mobile ornament, welcome and typography identical.
-export default function WalkwayHeading({ id, titleClassName, desktopDescription }: {
+export default function WalkwayHeading({ id, titleClassName, desktopDescription, english = false }: {
   id: string;
+  english?: boolean;
   titleClassName: string;
   desktopDescription?: ReactNode;
 }) {
@@ -20,10 +21,10 @@ export default function WalkwayHeading({ id, titleClassName, desktopDescription 
           <path d="M37 10L40 13L37 16L34 13Z M155 10L158 13L155 16L152 13Z" className={s.ornamentDiamond}/>
         </svg>
       </div>
-      <h2 id={id} className={`${titleClassName} ${s.walkwayHeadingTitle}`} style={{ fontFamily: t.typography.fontFamily.display }}>
-        ممشى البسطات
+      <h2 id={id} className={`${titleClassName} ${s.walkwayHeadingTitle}`} style={english ? undefined : { fontFamily: t.typography.fontFamily.display }}>
+        {english ? "Stall walkway" : "ممشى البسطات"}
       </h2>
-      <p className={s.walkwayWelcome}>يا هلا.. مرّ على البسطات وشوف اللي يطيب خاطرك</p>
+      <p className={s.walkwayWelcome}>{english ? "Take a stroll and see what catches your eye." : "يا هلا.. مرّ على البسطات وشوف اللي يطيب خاطرك"}</p>
       {desktopDescription && <div className={s.walkwayDesktopDescription}>{desktopDescription}</div>}
     </div>
   );

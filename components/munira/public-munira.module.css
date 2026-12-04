@@ -52,7 +52,7 @@
 /* Messenger layout — a single chronological scroll region, fixed composer. */
 .chat { display:flex; flex-direction:column; min-width:0; min-height:0; height:min(580px, calc(100dvh - 92px)); font-family:var(--font-readex),sans-serif; color:var(--ui-ink); direction:rtl; }
 .chat p, .chat h2, .chat h3 { margin:0; }
-.chat .profile { flex:none; border-radius:0; padding:12px 58px 12px 14px; gap:10px; }
+.chat .profile { flex:none; border-radius:0; padding-block:12px; padding-inline:58px 14px; gap:10px; }
 .profileText { flex:1; min-width:0; }
 .chat .profile h2 { font-size:18px; font-weight:500; line-height:1.5; }
 .chat .profile p { font-size:12px; opacity:.9; }
@@ -88,7 +88,7 @@
 .replyLinks a { font-size:12px; padding:5px 8px; border:1px solid var(--ui-border); border-radius:8px; background:var(--ui-sand); }
 .support { flex:1; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:14px; }
 .back { align-self:flex-start; display:inline-flex; gap:6px; align-items:center; background:none; border:0; color:var(--ui-green-deep); font:inherit; cursor:pointer; }
-@media(max-width:767px) { .chat { height:min(620px,calc(100dvh - 20px)); } .chatLog { padding:10px; } .chat .profile { padding:10px 54px 10px 12px; } .botBubble,.chat .userBubble { font-size:13px; } .quickActions button { padding:5px 8px; font-size:10.5px; } .bottom { padding-inline:8px; } }
+@media(max-width:767px) { .chat { height:min(620px,calc(100dvh - 20px)); } .chatLog { padding:10px; } .chat .profile { padding-block:10px; padding-inline:54px 12px; } .botBubble,.chat .userBubble { font-size:13px; } .quickActions button { padding:5px 8px; font-size:10.5px; } .bottom { padding-inline:8px; } }
 
 /* Homepage only: keep a compact, legible launcher clear of the mobile navigation. */
 @media (max-width: 767px) {
@@ -118,3 +118,10 @@
     box-shadow: 0 4px 14px rgb(0 0 0 / 25%), 0 1px 3px rgb(0 0 0 / 15%);
   }
 }
+
+.chat[dir="ltr"] { direction:ltr; font-family:var(--en-body-font, system-ui, sans-serif); }
+.chat[dir="ltr"] .profile { --en-heading-color:var(--ui-white); }
+.chat[dir="ltr"] .botBubble { border-radius:3px 14px 14px 14px; }
+.chat[dir="ltr"] .userBubble { border-radius:14px 14px 3px 14px; }
+.chat[dir="ltr"] .sendIcon svg { transform:none; }
+.chat[dir="ltr"] .back svg { transform:scaleX(-1); }

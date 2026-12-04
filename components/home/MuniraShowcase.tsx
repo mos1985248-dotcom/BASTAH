@@ -8,6 +8,7 @@ import {
   Tag,
   type LucideIcon,
 } from "lucide-react";
+import Image from "next/image";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import MuniraChat from "./MuniraChat";
@@ -29,19 +30,27 @@ export default function MuniraShowcase() {
       className={`${s.section} ${tools.section}`}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
-      <div className={s.card}>
+      <div className={`${s.card} ${s.showcase}`}>
         <div className={s.copy}>
           <div className={s.intro} data-home-reveal>
-            <h2 id="munira-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
-              منيرة
-            </h2>
-            <p className={s.lead}><MerchantToolCopy desktop="مساعدتك الذكية لإدارة متجرك وزيادة مبيعاتك" mobile="منيرة مساعدتك الذكية كل يوم. تساعدك تكتب وصف يشوّق الزبون، وتقترح لك أسماء مرتّبة، وتنسّق صورك، وتخلّيك تتابع مبيعاتك بسهولة." /></p>
+            <div className={s.portraitHeading}>
+              <span className={s.showcasePortrait}>
+                <Image src="/images/munira-avatar.png" alt="صورة منيرة" width={128} height={128} sizes="(max-width: 767px) 70px, 84px" />
+              </span>
+              <div>
+                <p className={s.kicker}>رفيقة بسطتك</p>
+                <h2 id="munira-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
+                  منيرة
+                </h2>
+              </div>
+            </div>
+            <p className={s.lead}><MerchantToolCopy desktop="مساعدتك الذكية في إدارة بسطتك ومتابعة مبيعاتك" mobile="منيرة مساعدتك الذكية كل يوم. تساعدك تكتب وصف يشوّق الزبون، وتقترح لك أسماء مرتّبة، وتنسّق صورك، وتخلّيك تتابع مبيعاتك بسهولة." /></p>
           </div>
 
           <ul className={s.chips} data-home-reveal-group>
             {CAPABILITIES.map(({ Icon, label, mobile }) => (
               <li key={label} className={s.chip} data-home-reveal>
-                <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
                 <MerchantToolCopy desktop={label} mobile={mobile} />
               </li>
             ))}

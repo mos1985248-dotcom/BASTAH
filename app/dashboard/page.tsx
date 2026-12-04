@@ -32,7 +32,7 @@ interface Summary {
 }
 
 interface FullStore {
-  nameAr: string; slug: string; shortDesc: string | null; logo: string | null; coverImage: string | null;
+  nameAr: string; nameEn: string | null; slug: string; shortDesc: string | null; logo: string | null; coverImage: string | null;
   whatsapp: string | null; city: string | null;
   latitude: number | null; longitude: number | null; pickupEnabled: boolean;
   publicInfo: {
@@ -143,7 +143,7 @@ export default function SellerDashboard() {
         <div id="settings">
           <StoreSettingsQuickEdit
               store={{
-                slug: store.slug, nameAr: store.nameAr, shortDesc: store.shortDesc, logo: store.logo, coverImage: store.coverImage, whatsapp: store.whatsapp, city: store.city,
+                slug: store.slug, nameAr: store.nameAr, nameEn: store.nameEn, shortDesc: store.shortDesc, logo: store.logo, coverImage: store.coverImage, whatsapp: store.whatsapp, city: store.city,
                 storyAr: store.publicInfo?.storyAr ?? null, videoUrl: store.publicInfo?.videoUrl ?? null,
                 storyTags: store.publicInfo?.storyTags ?? [], workingHours: store.publicInfo?.workingHours ?? null,
                 licenseNumber: store.publicInfo?.licenseNumber ?? null, deliveryPartner: store.publicInfo?.deliveryPartner ?? null,

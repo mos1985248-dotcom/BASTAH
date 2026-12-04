@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, SendHorizontal, RotateCcw, Headphones, Store, ArrowRight } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
@@ -9,6 +10,7 @@ import { useCurrentUser } from "@/app/providers";
 import { uiVars } from "@/components/ui/vars";
 import s from "./public-munira.module.css";
 import PublicMuniraLauncher from "./PublicMuniraLauncher";
+import { publicMuniraCopy } from "./public-copy";
 
 const Modal = dynamic(() => import("@/components/ui/BastahModal"), { ssr: false });
 type Mode = "ask" | "draft" | "support";
@@ -20,7 +22,25 @@ type Answer = {
   context?: { topic: "plans"; plan?: "FREE" | "STARTER" | "GROWTH" | "PRO" };
   stores?: { name: string; city: string | null; href: string; products: { name: string; price: number; href: string; available: boolean | null }[] }[];
 };
-const prices = new Intl.NumberFormat("ar-SA", { style: "currency", currency: "SAR" });
+type Locale = keyof typeof publicMuniraCopy;
+const prices = {
+  ar: new Intl.NumberFormat("ar-SA", { style: "currency", currency: "SAR" }),
+  en: new Intl.NumberFormat("en-SA", { style: "currency", currency: "SAR" }),
+};
+function requestError(error: unknown, locale: Locale, support = false) {
+  if (locale === "ar") return error instanceof ApiError ? error.message : publicMuniraCopy.ar.error;
+  if (!(error instanceof ApiError)) return publicMuniraCopy.en.error;
+  // The English chat endpoint has localized replies. The shared Arabic support
+  // endpoint is unchanged, so localize its errors without displaying raw text.
+  if (support) {
+    if (error.status === 400) return "Check your email, issue description and consent, then try again.";
+    if (error.status === 429) return "You’ve reached the support ticket limit. Try again later.";
+    return "The ticket couldn’t be sent. Please try again later.";
+  }
+  if (error.status === 429) return "You’ve reached the message limit. Try again later or choose Support.";
+  if (error.status === 400) return "Ask a shopping question between 2 and 800 characters.";
+  return "Munira is temporarily unavailable. Please try again or choose Support.";
+}
 
 function Portrait({ size }: { size: number }) {
   return <Image className={s.portrait} src="/images/munira-avatar.png" alt="" width={size} height={size} />;
@@ -28,7 +48,8 @@ function Portrait({ size }: { size: number }) {
 
 type Turn = { id: number; question: string; answer?: Answer; error?: string; mode: "ask" | "draft" };
 
-function ReplyContent({ answer, draft, onError }: { answer: Answer; draft: boolean; onError: (message: string) => void }) {
+function ReplyContent({ answer, draft, locale, onError }: { answer: Answer; draft: boolean; locale: Locale; onError: (message: string) => void }) {
+  const copy = publicMuniraCopy[locale];
   return <div className={s.bubbleContent}>
     <p>{answer.text}</p>
     {!!answer.stores?.length && <ul className={s.results}>
@@ -36,18 +57,23 @@ function ReplyContent({ answer, draft, onError }: { answer: Answer; draft: boole
         <a href={store.href}><strong>{store.name}</strong>{store.city ? ` · ${store.city}` : ""}</a>
         <ul className={s.products}>{store.products.map(product => <li key={product.href}>
           <a href={product.href}>{product.name}</a>
-          <span>{prices.format(product.price)}{product.available === false ? " · نفدت الكمية" : ""}</span>
+          <span>{prices[locale].format(product.price)}{product.available === false ? ` · ${copy.soldOut}` : ""}</span>
         </li>)}</ul>
       </li>)}
     </ul>}
     {answer.links.length > 0 && <div className={s.replyLinks}>{answer.links.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}</div>}
     {draft && <button type="button" className={s.copy} onClick={async () => {
-      try { await navigator.clipboard.writeText(answer.text); } catch { onError("تعذّر النسخ تلقائيًا. يمكنك تحديد النص ونسخه."); }
-    }}>نسخ المسودة</button>}
+      try { await navigator.clipboard.writeText(answer.text); } catch { onError(copy.clipboard); }
+    }}>{copy.copy}</button>}
   </div>;
 }
 
-export default function PublicMunira() {
+export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
+  const copy = publicMuniraCopy[locale];
+  const english = locale === "en";
+  const pathname = usePathname();
+  const home = pathname === "/" || pathname === "/en";
+  const welcomeAllowed = home || /^\/(?:en\/)?(?:marketplace|store|products|offers|blog|story)(?:\/|$)/.test(pathname);
   const { user } = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -96,7 +122,7 @@ export default function PublicMunira() {
       : old.map(turn => turn.id === id ? { ...turn, error: undefined } : turn));
     try {
       const result = await api.post<Answer>("/api/public/munira", {
-        message: text, mode: chatMode,
+        message: text, mode: chatMode, locale: english ? "en" : undefined,
         previousProduct: chatMode === "ask" ? previousProduct : undefined,
         context: chatMode === "ask" ? context : undefined,
         previousTopic: chatMode === "ask" ? previousTopic : undefined,
@@ -107,7 +133,7 @@ export default function PublicMunira() {
       }
       setTurns(old => old.map(turn => turn.id === id ? { ...turn, answer: result } : turn));
     } catch (err) {
-      setTurns(old => old.map(turn => turn.id === id ? { ...turn, error: err instanceof ApiError ? err.message : "تعذّر الاتصال. حاول مرة أخرى." } : turn));
+      setTurns(old => old.map(turn => turn.id === id ? { ...turn, error: requestError(err, locale) } : turn));
     } finally { setBusy(false); }
   }
 
@@ -120,57 +146,55 @@ export default function PublicMunira() {
         email: user ? undefined : email.trim(), message: issue, confirm: consent,
       });
       setTicket(result.ticketNumber); setConsent(false); setIssue("");
-    } catch (err) { setError(err instanceof ApiError ? err.message : "تعذّر الاتصال. حاول مرة أخرى."); }
+    } catch (err) { setError(requestError(err, locale, true)); }
     finally { setBusy(false); }
   }
 
   return <div style={uiVars}>
-    <PublicMuniraLauncher onOpen={() => { setOpened(true); setOpen(true); }} />
-    {opened && <Modal open={open} label="اسأل منيرة" onClose={() => setOpen(false)} compactMobile chatLayout>
-      <div className={s.chat}>
+    <PublicMuniraLauncher copy={copy} locale={locale} travel={home} welcomeAllowed={welcomeAllowed} onOpen={() => { setOpened(true); setOpen(true); }} />
+    {opened && <Modal open={open} label={copy.label} direction={english ? "ltr" : "rtl"} closeLabel={copy.close} onClose={() => setOpen(false)} compactMobile chatLayout>
+      <div className={s.chat} lang={locale} dir={english ? "ltr" : "rtl"}>
         <header className={s.profile}>
           <Portrait size={44}/>
-          <div className={s.profileText}><h2>منيرة</h2><p>مساعدة بسطة مارت</p></div>
-          <button type="button" className={s.headerAction} disabled={busy} onClick={newChat} title="محادثة جديدة" aria-label="محادثة جديدة"><RotateCcw size={17} aria-hidden="true"/></button>
+          <div className={s.profileText}><h2>{copy.name}</h2><p>{copy.subtitle}</p></div>
+          <button type="button" className={s.headerAction} disabled={busy} onClick={newChat} title={copy.reset} aria-label={copy.reset}><RotateCcw size={17} aria-hidden="true"/></button>
         </header>
         {mode === "support" ? <div className={s.support}>
-          <button type="button" className={s.back} disabled={busy} onClick={() => switchMode("ask")}><ArrowRight size={16}/>العودة للمحادثة</button>
-          <h3>تواصل مع فريق الدعم</h3>
-          {ticket ? <p className={s.answer} role="status">أُرسلت التذكرة إلى فريق الدعم. رقمها <bdi>{ticket}</bdi>.</p> :
+          <button type="button" className={s.back} disabled={busy} onClick={() => switchMode("ask")}><ArrowRight size={16} aria-hidden="true"/>{copy.back}</button>
+          <h3>{copy.contact}</h3>
+          {ticket ? <p className={s.answer} role="status">{copy.ticket} <bdi>{ticket}</bdi>.</p> :
           <form className={s.form} onSubmit={submitSupport}>
-            {!user && <label>البريد الإلكتروني للرد<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)}/></label>}
-            <label>وصف المشكلة<textarea required minLength={10} maxLength={1800} rows={3} value={issue} onChange={e => setIssue(e.target.value)}/></label>
-            <label className={s.confirm}><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)}/>أوافق على إرسال هذه البيانات إلى فريق الدعم.</label>
-            <button type="submit" className={s.send} disabled={busy}>{busy ? "جارٍ الإرسال…" : "إرسال التذكرة"}</button>
+            {!user && <label>{copy.email}<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)}/></label>}
+            <label>{copy.issue}<textarea required minLength={10} maxLength={1800} rows={3} value={issue} onChange={e => setIssue(e.target.value)}/></label>
+            <label className={s.confirm}><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)}/>{copy.consent}</label>
+            <button type="submit" className={s.send} disabled={busy}>{busy ? copy.submitting : copy.submit}</button>
           </form>}
           {error && <p role="alert" className={s.error}>{error}</p>}
         </div> : <>
-          <div className={s.chatLog} ref={log} role="log" aria-label="المحادثة مع منيرة" aria-live="polite">
-            <div className={s.botRow}><Portrait size={30}/><div className={s.botBubble}><p>حياك الله! معك منيرة، كيف أخدمك اليوم؟</p><p>اكتب لي وش بخاطرك.</p></div></div>
-            {!turns.length && <div className={s.suggestions} aria-label="اقتراحات">
-              <button type="button" disabled={busy} onClick={() => void send("ما هي بسطة مارت؟")}>ما هي بسطة مارت؟</button>
-              <button type="button" disabled={busy} onClick={() => void send("كيف أفتح بسطتي؟")}>كيف أفتح بسطتي؟</button>
-              <button type="button" disabled={busy} onClick={() => void send("ما الباقات المتاحة؟")}>الباقات والأسعار</button>
+          <div className={s.chatLog} ref={log} role="log" aria-label={copy.log} aria-live="polite">
+            <div className={s.botRow}><Portrait size={30}/><div className={s.botBubble}><p>{copy.greeting}</p><p>{copy.introduction}</p></div></div>
+            {!turns.length && <div className={s.suggestions} aria-label={copy.suggestions}>
+              {copy.prompts.map(([label, question]) => <button key={label} type="button" disabled={busy} onClick={() => void send(question)}>{label}</button>)}
             </div>}
             {turns.map(turn => <div key={turn.id} className={s.turn}>
               <div className={s.userRow}><p className={s.userBubble} dir="auto">{turn.question}</p></div>
-              {turn.answer ? <div className={s.botRow}><Portrait size={30}/><div className={s.botBubble}><ReplyContent answer={turn.answer} draft={turn.mode === "draft"} onError={setError}/></div></div>
-                : turn.error ? <div className={s.botRow}><Portrait size={30}/><div className={s.botBubble}><p role="alert">{turn.error}</p>{turn.id === turns.at(-1)?.id && turn.mode === mode && <button type="button" disabled={busy} className={s.copy} onClick={() => void send(turn.question, turn.id)}>إعادة المحاولة</button>}</div></div>
-                : <div className={s.botRow}><Portrait size={30}/><div className={s.typing} role="status" aria-label="منيرة تكتب"><span/><span/><span/><span className={s.typingText}>منيرة تكتب…</span></div></div>}
+              {turn.answer ? <div className={s.botRow}><Portrait size={30}/><div className={s.botBubble}><ReplyContent answer={turn.answer} draft={turn.mode === "draft"} locale={locale} onError={setError}/></div></div>
+                : turn.error ? <div className={s.botRow}><Portrait size={30}/><div className={s.botBubble}><p role="alert">{turn.error}</p>{turn.id === turns.at(-1)?.id && turn.mode === mode && <button type="button" disabled={busy} className={s.copy} onClick={() => void send(turn.question, turn.id)}>{copy.retry}</button>}</div></div>
+                : <div className={s.botRow}><Portrait size={30}/><div className={s.typing} role="status" aria-label={copy.typing}><span/><span/><span/><span className={s.typingText}>{copy.typing}</span></div></div>}
             </div>)}
           </div>
           <div className={s.bottom}>
-            <div className={s.quickActions} aria-label="خيارات المساعدة">
-              <button type="button" disabled={busy} aria-pressed={mode === "ask"} onClick={() => switchMode("ask")}><MessageCircle size={15}/>دردشة</button>
-              <button type="button" disabled={busy} aria-pressed={mode === "draft"} onClick={() => switchMode("draft")}><Store size={15}/>ساعديني أفتح بسطتي</button>
-              <button type="button" disabled={busy} onClick={() => switchMode("support")}><Headphones size={15}/>الدعم</button>
+            <div className={s.quickActions} aria-label={copy.options}>
+              <button type="button" disabled={busy} aria-pressed={mode === "ask"} onClick={() => switchMode("ask")}><MessageCircle size={15} aria-hidden="true"/>{copy.chat}</button>
+              {!english && <button type="button" disabled={busy} aria-pressed={mode === "draft"} onClick={() => switchMode("draft")}><Store size={15} aria-hidden="true"/>{copy.draft}</button>}
+              <button type="button" disabled={busy} onClick={() => switchMode("support")}><Headphones size={15} aria-hidden="true"/>{copy.support}</button>
             </div>
             <form className={s.composer} onSubmit={e => { e.preventDefault(); void send(question); }}>
-              <textarea ref={composer} aria-label="رسالتك إلى منيرة" required minLength={2} maxLength={800} rows={1} value={question}
+              <textarea ref={composer} aria-label={copy.message} required minLength={2} maxLength={800} rows={1} value={question}
                 onChange={e => setQuestion(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(question); } }}
-                placeholder={mode === "draft" ? "اسم بسطتك، وش تبيع، وإيش يميزها؟" : "اكتب رسالتك لمنيرة…"} />
-              <button type="submit" className={s.sendIcon} aria-label="إرسال الرسالة" disabled={busy || question.trim().length < 2}><SendHorizontal size={21} aria-hidden="true"/></button>
+                placeholder={mode === "draft" ? copy.draftPrompt : copy.prompt} />
+              <button type="submit" className={s.sendIcon} aria-label={copy.send} disabled={busy || question.trim().length < 2}><SendHorizontal size={21} aria-hidden="true"/></button>
             </form>
             {error && <p role="alert" className={s.error}>{error}</p>}
           </div>

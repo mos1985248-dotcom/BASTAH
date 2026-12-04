@@ -98,3 +98,38 @@
   .buttons .btnCart { min-height: 44px; font-size: 14px; font-weight: 500; }
   .buttons { margin-top: 14px; }
 }
+
+/* A shared price ticket for both languages, without changing purchase behaviour. */
+.name { overflow-wrap: anywhere; }
+.name::after { content: ""; display: block; inline-size: 26px; block-size: 2px; margin-block-start: 6px; border-radius: 2px; background: var(--ui-gold); }
+.priceTicket {
+  --price-cut: 7px;
+  position: relative;
+  padding: 12px 16px;
+  border: 1px solid var(--ui-ticket-border);
+  border-radius: 14px;
+  background: var(--ui-ticket-ivory);
+  box-shadow: 0 5px 14px var(--ui-ticket-shadow);
+}
+.priceTicket::before, .priceTicket::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: calc(var(--price-cut) * 2);
+  block-size: calc(var(--price-cut) * 2);
+  border-radius: 50%;
+  background: var(--ui-card);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.priceTicket::before { inset-inline-start: calc(-1 * var(--price-cut)); }
+.priceTicket::after { inset-inline-end: calc(-1 * var(--price-cut)); }
+.priceTicket .priceRow { padding-block-end: 8px; border-block-end: 1px dashed var(--ui-ticket-border); }
+.priceTicket .price { font-size: clamp(24px, 4vw, 34px); overflow-wrap: anywhere; }
+[data-munira-clear] button.honeyButton.honeyButton {
+  border-color: var(--ui-gold);
+  background: var(--ui-gold);
+  color: var(--ui-green-deep);
+}
+[data-munira-clear] button.honeyButton.honeyButton:hover:not(:disabled) { background: var(--ui-ticket-ivory); }
+.handmade { display: inline-block; border: 1px solid var(--ui-ticket-border); border-radius: var(--ui-pill); padding: 3px 10px; color: var(--ui-green-deep); background: var(--ui-ticket-ivory); }

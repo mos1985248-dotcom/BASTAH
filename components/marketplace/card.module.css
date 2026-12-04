@@ -1,56 +1,152 @@
-/* components/marketplace/card.module.css — الألوان عبر متغيرات --ui-* فقط */
-.wrap { position: relative; height: 100%; }
+/* Basṭah Tag — warm ivory, brown typography and olive availability. Theme tokens only. */
+.wrap { position:relative; height:100%; min-inline-size:0; }
 .card {
-  display: flex; flex-direction: column; height: 100%; overflow: hidden;
-  border-radius: 20px; background: var(--ui-card); border: 1px solid var(--ui-border);
-  color: var(--ui-ink); text-decoration: none;
-  transition: border-color 0.25s var(--ui-ease), box-shadow 0.25s var(--ui-ease);
+  --tag-photo:clamp(72px,22vw,96px);
+  --tag-edge:var(--ui-ticket-border);
+  --tag-divider:var(--tag-edge);
+  --tag-stroke:2px;
+  --tag-divider-stroke:1.5px;
+  --tag-ivory:var(--ui-ticket-ivory);
+  --tag-shadow:0 3px 10px var(--ui-ticket-shadow);
+  --tag-olive:color-mix(in srgb,var(--ui-green) 16%,color-mix(in srgb,var(--ui-gold) 14%,var(--ui-sand)));
+  display:flex; flex-direction:row; align-items:stretch; height:100%; box-sizing:border-box;
+  min-inline-size:0; min-block-size:108px;
+  border:var(--tag-stroke) solid var(--tag-edge); border-radius:14px;
+  background:var(--tag-ivory); color:var(--ui-ink); text-decoration:none;
+  box-shadow:var(--tag-shadow);
+  transition:transform .18s var(--ui-ease),border-color .2s var(--ui-ease),box-shadow .2s var(--ui-ease);
 }
-.card:hover { border-color: var(--ui-gold); box-shadow: var(--ui-shadow); }
-.card:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 3px; }
-
+@media (hover:hover) { .card:hover { --tag-edge:color-mix(in srgb,var(--ui-ticket-border) 80%,var(--ui-ink)); transform:translateY(-2px); box-shadow:0 4px 9px color-mix(in srgb,var(--ui-ticket-border) 28%,transparent); } }
+.card:active { transform:translateY(-1px); box-shadow:var(--ui-shadow); }
+.card:focus-visible { outline:2px solid var(--ui-gold); outline-offset:3px; }
 .media {
-  position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1;
-  background: var(--ui-sand) center / cover no-repeat; color: var(--ui-kicker);
+  position:relative; display:flex; align-items:center; justify-content:center;
+  flex:0 0 var(--tag-photo); inline-size:var(--tag-photo); block-size:var(--tag-photo);
+  align-self:center; margin-block:8px; margin-inline-start:8px; overflow:hidden;
+  border-radius:10px; background:var(--ui-sand); color:var(--ui-kicker);
 }
-.tags { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.tag { padding: 4px 12px; border-radius: var(--ui-pill); background: var(--ui-gold); color: var(--ui-ink); font-size: 12px; font-weight: 700; }
-.tagSale { background: var(--ui-green-deep); color: var(--ui-white); }
-
-.body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
-.store { overflow: hidden; font-size: 13px; color: var(--ui-ink-muted); text-overflow: ellipsis; white-space: nowrap; }
+.body {
+  display:flex; flex:1 1 0; flex-direction:column; justify-content:center;
+  min-inline-size:0; gap:4px; padding-block:10px; padding-inline:9px;
+}
+.store { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--ui-ink-muted); line-height:1.6; }
 .name {
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  min-height: 3.2em; font-size: 16px; font-weight: 700; line-height: 1.6;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  overflow-wrap:anywhere; font-size:15px; font-weight:700; line-height:1.5; color:var(--ui-ink);
 }
-.foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; }
-.price { font-size: 18px; font-weight: 700; color: var(--ui-green-deep); }
-.price small { margin-inline-start: 4px; font-size: 13px; font-weight: 600; color: var(--ui-ink-muted); }
-.compare { margin-inline-start: 8px; font-size: 13px; font-weight: 400; color: var(--ui-ink-muted); text-decoration: line-through; }
-.rating { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ui-ink-muted); }
-.rating svg { color: var(--ui-gold); }
-
+.excerpt { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:12px; line-height:1.45; color:var(--ui-ink-muted); }
+.tags { display:flex; flex-wrap:wrap; align-items:center; gap:3px; min-inline-size:0; }
+.tag { max-inline-size:100%; overflow-wrap:anywhere; padding:2px 6px; border-radius:var(--ui-pill); background:var(--ui-gold); color:var(--ui-ink); font-size:10px; font-weight:600; line-height:1.45; }
+.tagSale {
+  position:absolute; inset-block-start:4px; inset-inline-start:4px;
+  z-index:1; inline-size:max-content; max-inline-size:calc(100% - 8px); box-sizing:border-box;
+  padding:2px 5px; border:1px solid var(--ui-card); border-radius:var(--ui-pill);
+  background:var(--ui-terracotta); color:var(--ui-white); font-size:10px;
+  font-weight:700; text-align:center; line-height:1.4; overflow-wrap:anywhere;
+}
+.rating { display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--ui-ink-muted); line-height:1.4; }
+.rating svg { color:var(--ui-gold); flex:none; }
+.foot {
+  position:relative; flex:0 0 clamp(76px,23vw,108px); min-inline-size:0; box-sizing:border-box;
+  display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px;
+  padding:10px 5px; border-inline-start:var(--tag-divider-stroke) dashed var(--tag-divider); text-align:center;
+}
+.foot::before,.foot::after {
+  content:""; position:absolute; inset-inline-start:calc(-6px - var(--tag-divider-stroke) / 2); inline-size:12px; block-size:7px;
+  box-sizing:border-box; border:var(--tag-stroke) solid var(--tag-edge);
+  background:var(--ui-sand); pointer-events:none;
+}
+.foot::before { inset-block-start:calc(-1 * var(--tag-stroke)); border-block-start:0; border-radius:0 0 8px 8px; }
+.foot::after { inset-block-end:calc(-1 * var(--tag-stroke)); border-block-end:0; border-radius:8px 8px 0 0; }
+.price { box-sizing:border-box; min-inline-size:0; max-inline-size:100%; font-size:19px; font-weight:700; color:var(--ui-ink); font-variant-numeric:tabular-nums; line-height:1.25; overflow-wrap:anywhere; }
+.price small { margin-inline-start:3px; font-size:11px; font-weight:600; color:var(--ui-ink-muted); white-space:nowrap; }
+.compare { max-inline-size:100%; font-size:11px; color:var(--ui-ink-muted); text-decoration:line-through; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.compare small { font-size:inherit; white-space:nowrap; }
+/* Only a genuine price reduction switches to the offer ticket. */
+.saleCard .foot {
+  gap:3px; padding-block:7px;
+  background:var(--ui-terracotta-wash);
+  border-start-end-radius:12px; border-end-end-radius:12px;
+}
+.saleCard .compare { text-decoration-color:var(--ui-terracotta); text-decoration-thickness:1.5px; }
+.saleCard .price {
+  box-sizing:border-box; padding:4px 7px; border-radius:var(--ui-pill);
+  background:var(--ui-terracotta); color:var(--ui-white);
+}
+.saleCard .price small { color:var(--ui-white); }
+.stock { min-inline-size:0; max-inline-size:100%; box-sizing:border-box; font-size:11px; font-weight:600; line-height:1.5; padding:4px 7px; border-radius:var(--ui-pill); color:var(--ui-green-deep); background:var(--tag-olive); overflow-wrap:anywhere; }
+.stockOut { color:var(--ui-danger); background:var(--ui-danger-bg); }
 .fav {
-  position: absolute; top: 8px; inset-inline-end: 8px; display: inline-flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--ui-border);
-  background: var(--ui-card); color: var(--ui-ink-muted); cursor: pointer; z-index: 1;
-  transition: color 0.2s var(--ui-ease), border-color 0.2s var(--ui-ease);
+  position:absolute; inset-block-start:4px; inset-inline-start:4px; z-index:1;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:44px; height:44px; padding:0; border-radius:50%; border:0; background:transparent;
+  color:var(--ui-ink-muted); cursor:pointer;
+  transition:color .2s var(--ui-ease);
 }
-.fav:hover { border-color: var(--ui-gold); color: var(--ui-ink); }
-.favOn { color: var(--ui-danger); }
-.fav:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
-
-.skeleton { overflow: hidden; border-radius: 20px; border: 1px solid var(--ui-border); background: var(--ui-card); }
-.skeletonBody { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 18px; }
-@media (prefers-reduced-motion: reduce) { .card, .fav { transition: none; } }
-
-/* Compact mobile typography — preserve desktop and touch targets. */
-@media (max-width: 767px) {
-  .body { padding: 10px; gap: 4px; }
-  .name { font-size: 14px; font-weight: 500; }
-  .price { font-size: 16px; font-weight: 600; }
-  .store, .rating, .price small, .compare { font-size: 12px; }
-  .foot { flex-wrap: wrap; gap: 4px; }
+/* Keep the full 44px favorite target clear of the discount badge. */
+.saleCard + .fav { inset-block-start:auto; inset-block-end:4px; }
+.fav::before { content:""; position:absolute; inset:7px; border-radius:50%; background:var(--ui-card); border:1px solid var(--ui-border); pointer-events:none; }
+.fav svg { position:relative; width:16px; height:16px; pointer-events:none; }
+.fav:hover { color:var(--ui-ink); }
+.favOn { color:var(--ui-danger); }
+.fav:focus-visible { outline:2px solid var(--ui-gold); outline-offset:1px; }
+.skeleton { display:flex; align-items:center; min-inline-size:0; min-block-size:108px; overflow:hidden; border-radius:14px; border:2px solid var(--ui-ticket-border); background:var(--ui-ticket-ivory); padding:8px; box-sizing:border-box; }
+.skeleton > :first-child { flex:0 0 80px; inline-size:80px !important; block-size:80px !important; height:80px !important; border-radius:10px !important; }
+.skeletonBody { display:flex; flex:1; min-inline-size:0; flex-direction:column; gap:8px; padding:8px; }
+@media (min-width:768px) {
+ .card { --tag-photo:94px; min-block-size:116px; }
+ .body { padding-inline:12px; }
+ .name { font-size:16px; }
+ .store,.rating { font-size:12px; }
+ .price { font-size:20px; }
+ .stock,.tag { font-size:11px; }
 }
+@media (prefers-reduced-motion:reduce) { .card,.fav { transition:none; } .card:hover,.card:active { transform:none; } }
 
-.stock { font-size:12px; color:var(--ui-ink-muted); line-height:1.5; }
+/* Quick add is a sibling of the product link, never a nested interactive element. */
+.wrap { display:flex; flex-direction:column; }
+.ticket { position:relative; display:flex; flex:1 1 auto; min-inline-size:0; }
+.ticket .card { flex:1 1 auto; inline-size:100%; height:auto; }
+.withQuickAdd .foot { padding-block-end:50px; }
+.quickAdd {
+  position:absolute; z-index:2; inset-inline-end:4px; inset-block-end:4px;
+  inline-size:calc(clamp(76px,23vw,108px) - 8px); min-block-size:44px;
+  display:flex; align-items:center; justify-content:center;
+  box-sizing:border-box; padding:3px; border:0; border-radius:10px; background:transparent;
+  color:var(--ui-green-deep); font:inherit; cursor:pointer;
+}
+.quickFace {
+  display:flex; align-items:center; justify-content:center; gap:3px;
+  inline-size:100%; min-block-size:30px; padding:3px;
+  box-sizing:border-box; border:1px solid var(--ui-ticket-border);
+  border-radius:var(--ui-pill); background:var(--ui-ticket-ivory);
+  font-size:11px; font-weight:600; line-height:1.35;
+}
+.quickFace svg { flex:none; }
+.quickAdd:focus-visible { outline:2px solid var(--ui-green); outline-offset:1px; }
+.quickAdd:not(:disabled):hover .quickFace { background:var(--ui-sand); }
+.quickAdded .quickFace, .quickAdded:not(:disabled):hover .quickFace {
+  background:var(--ui-green-deep); color:var(--ui-white); border-color:var(--ui-green-deep);
+}
+.quickAdd:disabled { cursor:not-allowed; opacity:.55; }
+.quickAdd[aria-busy="true"] { cursor:progress; }
+.quickMessage { display:block; padding:4px 6px; font-size:12px; line-height:1.6; color:var(--ui-ink-muted); overflow-wrap:anywhere; }
+.quickLive { position:absolute; inline-size:1px; block-size:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* An English ticket keeps its proportions even if it is the only result. */
+.englishTicket {
+  --english-ticket-foot:clamp(94px,26vw,117px);
+  inline-size:100%;
+  max-inline-size:440px;
+  justify-self:start;
+}
+.englishTicket .foot { flex-basis:var(--english-ticket-foot); }
+.englishTicket .quickAdd { inline-size:calc(var(--english-ticket-foot) - 8px); }
+@media (max-width:420px) {
+  .englishTicket { --english-ticket-foot:clamp(88px,26vw,104px); }
+  .englishTicket .card { --tag-photo:clamp(59px,19vw,78px); }
+  .englishTicket .media { margin-inline-start:6px; }
+  .englishTicket .body { padding-inline:7px; }
+  .englishTicket .price { font-size:16px; }
+  .englishTicket .name { font-size:14px; }
+}

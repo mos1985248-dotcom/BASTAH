@@ -1,7 +1,7 @@
 import s from "./market.module.css";
 
 // Same mobile entrance for home and marketplace.
-export default function MobileHeritageGate() {
+export default function MobileHeritageGate({ welcome = "حيّاك في ممشى بسطاتنا" }: { welcome?: string } = {}) {
   return (
       <div className={s.heritageGate}>
         <svg viewBox="0 0 360 146" className={s.gateArt} aria-hidden="true" focusable="false">
@@ -17,7 +17,7 @@ export default function MobileHeritageGate() {
           </g>)}
           <path d="M118 44v25M242 44v25" className={s.gateChains}/>
         </svg>
-        <div className={s.welcomeSign}>حيّاك في ممشى بسطاتنا</div>
+        <div className={s.welcomeSign}>{welcome}</div>
       </div>
   );
 }

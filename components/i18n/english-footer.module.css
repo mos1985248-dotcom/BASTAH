@@ -1,0 +1,23 @@
+.footer { --footer-cream:#fff9ee; --footer-gold:#efd29c; --footer-muted:#e1e8dd; color:var(--footer-cream); background:var(--ui-green-deep); border-block-start:3px solid var(--ui-gold); }
+.inner,.bottom { width:var(--page-frame); margin-inline:auto; }
+.inner { display:grid; grid-template-columns:minmax(210px,1fr) minmax(0,3.1fr); gap:clamp(28px,4vw,64px); padding-block:clamp(34px,4.5vw,64px); }
+.brandLink { display:inline-flex; align-items:center; gap:14px; max-width:100%; color:var(--footer-cream); font:650 clamp(23px,2vw,30px)/1.16 var(--display-font); }
+.badge { display:grid; flex:none; place-items:center; width:66px; height:66px; border:1px solid #ddb879; border-radius:15px; background:#fff6e5; box-shadow:0 3px 12px rgb(0 0 0 / 18%); }
+.badge img { display:block; object-fit:contain; }
+.brand p { max-width:31ch; margin:14px 0 0; color:var(--footer-muted); font-size:15px; line-height:1.65; }
+.groups { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(18px,2vw,32px); }
+.group h2 { margin:0 0 12px; color:var(--footer-gold); font-size:16px; font-weight:650; line-height:1.4; }
+.group ul { margin:0; padding:0; list-style:none; }
+.group a,.social a { display:inline-flex; align-items:center; min-height:32px; color:var(--footer-cream); font-size:14px; line-height:1.45; }
+.group a:hover,.social a:hover { color:var(--footer-gold); text-decoration:underline; text-underline-offset:4px; }
+.footer a:focus-visible { outline:2px solid var(--footer-gold); outline-offset:3px; }
+.bottom { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 24px; border-block-start:1px solid rgb(239 210 156 / 34%); padding-block:18px; color:var(--footer-muted); }
+.bottom small { flex-basis:100%; min-width:0; font-size:13px; text-align:center; }
+.social { display:flex; flex-wrap:wrap; gap:0 18px; }
+@media(min-width:901px) {
+  .bottom { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+  .bottom small { grid-column:2; }
+  .bottom > .social { grid-column:3; justify-self:end; max-width:100%; justify-content:flex-end; }
+}
+@media(max-width:900px) { .inner { grid-template-columns:minmax(0,1fr); } .brand p { max-width:45ch; } }
+@media(max-width:600px) { .groups { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 18px; } .group h2 { margin-bottom:4px; } .group a,.social a { min-height:40px; } }

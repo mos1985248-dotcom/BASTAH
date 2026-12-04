@@ -5,6 +5,8 @@ import { t } from "@/theme";
 export interface HomeStore {
   id: string;
   nameAr: string;
+  nameEn?: string | null;
+  shortDescEn?: string | null;
   slug: string;
   logo: string | null;
   coverImage: string | null;

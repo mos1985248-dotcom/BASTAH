@@ -15,6 +15,7 @@ export interface StorePublicInfo {
   paymentMethods: string[];
 
   storyAr: string | null;
+  storyEn?: string | null;
   storyTags: string[];
 
   videoUrl: string | null;
@@ -29,6 +30,8 @@ export interface StorePublicInfo {
 export interface StoreDetail {
   id: string;
   sections: { id: string; name: string }[];
+  /** Optional public category labels, only for storefront presentation. */
+  categories?: { category: { slug: string; nameAr: string } }[];
 
   nameAr: string;
   nameEn: string | null;
@@ -85,6 +88,7 @@ export interface StoreReview {
 
   product: {
     nameAr: string;
+    nameEn?: string | null;
   } | null;
 }
 

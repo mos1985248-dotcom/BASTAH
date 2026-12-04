@@ -8,6 +8,7 @@ import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import { useCurrentUser } from "@/app/providers";
 import NavTopBar from "./NavTopBar";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import NavLinks from "./NavLinks";
 import MobileNav from "./MobileNav";
 import NavAuthArea from "./NavAuthArea";
@@ -88,6 +89,7 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
         {/* البحث (التابلت والكمبيوتر) */}
         <div className={s.search}>
           <SearchBar value={search} onChange={setSearch} onSubmit={submitSearch} />
+          <LanguageSwitch className={s.desktopLanguage} showIcon />
         </div>
 
         {/* زر البحث (الجوال) */}
@@ -106,7 +108,7 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
           <NavIconLinks {...counts} />
           {user && (
             <span className={s.bellWrap}>
-              <NotificationBell userId={user.id} />
+              <NotificationBell key={user.id} userId={user.id} />
             </span>
           )}
           <NavAuthArea user={user} loading={loading} />

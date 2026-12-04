@@ -1,10 +1,11 @@
 // components/home/HeroCopy.tsx
 import { t } from "@/theme";
+import motion from "./hero-motion.module.css";
 import s from "./hero.module.css";
 
 export default function HeroCopy({ showStartStore }: { showStartStore: boolean }) {
   return (
-    <div className={s.copy}>
+    <div className={`${s.copy} ${motion.sequence}`}>
       <h1 id="home-hero-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
         بسطة مارت..{" "}
         <span className={s.titleAccent}>سوقنا يجمعنا</span>

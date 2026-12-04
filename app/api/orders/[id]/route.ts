@@ -49,14 +49,14 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
     const user = await requireUser(); timing.mark("auth");
     if(req.nextUrl.searchParams.get("view")==="receipt") {
       const isAdmin=user.role==="ADMIN"||user.role==="SUPER_ADMIN";
-      const order=await prisma.order.findFirst({where:{id:params.id,...(isAdmin?{}:{OR:[{buyerId:user.id},{store:{userId:user.id}}]})},select:{buyerId:true,orderNumber:true,status:true,paymentStatus:true,paymentMethod:true,fulfillmentMethod:true,subtotal:true,shippingCost:true,codFee:true,discountAmount:true,taxAmount:true,total:true,shippingCity:true,shippingAddress:true,bankTransferSubmittedAt:true,items:{select:{nameAr:true,quantity:true,total:true,image:true}},store:{select:{nameAr:true,slug:true,city:true,region:true,latitude:true,longitude:true,subscription:{select:{bankTransferIban:true,bankTransferAccountHolder:true,bankTransferBankName:true}}}}}});
+      const order=await prisma.order.findFirst({where:{id:params.id,...(isAdmin?{}:{OR:[{buyerId:user.id},{store:{userId:user.id}}]})},select:{buyerId:true,orderNumber:true,status:true,paymentStatus:true,paymentMethod:true,fulfillmentMethod:true,subtotal:true,shippingCost:true,codFee:true,discountAmount:true,taxAmount:true,total:true,shippingCity:true,shippingAddress:true,bankTransferSubmittedAt:true,items:{select:{nameAr:true,nameEn:true,quantity:true,total:true,image:true}},store:{select:{nameAr:true,nameEn:true,slug:true,city:true,region:true,latitude:true,longitude:true,subscription:{select:{bankTransferIban:true,bankTransferAccountHolder:true,bankTransferBankName:true}}}}}});
       if(!order)return NextResponse.json({error:"الطلب غير موجود"},{status:404});
       const {buyerId,store,fulfillmentMethod,...receipt}=order;
       const buyer=buyerId===user.id;
       const bankAccount=buyer&&order.paymentMethod==="BANK_TRANSFER"&&order.paymentStatus==="PENDING"?{iban:store.subscription?.bankTransferIban??null,accountHolder:store.subscription?.bankTransferAccountHolder??null,bankName:store.subscription?.bankTransferBankName??null}:undefined;
       const pickupInfo=buyer&&fulfillmentMethod==="PICKUP"?{city:store.city,region:store.region,latitude:store.latitude,longitude:store.longitude}:undefined;
       timing.mark("receipt");
-      return NextResponse.json({order:{...receipt,store:{nameAr:store.nameAr,slug:store.slug},bankAccount,pickupInfo}},{headers:timing.headers()});
+      return NextResponse.json({order:{...receipt,fulfillmentMethod,store:{nameAr:store.nameAr,nameEn:store.nameEn,slug:store.slug},bankAccount,pickupInfo}},{headers:timing.headers()});
     }
     const { order, isOwnerBuyer, isOwnerSeller } = await getOrderWithAccessCheck(params.id, user.id, user.role);
     if (!order) return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
@@ -296,8 +296,8 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       createNotification({
         userId: order.buyerId,
         type: "ORDER",
-        titleAr: "طلبك في الطريق إليك! 🚚",
-        bodyAr: `طلبك ${order.orderNumber} شُحن — ${trackingNumber ? `رقم التتبع: ${trackingNumber}` : "ترقّبيه قريباً"}`,
+        titleAr: "طلبك في الطريق إليك",
+        bodyAr: `شُحن طلبك ${order.orderNumber}.${trackingNumber ? ` رقم التتبع: ${trackingNumber}` : ""}`,
         data: { orderId: order.id, trackingNumber: trackingNumber ?? null },
       }).catch(() => {});
     }
@@ -305,8 +305,8 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
       createNotification({
         userId: order.buyerId,
         type: "ORDER",
-        titleAr: "تم توصيل طلبك! 📦",
-        bodyAr: `طلبك ${order.orderNumber} وصل بنجاح — شاركينا رأيك بتقييم المنتج`,
+        titleAr: "تم توصيل طلبك",
+        bodyAr: `وصل طلبك ${order.orderNumber}. يمكنك مشاركة رأيك من صفحة المنتج.`,
         data: { orderId: order.id },
       }).catch(() => {});
     }

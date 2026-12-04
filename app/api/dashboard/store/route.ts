@@ -9,7 +9,7 @@ export async function GET() {
     if (!user.store) return NextResponse.json({ error: "لا توجد بسطة مرتبطة بحسابك" }, { status: 403 });
     const store = await prisma.store.findFirst({
       where: { id: user.store.id, userId: user.id },
-      select: { nameAr: true, slug: true, shortDesc: true, logo: true, coverImage: true, whatsapp: true, city: true,
+      select: { nameAr: true, nameEn: true, slug: true, shortDesc: true, logo: true, coverImage: true, whatsapp: true, city: true,
         latitude: true, longitude: true, pickupEnabled: true,
         publicInfo: { select: { storyAr: true, videoUrl: true, storyTags: true, workingHours: true, licenseNumber: true, deliveryPartner: true, paymentMethods: true, returnPolicyDays: true } },
         subscription: { select: { plan: true, status: true } } },

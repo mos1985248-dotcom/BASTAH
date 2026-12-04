@@ -1,39 +1,52 @@
 // components/store/StoreHero.tsx
 "use client";
+import { useEffect } from "react";
+import { api } from "@/lib/api-client";
+import { displayCity } from "@/lib/i18n/catalog-en";
+import { displayStoreName, displayStoreNameLanguage } from "@/lib/i18n/store-name-en";
 import { BadgeCheck, MapPin, Play, Truck } from "lucide-react";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import { useStoreFollow } from "@/hooks/useStoreFollow";
 import { yearsActiveFrom } from "@/lib/store-helpers";
+import { storeBioLabel } from "@/lib/store-bio-label";
+import { storeLocalLabel } from "@/lib/store-local-label";
 import StoreInfoGrid from "./StoreInfoGrid";
 import StoreHeroActions from "./StoreHeroActions";
 import type { StoreDetail } from "./types";
 import s from "./hero.module.css";
 import { resolveStoreVideo } from "@/lib/store-video";
 
-export default function StoreHero({ store }: { store: StoreDetail }) {
+export default function StoreHero({ store, english = false }: { store: StoreDetail; english?: boolean }) {
   const { following, followers, busy, toggle } = useStoreFollow(
     store.slug,
     !!store.isFollowing,
     store.totalFollowers,
-    `/store/${store.slug}`,
+    english ? `/en/store/${encodeURIComponent(store.slug)}` : `/store/${store.slug}`,
+    english,
   );
+  useEffect(() => {
+    if (english) api.post(`/api/stores/${encodeURIComponent(store.slug)}/visit${window.location.search}`, {}).catch(() => {});
+  }, [english, store.slug]);
+  const name = english ? displayStoreName(store) : store.nameAr;
   const years = yearsActiveFrom(store.createdAt);
-  const initial = store.nameAr.trim().charAt(0);
+  const initial = name.trim().charAt(0);
   const info = store.publicInfo;
+  const bioLabel = storeBioLabel(store);
+  const localLabel = storeLocalLabel(store);
   const video = resolveStoreVideo(info?.videoUrl);
 
   const stats: { value: string; label: string }[] = [
-    { value: String(store.totalProducts), label: "منتج" },
-    { value: `${store.totalOrders}+`, label: "طلب مكتمل" },
+    { value: String(store.totalProducts), label: english ? "Products" : "منتج" },
+    { value: `${store.totalOrders}+`, label: english ? "Completed orders" : "طلب مكتمل" },
     ...(store.totalReviews > 0
-      ? [{ value: store.avgRating.toFixed(1), label: `${store.totalReviews} مراجعة` }]
+      ? [{ value: store.avgRating.toFixed(1), label: english ? `${store.totalReviews} reviews` : `${store.totalReviews} مراجعة` }]
       : []),
-    { value: String(followers), label: "متابع" },
+    { value: String(followers), label: english ? "Followers" : "متابع" },
   ];
 
   return (
-    <section className={s.section} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
+    <section className={s.section} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth, direction: "inherit" }}>
       <div className={s.frame}>
         <div className={s.awning} aria-hidden="true" />
         <div className={s.cover} style={store.coverImage ? { backgroundImage: `url(${store.coverImage})` } : undefined} aria-hidden="true">
@@ -46,35 +59,43 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
           </span>
 
           <div className={s.identity}>
-            <h1 className={s.name} style={{ fontFamily: t.typography.fontFamily.display }}>
-              {store.nameAr}
-              {store.isVerified && <BadgeCheck size={24} strokeWidth={1.9} className={s.verified} aria-label="بسطة موثّقة" />}
+            <h1 id={english ? "english-shop-name" : undefined} className={s.name} style={english ? undefined : { fontFamily: t.typography.fontFamily.display }}>
+              <bdi lang={english ? displayStoreNameLanguage(store) : undefined}>{name}</bdi>
+              {store.isVerified && <BadgeCheck size={24} strokeWidth={1.9} className={s.verified} aria-label={english ? "Verified stall" : "بسطة موثّقة"} />}
             </h1>
+            {!english && <span className={s.nameOrnament} aria-hidden="true" />}
             <p className={s.meta}>
-              <span className={s.metaItem}>
-                <MapPin size={15} strokeWidth={1.9} aria-hidden="true" />
-                {store.city ?? "المملكة العربية السعودية"}
-                {store.region ? `، ${store.region}` : ""}
+              <span className={s.locationMeta}>
+                <span className={s.metaItem}>
+                  <MapPin size={15} strokeWidth={1.9} aria-hidden="true" />
+                  <bdi>{english ? (displayCity(store.city) || "Saudi Arabia") : (store.city ?? "المملكة العربية السعودية")}{store.region && (!english || store.region !== store.city) ? `${english ? ", " : "، "}${english ? displayCity(store.region) : store.region}` : ""}</bdi>
+                </span>
+                <bdi className={s.localLabel}>{english ? "Local Saudi stall" : localLabel}</bdi>
               </span>
               <span className={s.metaItem}>
                 <Truck size={15} strokeWidth={1.9} aria-hidden="true" />
-                يشحن إلى {info?.shippingCoverage ?? "كل مناطق المملكة"}
+                {english ? <>Ships to <bdi>{info?.shippingCoverage === "كل المملكة" ? "all Saudi regions" : info?.shippingCoverage || "eligible locations"}</bdi></> : <>يشحن إلى {info?.shippingCoverage ?? "كل مناطق المملكة"}</>}
               </span>
-              {years > 0 && <span>نشط منذ {years} {years === 1 ? "سنة" : "سنوات"}</span>}
+              {years > 0 && <span>{english ? `Active for ${years} ${years === 1 ? "year" : "years"}` : `نشط منذ ${years} ${years === 1 ? "سنة" : "سنوات"}`}</span>}
               {video && (
                 <a href="#store-story-video" className={s.metaItem}>
                   <Play size={14} strokeWidth={1.9} aria-hidden="true" />
-                  جولة بالفيديو
+                  {english ? "Video tour" : "جولة بالفيديو"}
                 </a>
               )}
             </p>
-            {store.shortDesc && <p className={s.desc}>{store.shortDesc}</p>}
+            {store.shortDesc?.trim() && (
+              <div className={s.bio}>
+                <span className={s.bioBadge}>{english ? "From the seller" : bioLabel}</span>
+                <p className={s.desc} dir="auto" lang={english && /\p{Script=Arabic}/u.test(store.shortDesc) ? "ar" : undefined}>{store.shortDesc}</p>
+              </div>
+            )}
           </div>
 
-          <StoreHeroActions store={store} following={following} busy={busy} onToggleFollow={toggle} />
+          <StoreHeroActions english={english} store={store} following={following} busy={busy} onToggleFollow={toggle} />
         </div>
 
-        <StoreInfoGrid store={store} />
+        <StoreInfoGrid english={english} store={store} />
 
         <ul className={s.stats}>
           {stats.map((st) => (

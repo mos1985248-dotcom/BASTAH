@@ -1,0 +1,21 @@
+header.walkwayHeading {
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  text-align:center; margin-block-end:clamp(16px,2vw,24px);
+}
+header.walkwayHeading > p { margin:0; max-inline-size:48ch; }
+header.walkwayHeading > a { justify-content:center; margin-block-start:4px; }
+section.sellerPlans {
+  padding-block-start:clamp(16px,2.4vw,30px);
+  border-block-start:1px solid var(--ui-border);
+}
+.plansCompare {
+  display:inline-flex; align-items:center; gap:8px; min-block-size:44px;
+  margin-block-start:16px; color:var(--ui-green-deep); font-weight:650;
+}
+section.sellerPlans .plansCompare { text-decoration:underline; text-underline-offset:.25em; }
+
+.moreCategoryMedia {
+  display: grid;
+  place-items: center;
+  color: var(--ui-green-deep);
+}

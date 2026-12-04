@@ -3,6 +3,7 @@
 export interface EditableStoreData {
   slug: string;
   nameAr: string;
+  nameEn: string | null;
   shortDesc: string | null;
   logo: string | null;
   coverImage: string | null;
@@ -23,6 +24,7 @@ export interface EditableStoreData {
 
 export interface SettingsForm {
   nameAr: string;
+  nameEn: string;
   shortDesc: string;
   logo: string;
   coverImage: string;

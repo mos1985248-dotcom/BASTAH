@@ -114,11 +114,11 @@ function ProductEditor({ id }: { id: string }) {
         nameAr: form.nameAr,
         categoryId: form.categoryId && form.categoryId !== product?.categoryId ? form.categoryId : undefined,
         storeSectionId: form.storeSectionId === (product?.storeSectionId ?? "") ? undefined : form.storeSectionId || null,
-        nameEn: form.nameEn || undefined,
+        nameEn: form.nameEn.trim(),
         price: Number(form.price),
         quantity: hasVariants || form.quantity === lastLoadedQuantity.current ? undefined : Number(form.quantity),
         shortDescAr: form.shortDescAr || undefined,
-        shortDescEn: form.shortDescEn || undefined,
+        shortDescEn: form.shortDescEn.trim(),
       });
       if (pricing) {
         setSavedPricing({ input: pricing, updatedAt: savedPricing?.updatedAt ?? "" });

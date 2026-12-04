@@ -41,6 +41,11 @@ export async function GET(_req: NextRequest, { params: routeParams }: Params) {
         totalFollowers: true,
         createdAt: true,
         publicInfo: true,
+        // Public classification labels for the bio badge only; no write or policy changes.
+        categories: {
+          where: { category: { isActive: true } },
+          select: { category: { select: { slug: true, nameAr: true } } },
+        },
         sections: {
           where: { products: { some: { status: "ACTIVE" } } },
           orderBy: [{ position: "asc" }, { id: "asc" }],

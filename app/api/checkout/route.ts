@@ -173,6 +173,7 @@ export async function POST(req: NextRequest) {
               productId: item.productId,
               variantId: item.variantId,
               nameAr: item.nameAr,
+              nameEn: item.nameEn,
               image: item.image ?? null,
               price: item.unitPrice,
               quantity: item.quantity,
@@ -289,7 +290,7 @@ export async function POST(req: NextRequest) {
     // ── خارج المعاملة: استدعاء Moyasar (HTTP خارجي، لا نُبقي قفل DB له) ──
     try {
       const secretKey = decryptSecret(subscription.merchantMoyasarSecretKeyEnc!);
-      const returnUrls = merchantReturnUrls(order.id);
+      const returnUrls = merchantReturnUrls(order.id,undefined,undefined,parsed.data.locale??"ar");
       const invoice = await createMoyasarInvoice({
         secretKey,
         amountHalalas: toHalalas(order.total),

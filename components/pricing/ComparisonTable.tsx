@@ -1,10 +1,9 @@
 // components/pricing/ComparisonTable.tsx
 // مقارنة تفصيلية بين الباقات. كل صف من حقل فعلي في SubscriptionPlanConfig (عبر GET /api/subscription/plans)،
 // فلا يظهر ما لا تنفّذه الباقة. الحقل الغائب يظهر «غير متوفر» لا قيمة مختلقة.
-import { formatPlatformCopy } from "@/lib/brand";
 import { Check, Minus } from "lucide-react";
 import type { CSSProperties } from "react";
-import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, type PlanConfig } from "./plan-types";
 import p from "./pricing.module.css";
 
 type Row =
@@ -68,7 +67,7 @@ export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[
               <th scope="col" className={p.corner}>الميزة</th>
               {plans.map((pl) => (
                 <th key={pl.plan} scope="col" className={`${p.colHead} ${pl.badgeAr ? p.hotCol : ""}`}>
-                  <span className={p.colName}>{formatPlatformCopy(pl.nameAr)}</span>
+                  <span className={p.colName}>{publicPlanNameAr(pl)}</span>
                   <span className={p.colPrice}>{price(pl)}</span>
                 </th>
               ))}

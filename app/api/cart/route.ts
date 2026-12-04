@@ -21,11 +21,11 @@ const CART_ITEM_SELECT = {
   id: true,
   quantity: true,
   variantId: true,
-  variant: { select: { id: true, nameAr: true, options: true, price: true, quantity: true, image: true } },
+  variant: { select: { id: true, nameAr: true, nameEn: true, options: true, price: true, quantity: true, image: true } },
   product: {
     select: {
-      id: true, nameAr: true, mainImage: true, price: true, quantity: true, status: true,
-      store: { select: { id: true, nameAr: true, slug: true, city: true, whatsapp: true, pickupEnabled: true, subscription: { select: { bankTransferEnabled: true } } } },
+      id: true, nameAr: true, nameEn: true, mainImage: true, price: true, quantity: true, status: true,
+      store: { select: { id: true, nameAr: true, nameEn: true, slug: true, city: true, whatsapp: true, pickupEnabled: true, subscription: { select: { bankTransferEnabled: true } } } },
     },
   },
 } as const;

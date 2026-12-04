@@ -2,17 +2,20 @@
 "use client";
 import { useState } from "react";
 import { Check, Heart, MessageCircle, Share2 } from "lucide-react";
+import { displayStoreName } from "@/lib/i18n/store-name-en";
 import { shareContent } from "@/lib/share";
 import type { StoreDetail } from "./types";
 import s from "./hero.module.css";
 
 export default function StoreHeroActions({
   store,
+  english = false,
   following,
   busy,
   onToggleFollow,
 }: {
   store: StoreDetail;
+  english?: boolean;
   following: boolean;
   busy: boolean;
   onToggleFollow: () => void;
@@ -20,7 +23,7 @@ export default function StoreHeroActions({
   const [shared, setShared] = useState(false);
 
   const handleShare = async () => {
-    const result = await shareContent({ title: store.nameAr, text: store.shortDesc ?? store.nameAr });
+    const result = await shareContent({ title: english ? displayStoreName(store) : store.nameAr, text: store.shortDesc ?? (english ? displayStoreName(store) : store.nameAr) });
     if (result === "copied") {
       setShared(true);
       setTimeout(() => setShared(false), 2000);
@@ -30,7 +33,7 @@ export default function StoreHeroActions({
   return (
     <div className={s.actions}>
       <a href="#products" className={`${s.btn} ${s.btnGold}`}>
-        تجوّل في البسطة
+        {english ? "Browse products" : "تجوّل في البسطة"}
       </a>
       <button
         type="button"
@@ -40,11 +43,11 @@ export default function StoreHeroActions({
         aria-pressed={following}
       >
         <Heart size={16} strokeWidth={1.9} fill={following ? "currentColor" : "none"} aria-hidden="true" />
-        {following ? "تتابع البسطة" : "تابع البسطة"}
+        {english ? (following ? "Following" : "Follow this stall") : following ? "تتابع البسطة" : "تابع البسطة"}
       </button>
       <button type="button" className={s.btn} onClick={handleShare}>
         {shared ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Share2 size={16} strokeWidth={1.9} aria-hidden="true" />}
-        {shared ? "تم نسخ الرابط" : "شارك البسطة"}
+        {english ? (shared ? "Link copied" : "Share stall") : shared ? "تم نسخ الرابط" : "شارك البسطة"}
       </button>
       {store.whatsapp && (
         <a
@@ -54,7 +57,7 @@ export default function StoreHeroActions({
           className={s.btn}
         >
           <MessageCircle size={16} strokeWidth={1.9} aria-hidden="true" />
-          واتساب
+          {english ? "WhatsApp" : "واتساب"}
         </a>
       )}
     </div>

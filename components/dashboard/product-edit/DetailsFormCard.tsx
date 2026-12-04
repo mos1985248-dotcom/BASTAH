@@ -53,22 +53,22 @@ export default function DetailsFormCard({
         </div>
         <MuniraDescriptionField label="وصف مختصر (عربي)" productName={form.nameAr} categoryId={form.categoryId} value={form.shortDescAr} onChange={v => onChange("shortDescAr", v)} disabled={saving || translating} />
 
-        <button type="button" className={`${s.cta} ${s.ghost}`} onClick={onTranslate} disabled={translating || !form.nameAr} style={{ alignSelf: "flex-start" }}>
+        <button type="button" className={`${s.cta} ${s.ghost}`} onClick={onTranslate} disabled={saving || translating || !form.nameAr.trim()} style={{ alignSelf: "flex-start" }}>
           {translating ? <Loader2 size={15} strokeWidth={1.9} aria-hidden="true" /> : <Sparkles size={15} strokeWidth={1.8} aria-hidden="true" />}
           {translating ? "جاري الترجمة بمنيرة..." : "ترجمة للإنجليزي تلقائياً (منيرة)"}
         </button>
 
         <div className={s.two}>
           <Field label="Product name (English)">
-            <input className={`${s.field} ${s.ltr}`} value={form.nameEn} onChange={(e) => onChange("nameEn", e.target.value)} />
+            <input className={`${s.field} ${s.ltr}`} dir="ltr" maxLength={150} value={form.nameEn} onChange={(e) => onChange("nameEn", e.target.value)} />
           </Field>
           <Field label="Short description (English)">
-            <textarea className={`${s.field} ${s.ltr}`} style={{ minHeight: 48, padding: "12px 14px" }} value={form.shortDescEn} onChange={(e) => onChange("shortDescEn", e.target.value)} rows={2} />
+            <textarea className={`${s.field} ${s.ltr}`} style={{ minHeight: 48, padding: "12px 14px" }} dir="ltr" maxLength={500} value={form.shortDescEn} onChange={(e) => onChange("shortDescEn", e.target.value)} rows={2} />
           </Field>
         </div>
 
         {children}
-        <button type="button" className={s.cta} onClick={onSave} disabled={saving}>
+        <button type="button" className={s.cta} onClick={onSave} disabled={saving || translating}>
           {saving ? "جاري الحفظ..." : "حفظ التعديلات"}
         </button>
       </div>

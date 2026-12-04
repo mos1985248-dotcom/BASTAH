@@ -12,7 +12,11 @@ const lineSchema = z.object({
   quantity: z.number().int().min(1).max(99),
   storeId: z.string().cuid(),
   storeName: z.string(),
+  storeNameAr: z.string().optional(),
+  storeNameEn: z.string().nullable().optional(),
   name: z.string(),
+  nameAr: z.string().optional(),
+  nameEn: z.string().nullable().optional(),
   image: z.string().nullable().optional(),
   maxQuantity: z.number().int().positive(),
 });
