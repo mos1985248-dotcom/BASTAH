@@ -6,7 +6,7 @@ import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 // على الجوال يظهر بند الشحن فقط لتجنّب التمرير الأفقي.
 const ITEMS: { Icon: LucideIcon; label: string; optional?: boolean }[] = [
   { Icon: Heart, label: "دعم الأسر المنتجة", optional: true },
-  { Icon: Truck, label: "توصيل آمن حسب المدن والمناطق المتاحة" },
+  { Icon: Truck, label: "توصيل داخل السعودية حسب التغطية" },
 ];
 
 export default function NavTopBar() {

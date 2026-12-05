@@ -96,7 +96,7 @@ export default function AboutClosing() {
                 textDecoration: "none",
               }}
             >
-              تسوّقي الآن
+              تصفّح السوق
             </a>
 
             <a

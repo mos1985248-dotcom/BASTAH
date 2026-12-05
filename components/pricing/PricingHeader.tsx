@@ -18,11 +18,11 @@ export default function PricingHeader({
     >
       <div className={styles.inner}>
         <h1 className={styles.title}>
-          اختر الباقة التي تناسب بسطتك
+          الباقات المتاحة لبسطتك
         </h1>
 
         <p className={styles.description}>
-          ابدأ مجانًا وطوّر بسطتك مع نمو أعمالك، دون عمولة على المبيعات.
+          بداية مجانية وخيارات تناسب نمو البسطة، دون عمولة على المبيعات.
         </p>
 
         <div
@@ -45,13 +45,13 @@ export default function PricingHeader({
               >
                 {opt === "monthly"
                   ? "شهري"
-                  : "سنوي (وفّري ٢٠٪)"}
+                  : "سنوي"}
               </button>
             );
           })}
         </div>
         <a href="#compare" className={styles.compareLink}>
-          قارن الباقات <ChevronDown size={15} strokeWidth={1.7} aria-hidden="true" />
+          مقارنة الباقات <ChevronDown size={15} strokeWidth={1.7} aria-hidden="true" />
         </a>
       </div>
     </section>

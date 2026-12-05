@@ -1,5 +1,6 @@
 // components/story/StoryExperience.tsx — «المتجر ليس مجرد قائمة منتجات».
 import Image from "next/image";
+import StoryImageDisclosure from "./StoryImageDisclosure";
 import { BookOpen, Film, Palette, History, type LucideIcon } from "lucide-react";
 import { EXPERIENCE } from "./story-content";
 import s from "./story.module.css";
@@ -13,6 +14,7 @@ export default function StoryExperience() {
         <div className={s.expTop}>
           <div className={s.media}>
             <Image src={EXPERIENCE.img.src} alt={EXPERIENCE.img.alt} fill sizes="(max-width: 900px) 100vw, 40vw" className={s.img} />
+            <StoryImageDisclosure src={EXPERIENCE.img.src} />
           </div>
 
           <div>

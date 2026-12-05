@@ -25,7 +25,7 @@ try {
     await page.goto(new URL("/pricing", base).href, { waitUntil: "domcontentloaded" });
     const intro = page.locator(".basita-pricing-header-section");
     const heading = intro.getByRole("heading", { level: 1 });
-    assert.equal((await heading.textContent()).trim(), "اختر الباقة التي تناسب بسطتك");
+    assert.equal((await heading.textContent()).trim(), "الباقات المتاحة لبسطتك");
     assert.equal(await intro.locator("svg:not(.lucide-chevron-down)").count(), 0);
     assert.equal(await heading.evaluate(el => getComputedStyle(el, "::before").content), "none");
     const cards = page.locator(".basita-pricing-grid-section");
@@ -33,7 +33,7 @@ try {
     assert.equal(await cards.getByText("جميع مزايا نمو", { exact: true }).count(), 1);
     await intro.getByRole("button", { name: /سنوي/ }).click();
     assert.equal(await intro.getByRole("button", { name: /سنوي/ }).getAttribute("aria-pressed"), "true");
-    await intro.getByRole("link", { name: "قارن الباقات" }).click();
+    await intro.getByRole("link", { name: "مقارنة الباقات" }).click();
     await page.waitForURL(url => url.hash === "#compare");
     const table = page.getByRole("table");
     for (const name of names) assert.equal(await table.getByRole("columnheader", { name: new RegExp("^" + name) }).count(), 1);

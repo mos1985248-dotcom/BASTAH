@@ -32,7 +32,7 @@ export default function StoryBlogCTARow({ startStoreHref }: { startStoreHref?: "
   const display = t.typography.fontFamily.display;
   return (
     <section
-      aria-label="قصتنا والمدونة وابدأ بسطتك"
+      aria-label="قصتنا والمدونة وفتح بسطة"
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
@@ -53,7 +53,7 @@ export default function StoryBlogCTARow({ startStoreHref }: { startStoreHref?: "
           <a href={startStoreHref} className={`${s.card} ${s.start}`}>
             <p className={s.kicker}>الباقة المجانية</p>
             <h3 className={`${s.title} ${s.startTitle}`} style={{ fontFamily: display }}>
-              ابدأ بسطتك مجانًا
+              فتح بسطة مجانًا
             </h3>
             <p className={s.text}>
               {startStoreHref === "/register"

@@ -251,7 +251,7 @@ export default function BlogPostForm({
             }}
             value={form.authorName}
             onChange={(e) => onChange({ authorName: e.target.value })}
-            placeholder="فريق بسطة مارت"
+            placeholder="بسطة مارت"
           />
         </div>
       </div>

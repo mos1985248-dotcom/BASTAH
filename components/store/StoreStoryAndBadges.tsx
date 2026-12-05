@@ -1,6 +1,6 @@
 // components/store/StoreStoryAndBadges.tsx
-// الشارات الثابتة تعكس قدرات المنصة الفعلية وليست ميزة خاصة بمتجر معيّن.
-import { BadgeCheck, Clock, Leaf, ShieldCheck, Store as StoreIcon, Tag, Truck, type LucideIcon } from "lucide-react";
+// الشارات تعرض التوثيق والوصف، لا وعودًا أو أرقامًا غير مقاسة.
+import { BadgeCheck, Store as StoreIcon, Tag, type LucideIcon } from "lucide-react";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import sec from "./sections.module.css";
@@ -9,12 +9,7 @@ import s from "./about.module.css";
 import StoreStoryVideo from "./StoreStoryVideo";
 import { resolveStoreVideo } from "@/lib/store-video";
 
-const PLATFORM_BADGES: { label: string; Icon: LucideIcon }[] = [
-  { label: "منتج سعودي", Icon: Leaf },
-  { label: "دفع آمن", Icon: ShieldCheck },
-  { label: "شحن آمن", Icon: Truck },
-  { label: "استجابة سريعة", Icon: Clock },
-];
+const unsupportedSignal = /سرعة الرد|استجابة سريعة|متوسط التجهيز|الأكثر (?:مبيع|طلب)|bestseller|most (?:popular|ordered)|response time|preparation time/i;
 
 export default function StoreStoryAndBadges({ store, english = false, localizedStory }: {
   store: StoreDetail;
@@ -27,9 +22,12 @@ export default function StoreStoryAndBadges({ store, english = false, localizedS
   const video = resolveStoreVideo(store.publicInfo?.videoUrl);
   const badges: { label: string; Icon: LucideIcon }[] = [
     ...(store.isVerified ? [{ label: english ? "Verified stall" : "بسطة موثّقة", Icon: BadgeCheck }] : []),
-    ...(store.publicInfo?.storyTags ?? []).map((label) => ({ label, Icon: Tag })),
-    ...(english ? [{ label: "Saudi products", Icon: Leaf }, { label: "Secure payment", Icon: ShieldCheck }, { label: "Safe delivery", Icon: Truck }] : PLATFORM_BADGES),
+    ...Array.from(new Set((store.publicInfo?.storyTags ?? []).map(label => label.trim())))
+      .filter(label => label && !unsupportedSignal.test(label)).map(label => ({ label, Icon: Tag })),
   ];
+
+  const hasStory = !!(translatedStory || original || image);
+  if (!hasStory && !video && !badges.length) return null;
 
   return (
     <section
@@ -37,8 +35,8 @@ export default function StoreStoryAndBadges({ store, english = false, localizedS
       className={sec.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth, direction: "inherit" }}
     >
-      <div className={`${s.story} ${video ? s.storyHasVideo : s.storyFull}`}>
-        <div className={s.storyCard}>
+      {(hasStory || video) && <div className={`${s.story} ${video && hasStory ? s.storyHasVideo : s.storyFull}`}>
+        {hasStory && <div className={s.storyCard}>
           {image && <div className={s.storyImage} role="img" aria-label={english ? "Photo from the stall" : `صورة من ${store.nameAr}`} style={{ backgroundImage: `url(${image})` }} />}
           <div className={s.storyBody}>
             <span className={s.storyCorner} aria-hidden="true" />
@@ -49,17 +47,17 @@ export default function StoreStoryAndBadges({ store, english = false, localizedS
               <details><summary>Read the seller’s original story</summary>
                 <p className={s.storyText} dir="auto" lang={/\p{Script=Arabic}/u.test(original) ? "ar" : undefined}>{original}</p>
               </details>
-            ) : <p className={s.storyText}>This stall has not shared its story yet.</p> : (
-              <p className={s.storyText} dir="auto">{store.publicInfo?.storyAr || "أهل البسطة لم يرووا حكايتهم بعد."}</p>
-            )}
+            ) : null : original ? (
+              <p className={s.storyText} dir="auto">{original}</p>
+            ) : null}
             <div className={s.storySeal} aria-hidden="true"><span /><i /><span /></div>
           </div>
-        </div>
+        </div>}
 
         {video && <StoreStoryVideo key={video.href} video={video} english={english} />}
-      </div>
+      </div>}
 
-        <div className={s.trust}>
+        {badges.length > 0 && <div className={s.trust}>
           <div className={s.trustHeading}>
             <span className={s.trustLogo} aria-hidden="true" style={store.logo ? { backgroundImage: `url(${store.logo})` } : undefined}>
               {!store.logo && <StoreIcon size={20} strokeWidth={1.7} />}
@@ -74,7 +72,7 @@ export default function StoreStoryAndBadges({ store, english = false, localizedS
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
     </section>
   );
 }

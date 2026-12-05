@@ -36,7 +36,7 @@ export default function BlogPostCard({ post }: { post: BlogPostSummary }) {
             </p>
           )}
           <p style={{ margin: `${t.spacing["2"]} 0 0`, fontSize: t.typography.fontSize.xs, color: t.colors.text.light }}>
-            {platformAuthorName(post.authorName)} {post.publishedAt && `· ${new Date(post.publishedAt).toLocaleDateString("ar-SA")}`}
+            {platformAuthorName(post.authorName)} {post.publishedAt && `· ${new Date(post.publishedAt).toLocaleDateString("ar-SA-u-nu-latn")}`}
           </p>
         </div>
       </div>

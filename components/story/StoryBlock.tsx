@@ -1,5 +1,6 @@
 // components/story/StoryBlock.tsx — كتلة «صورة + نص» تتبادل جهة الصورة، وتُرتَّب صورةً أولاً على الجوال.
 import Image from "next/image";
+import StoryImageDisclosure from "./StoryImageDisclosure";
 import type { StoryBlockData } from "./story-content";
 import s from "./story.module.css";
 
@@ -12,6 +13,7 @@ export default function StoryBlock({ block, index }: { block: StoryBlockData; in
         <div className={`${s.grid} ${reverse ? s.rev : ""}`}>
           <div className={s.media}>
             <Image src={block.img.src} alt={block.img.alt} fill sizes="(max-width: 900px) 100vw, 48vw" className={s.img} />
+            <StoryImageDisclosure src={block.img.src} />
           </div>
 
           <div>

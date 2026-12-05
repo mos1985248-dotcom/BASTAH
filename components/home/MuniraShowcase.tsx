@@ -18,9 +18,9 @@ import s from "./munira.module.css";
 
 const CAPABILITIES: { Icon: LucideIcon; label: string; mobile: string }[] = [
   { Icon: BarChart3, label: "تحليل الأداء والمبيعات", mobile: "كيف ماشية مبيعاتك؟" },
-  { Icon: ImageIcon, label: "تصميم صور احترافية", mobile: "رتّب صور منتجاتك" },
-  { Icon: PenLine, label: "كتابة وصف المنتجات", mobile: "اكتب وصف يشوّق" },
-  { Icon: Tag, label: "كتابة أسماء المنتجات", mobile: "اقترح أسماء لمنتجاتك" },
+  { Icon: ImageIcon, label: "توليد صور المنتجات، قريبًا", mobile: "توليد الصور، قريبًا" },
+  { Icon: PenLine, label: "كتابة وصف المنتجات", mobile: "وصف يساعد على عرض المنتج" },
+  { Icon: Tag, label: "كتابة أسماء المنتجات", mobile: "أسماء مقترحة للمنتجات" },
 ];
 
 export default function MuniraShowcase() {
@@ -44,7 +44,7 @@ export default function MuniraShowcase() {
                 </h2>
               </div>
             </div>
-            <p className={s.lead}><MerchantToolCopy desktop="مساعدتك الذكية في إدارة بسطتك ومتابعة مبيعاتك" mobile="منيرة مساعدتك الذكية كل يوم. تساعدك تكتب وصف يشوّق الزبون، وتقترح لك أسماء مرتّبة، وتنسّق صورك، وتخلّيك تتابع مبيعاتك بسهولة." /></p>
+            <p className={s.lead}><MerchantToolCopy desktop="مساعدتك الذكية في إدارة بسطتك ومتابعة مبيعاتك" mobile="مساعدة في كتابة أوصاف المنتجات واقتراح أسمائها ومتابعة المبيعات." /></p>
           </div>
 
           <ul className={s.chips} data-home-reveal-group>
@@ -57,7 +57,7 @@ export default function MuniraShowcase() {
           </ul>
 
           <button type="button" className={s.cta} onClick={() => document.getElementById("public-munira-launch")?.click()}>
-            اسأل منيرة
+            المساعدة مع منيرة
           </button>
         </div>
 

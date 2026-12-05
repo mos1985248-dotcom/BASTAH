@@ -1,5 +1,6 @@
 // components/story/StoryClosing.tsx — «هذه هي بسطة» + بطاقة ختامية بزرّي التسوق وبدء المتجر.
 import Image from "next/image";
+import StoryImageDisclosure from "./StoryImageDisclosure";
 import { CLOSING } from "./story-content";
 import s from "./story.module.css";
 
@@ -11,6 +12,7 @@ export default function StoryClosing() {
       <div className={s.wrap}>
         <div className={s.closeImg}>
           <Image src={CLOSING.img.src} alt={CLOSING.img.alt} fill sizes="(max-width: 1180px) 100vw, 1180px" className={s.img} />
+          <StoryImageDisclosure src={CLOSING.img.src} />
         </div>
 
         <div className={s.closeText}>

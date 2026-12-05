@@ -50,7 +50,7 @@ export default function MobileNav({ onNavigate }: { onNavigate: () => void }) {
             <Heart size={18} strokeWidth={1.7} aria-hidden="true" />المفضلة
           </a>
           <Link prefetch={false} href="/cart" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/cart") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/cart") ? "page" : undefined}>
-            <ShoppingCart size={18} strokeWidth={1.7} aria-hidden="true" />سلة التسوق
+            <ShoppingCart size={18} strokeWidth={1.7} aria-hidden="true" />السلة
           </Link>
         </div>
       </nav>

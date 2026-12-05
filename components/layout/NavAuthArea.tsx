@@ -79,7 +79,7 @@ export default function NavAuthArea({
         <div className={s.menu}>
           <a href={dashboardHref} onClick={() => setOpen(false)} className={s.menuItem}>
             {user.role === "SELLER" ? <Store size={16} strokeWidth={1.8} /> : <UserRound size={16} strokeWidth={1.8} />}
-            <span>{user.role === "SELLER" ? (user.store ? "بسطتك" : "افتح بسطتك") : "حسابي الشخصي"}</span>
+            <span>{user.role === "SELLER" ? (user.store ? "بسطتك" : "فتح بسطة") : "حسابي الشخصي"}</span>
           </a>
 
           {/* ⚠️ للتاجر تحديداً: /account هو أيضاً مكان زر "التبديل لحساب

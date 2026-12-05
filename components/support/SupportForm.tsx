@@ -43,16 +43,19 @@ export const supportCopy = {
 
 const categories = ["order", "billing", "stall", "technical", "other"] as const;
 export type SupportConfig = { slaText?: string | null; email?: string | null; whatsappNumber?: string | null };
-type SupportResponse = SupportConfig & { ticketNumber: string; replyChannel: "email" | "phone" };
+export type SupportResponse = SupportConfig & { ticketNumber: string; replyChannel: "email" | "phone" };
 type Props = {
   locale: SupportLocale;
   source?: "munira" | "public_support";
   transcript?: string;
   initialDescription?: string;
   onBusyChange?: (busy: boolean) => void;
+  onDescriptionChange?: (description: string) => void;
+  receipt?: SupportResponse | null;
+  onReceipt?: (receipt: SupportResponse) => void;
 };
 
-export default function SupportForm({ locale, source = "public_support", transcript = "", initialDescription = "", onBusyChange }: Props) {
+export default function SupportForm({ locale, source = "public_support", transcript = "", initialDescription = "", onBusyChange, onDescriptionChange, receipt, onReceipt }: Props) {
   const t = supportCopy[locale];
   const prefix = locale === "en" ? "/en" : "";
   const id = useId();
@@ -68,7 +71,8 @@ export default function SupportForm({ locale, source = "public_support", transcr
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState("");
-  const [submitted, setSubmitted] = useState<SupportResponse | null>(null);
+  const [localReceipt, setLocalReceipt] = useState<SupportResponse | null>(null);
+  const submitted = receipt ?? localReceipt;
   const [config, setConfig] = useState<SupportConfig>({});
   const [question, setQuestion] = useState("");
   const [lastQuestion, setLastQuestion] = useState("");
@@ -90,6 +94,12 @@ export default function SupportForm({ locale, source = "public_support", transcr
     return () => { current = false; };
   }, []);
 
+  function updateMessage(text: string) {
+    changedFromChat.current = true;
+    setMessage(text);
+    onDescriptionChange?.(text);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busyRef.current || submitted) return;
@@ -108,7 +118,7 @@ export default function SupportForm({ locale, source = "public_support", transcr
         website: hp.current?.value ?? "",
       });
       if (!result?.ticketNumber) throw new Error("missing support receipt");
-      setSubmitted(result); setMessage(""); setEmail(""); setPhone(""); setName(""); setOrder("");
+      setLocalReceipt(result); onReceipt?.(result); updateMessage(""); setEmail(""); setPhone(""); setName(""); setOrder("");
       setAcceptedTranscript(""); setConfirm(false);
     } catch (cause) {
       setError(cause instanceof ApiError && cause.status === 429 ? t.limited
@@ -138,8 +148,7 @@ export default function SupportForm({ locale, source = "public_support", transcr
     if (!text) return;
     setLastQuestion(text);
     if (!supportAnswer(text, locale) && !message.trim()) {
-      changedFromChat.current = true;
-      setMessage(text);
+      updateMessage(text);
     }
   }
 
@@ -152,31 +161,33 @@ export default function SupportForm({ locale, source = "public_support", transcr
       </form>
       {lastQuestion && <div className={s.guideResult} role="status">
         {answer ? <><p>{answer.text}</p><a href={answer.href}>{answer.label}</a></>
-          : <><p>{t.unknown}</p>{message !== lastQuestion && <button type="button" disabled={busy} className={s.button} onClick={() => { changedFromChat.current = true; setMessage(lastQuestion); }}>{t.useQuestion}</button>}</>}
+          : <><p>{t.unknown}</p>{message !== lastQuestion && <button type="button" disabled={busy} className={s.button} onClick={() => updateMessage(lastQuestion)}>{t.useQuestion}</button>}</>}
       </div>}
     </details>}
     <form className={s.form} aria-label={t.formLabel} aria-busy={busy} onSubmit={submit}>
       <div className={s.grid}>
-        <label className={s.field}>{t.category}
-          <select value={category} onChange={e => setCategory(e.target.value)} required disabled={busy}>
+        <div className={s.field}>
+          <label htmlFor={id + "-category"}>{t.category}</label>
+          <select id={id + "-category"} value={category} onChange={e => setCategory(e.target.value)} required disabled={busy}>
             <option value="" disabled>{t.select}</option>
             {categories.map((kind, i) => <option key={kind} value={kind}>{t.categories[i]}</option>)}
           </select>
-        </label>
+        </div>
         <label className={s.field}>{t.order}<input maxLength={64} dir="auto" value={order} onChange={e => setOrder(e.target.value)} disabled={busy} /></label>
         <label className={s.field}>{t.name}<input maxLength={100} autoComplete="name" dir="auto" value={name} onChange={e => setName(e.target.value)} disabled={busy} /></label>
-        <label className={s.field}>{t.method}
-          <select value={method} onChange={e => { setMethod(e.target.value === "phone" ? "phone" : "email"); setError(""); }} disabled={busy}>
+        <div className={s.field}>
+          <label htmlFor={id + "-method"}>{t.method}</label>
+          <select id={id + "-method"} value={method} onChange={e => { setMethod(e.target.value === "phone" ? "phone" : "email"); setError(""); }} disabled={busy}>
             <option value="email">{t.email}</option><option value="phone">{t.phone}</option>
           </select>
-        </label>
+        </div>
       </div>
       {method === "email"
         ? <label className={s.field}>{t.emailInput}<input type="email" dir="ltr" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required disabled={busy}/></label>
         : <label className={s.field}>{t.phoneInput}<input type="tel" dir="ltr" autoComplete="tel" maxLength={32} value={phone} onChange={e => setPhone(e.target.value)} required disabled={busy}/></label>}
       <label className={s.field}>{t.issue}
         <textarea dir="auto" required minLength={MIN} maxLength={MAX} rows={4} value={message}
-          onChange={e => { changedFromChat.current = true; setMessage(e.target.value); }}
+          onChange={e => updateMessage(e.target.value)}
           aria-describedby={id + "-warning " + id + "-counter"} disabled={busy}/>
       </label>
       <p id={id + "-warning"} className={s.warning}>{t.warning}</p>
@@ -191,7 +202,7 @@ export default function SupportForm({ locale, source = "public_support", transcr
       <button type="submit" className={s.button} disabled={busy}>{busy ? t.busy : t.submit}</button>
       {error && <div role="alert">
         <p className={s.error}>{error}</p>
-        {(hasEmail || hasWhatsapp) && <p>{t.fallback} {hasEmail && <a href={`mailto:${supportEmail}`}><bdi>{supportEmail}</bdi></a>}{hasEmail && hasWhatsapp && " · "}{hasWhatsapp && <a href={`https://wa.me/${whatsapp}`}>{t.whatsappLabel}</a>}</p>}
+        {(hasEmail || hasWhatsapp) && <p>{t.fallback} {hasEmail && <a href={`mailto:${encodeURIComponent(supportEmail ?? "").replace("%40", "@")}`}><bdi>{supportEmail}</bdi></a>}{hasEmail && hasWhatsapp && " · "}{hasWhatsapp && <a href={`https://wa.me/${whatsapp}`}>{t.whatsappLabel}</a>}</p>}
       </div>}
     </form>
   </div>;

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import StoryImageDisclosure from "@/components/story/StoryImageDisclosure";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import s from "./english-story.module.css";
 
@@ -29,7 +30,7 @@ const chapters = [
     alt:"A maker wrapping a parcel beside jars and a stack of small boxes",
     caption:"A little care goes into what you take home.",
     paragraphs:[
-      "A visitor might find a keepsake; someone living away might recognise a taste from home. We’re making it easier to discover Saudi makers in more than one language, while keeping each stall’s identity intact. Delivery depends on the stall and where you’re ordering from.",
+      "A shopper might find a familiar taste or a handmade piece with a story of its own. Delivery is within Saudi Arabia and depends on the stall and local coverage.",
       "We’re building around what families and shoppers tell us they need. Tools like Munira can help sellers present their products, but the work, the voice and the story belong to the people behind the stall.",
     ],
   },
@@ -47,6 +48,7 @@ export default function EnglishStory() {
         </div>
         <div className={s.cover}>
           <Image src="/images/story/story-hero.jpg.jpg" alt="Makers and visitors meeting beneath the arches of a traditional Saudi souk" fill priority sizes="(max-width: 760px) 94vw, (max-width: 1400px) 50vw, 740px" />
+          <StoryImageDisclosure src="/images/story/story-hero.jpg.jpg" locale="en" />
         </div>
       </header>
 
@@ -60,6 +62,7 @@ export default function EnglishStory() {
             <figure className={s.figure}>
               <div className={s.photo}>
                 <Image src={chapter.image} alt={chapter.alt} fill sizes="(max-width: 760px) 92vw, (max-width: 1400px) 48vw, 650px" />
+                <StoryImageDisclosure src={chapter.image} locale="en" />
               </div>
               <figcaption>{chapter.caption}</figcaption>
             </figure>

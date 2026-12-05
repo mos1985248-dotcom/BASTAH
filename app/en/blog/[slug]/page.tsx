@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { platformAuthorName } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
 import { journalCategory, journalCover, journalDate, journalText } from "../journal-content";
 import s from "../journal.module.css";
@@ -36,7 +37,7 @@ export default async function JournalArticle({ params }: Props) {
   const story = journalText(post);
   const category = journalCategory(post.category);
   const cover = journalCover(slug, post.coverImage, story.cover);
-  const author = post.authorName?.trim() === "فريق بسطة مارت" ? "Bastah Mart Team" : post.authorName;
+  const author = platformAuthorName(post.authorName, "en");
   const original = "/blog/" + encodeURIComponent(slug);
 
   return (
@@ -63,7 +64,7 @@ export default async function JournalArticle({ params }: Props) {
       <div className={s.reading}>
         {!story.translated && <p className={s.notice}>An English translation is not yet available. Read the Arabic text below.</p>}
         <div lang={story.translated ? "en" : "ar"} dir={story.translated ? "ltr" : "rtl"}>
-          {story.body.trim().split(/\n\s*\n/).filter(Boolean).map((block, index) => {
+          {story.body.replaceAll("فريق تصميم", "خدمات تصميم").replaceAll("a design team", "design services").trim().split(/\n\s*\n/).filter(Boolean).map((block, index) => {
             const line = block.indexOf("\n");
             return story.bundledBody && line > 0
               ? <section key={index}><h2>{block.slice(0, line)}</h2><p>{block.slice(line + 1)}</p></section>

@@ -20,3 +20,8 @@
   .inner { grid-template-columns: minmax(0, 1fr); }
   .copyright { overflow-wrap: anywhere; }
 }
+
+.operator { margin: 0; padding: 0; max-width: 100%; font-size: 13px; line-height: 1.8; color: var(--ui-card); text-align: center; }
+.operator div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 7px; overflow-wrap: anywhere; }
+.operator dt { font-weight: 600; }
+.operator dd { margin: 0; }

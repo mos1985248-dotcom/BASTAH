@@ -62,7 +62,7 @@ export default function FavoritesPage() {
         {error && (
           <p style={{ display: "flex", alignItems: "center", gap: 6, color: t.colors.semantic.danger }}>
             <AlertTriangle size={15} strokeWidth={1.8} />
-            تعذّر تحميل المفضلة، حاولي تحديث الصفحة
+            تعذّر تحميل المفضلة. يمكن إعادة تحميل الصفحة.
           </p>
         )}
         {!loading && !error && items.length === 0 && <p style={{ color: t.colors.text.mid }}>لا توجد منتجات بالمفضلة بعد</p>}

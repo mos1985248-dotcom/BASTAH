@@ -138,3 +138,15 @@
   .expGrid { gap: 7px; }
   .expDesc { font-size: 12px; }
 }
+
+.imageDisclosure, .imageDisclosureInline {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #173b2a;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.imageDisclosure { position: absolute; inset-block-end: 10px; inset-inline-end: 10px; }
+.imageDisclosureInline { display: inline-block; margin-block-start: 12px; }

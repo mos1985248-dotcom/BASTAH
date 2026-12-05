@@ -73,7 +73,6 @@ export default function ProductInfo({
             <span style={{ fontWeight: 400, color: "var(--ui-ink-muted)" }}>({product.totalReviews} {tr("مراجعة", product.totalReviews === 1 ? "review" : "reviews")})</span>
           </span>
         )}
-        {product.totalSold > 0 && <span>{tr(`تم بيع ${product.totalSold} قطعة`, `${product.totalSold} sold`)}</span>}
         {product.isHandmade && <Badge tone="gold">{tr("صناعة يدوية", "Handmade")}</Badge>}
       </div>
     </div>

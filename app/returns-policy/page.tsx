@@ -30,7 +30,7 @@ export default function ReturnsPolicyPage() {
         <p>راجع <a href="/payment-policy">سياسة الدفع</a> للمشكلات المتعلقة بحالة المبلغ أو المعاملة.</p>
       </LegalSection>
       <LegalSection title="٥. التصعيد والشكوى">
-        <p>إذا تعذّر حل الطلب مع التاجر، افتح تذكرة عبر <a href="/dashboard/support">الدعم والمساعدة</a> وأرفق رقم الطلب وما يلزم للتحقق. يمكنك أيضًا تقديم بلاغ لدى <a href="https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=55">وزارة التجارة</a> أو الرجوع إلى الجهة المختصة.</p>
+        <p>إذا تعذّر حل الطلب مع التاجر، افتح تذكرة عبر <a href="/support">الدعم والمساعدة</a> وأرفق رقم الطلب وما يلزم للتحقق. يمكنك أيضًا تقديم بلاغ لدى <a href="https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=55">وزارة التجارة</a> أو الرجوع إلى الجهة المختصة.</p>
       </LegalSection>
     </LegalPage>
   );

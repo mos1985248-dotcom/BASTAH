@@ -8,7 +8,7 @@ const COLUMNS = [
       { href: "/about", label: "من نحن" },
       { href: "/story", label: "قصتنا" },
       { href: "/pricing", label: "الأسعار" },
-      { href: "/register", label: "ابدأ بسطتك" },
+      { href: "/register", label: "فتح بسطة" },
       { href: "/blog", label: "المدونة" },
     ],
   },
@@ -24,9 +24,9 @@ const COLUMNS = [
   {
     title: "المساعدة",
     links: [
-      { href: "/dashboard/support", label: "مركز المساعدة" },
+      { href: "/support", label: "مركز المساعدة" },
       { href: "/faq", label: "الأسئلة الشائعة" },
-      { href: "/dashboard/support", label: "تواصل معنا" },
+      { href: "/support", label: "تواصل معنا" },
       { href: "/reset-password", label: "استعادة كلمة المرور" },
     ],
   },

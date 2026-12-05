@@ -70,7 +70,7 @@ export default function MobileBottomNav({ user, loading, cartCount }: UserState 
       </a>
       <a href={loading ? undefined : merchantHref} aria-disabled={loading || undefined} className={`${s.bottomLink} ${s.bottomMerchant}`}>
         {hasStore ? <LayoutDashboard size={20} aria-hidden="true" /> : <PlusSquare size={20} aria-hidden="true" />}
-        {hasStore ? "لوحة التاجر" : "افتح بسطتك"}
+        {hasStore ? "لوحة التاجر" : "فتح بسطة"}
       </a>
       <Link prefetch={false} href="/cart" className={s.bottomLink} aria-current={current("/cart")} aria-label={cartCount > 0 ? `السلة، ${cartCount} عناصر` : undefined}>
         <span className={s.bottomIcon}>
@@ -87,7 +87,7 @@ export default function MobileBottomNav({ user, loading, cartCount }: UserState 
             </button>
             {accountOpen && <div id="mobile-account-menu" className={s.bottomAccountMenu} aria-label="خيارات الحساب">
               <div className={s.bottomAccountHead}><strong>حسابي</strong><button type="button" aria-label="إغلاق قائمة الحساب" onClick={() => { setAccountOpen(false); triggerRef.current?.focus(); }}><X size={18}/></button></div>
-              {user.role === "SELLER" && <Link prefetch={false} href={hasStore ? "/dashboard" : "/dashboard/create-store"} className={s.bottomAccountItem} onClick={() => setAccountOpen(false)}><Store size={19} aria-hidden="true"/>{hasStore ? "بسطتك" : "افتح بسطتك"}</Link>}
+              {user.role === "SELLER" && <Link prefetch={false} href={hasStore ? "/dashboard" : "/dashboard/create-store"} className={s.bottomAccountItem} onClick={() => setAccountOpen(false)}><Store size={19} aria-hidden="true"/>{hasStore ? "بسطتك" : "فتح بسطة"}</Link>}
               <Link prefetch={false} href="/account" className={s.bottomAccountItem} onClick={() => setAccountOpen(false)}><UserRound size={19} aria-hidden="true"/>حسابي الشخصي</Link>
               <button type="button" disabled={signingOut} className={`${s.bottomAccountItem} ${s.bottomAccountLogout}`} onClick={signOut}><LogOut size={19} aria-hidden="true"/>{signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}</button>
               {signOutError && <p role="alert" className={s.bottomAccountError}>{signOutError}</p>}

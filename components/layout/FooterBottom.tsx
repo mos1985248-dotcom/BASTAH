@@ -3,6 +3,7 @@
 
 import { SOCIAL_LINKS, SocialLinks } from "@/lib/social-links";
 import SocialIcon, { SocialPlatform } from "./SocialIcon";
+import FooterOperator from "./FooterOperator";
 import styles from "./FooterBottom.module.css";
 
 const SOCIAL_META: {
@@ -29,6 +30,8 @@ export default function FooterBottom() {
         <span className={styles.copyright}>
           بسطة مارت © 2026 — جميع الحقوق محفوظة
         </span>
+
+        <FooterOperator locale="ar" className={styles.operator} />
 
         {/* وسائل التواصل الرسمية */}
         {ACTIVE_SOCIALS.length > 0 && (

@@ -94,7 +94,7 @@ export default function PricingCard({
         </button>
       ) : (
         <a href={user ? "/dashboard/create-store" : "/register"} className={actionClass}>
-          {user ? "افتح بسطتك الآن" : plan.priceMonthly === 0 ? "ابدأ مجانًا" : "اختر الباقة"}
+          {user ? "فتح بسطة" : plan.priceMonthly === 0 ? "بداية مجانية" : "اختيار الباقة"}
         </a>
       )}
 

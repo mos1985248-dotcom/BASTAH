@@ -2,7 +2,7 @@
 import s from "./market.module.css";
 
 const OPTIONS = [
-  { id: "popular", label: "الأكثر طلباً" },
+  { id: "popular", label: "الترتيب الافتراضي" },
   { id: "newest", label: "الأحدث" },
   { id: "price_asc", label: "السعر: الأقل" },
   { id: "price_desc", label: "السعر: الأعلى" },
@@ -40,7 +40,7 @@ export default function SortBar({
           value={sort}
           onChange={(e) => onSortChange(e.target.value)}
         >
-          {(english ? [{id:"popular",label:"Popular"},{id:"newest",label:"Newest"},{id:"price_asc",label:"Price: low to high"},{id:"price_desc",label:"Price: high to low"},{id:"rating",label:"Top rated"}] : OPTIONS).map((o) => (
+          {(english ? [{id:"popular",label:"Default order"},{id:"newest",label:"Newest"},{id:"price_asc",label:"Price: low to high"},{id:"price_desc",label:"Price: high to low"},{id:"rating",label:"Top rated"}] : OPTIONS).map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
             </option>

@@ -13,9 +13,9 @@ export const editorialPages:Record<string,PublicPage>={
  {title:"More than a product",paragraphs:["A handmade item carries years of learning; a home recipe carries the memory of a mother or grandmother. We give each stall room to tell its own story through images, video and its identity, not just a list of products and prices."]},
  {title:"Supporting local families",paragraphs:["Family businesses are at the heart of Bastah Mart. We want them to reach new customers without unnecessary technical complexity or high initial costs, and to grow as their businesses succeed."]},
  {title:"Heritage belongs in the present",paragraphs:["Traditional homes, Sadu weaving, crafts, family recipes and popular markets are part of our shared memory. Preserving heritage means connecting makers with people who value their work. We want heritage and modern commerce to meet in one place."]},
- {title:"Every Bastah tells a story",paragraphs:["One family makes sweets, another creates handmade goods, and another preserves an old craft or recipe. Each deserves to tell its story in its own way. Real images, optional short videos and a distinctive identity help customers discover the maker behind the product."]},
- {title:"From the local market to a wider audience",paragraphs:["A visitor may find a keepsake from Saudi Arabia, an expatriate something that reminds them of home, or another customer a handmade piece that carries the culture of its place. Bastah Mart aims to reach multilingual audiences without losing its identity. Delivery remains subject to available coverage."]},
- {title:"Technology in service of the story",paragraphs:["Technology and AI are tools to help families present products and customers discover them. We are developing Munira to make discovery and interaction easier in different languages, while keeping families and their stories at the centre."]},
+ {title:"Every Bastah tells a story",paragraphs:["One family makes sweets, another creates handmade goods, and another preserves an old craft or recipe. Each deserves to tell its story in its own way. Images, optional short videos and a distinctive identity help customers discover the maker behind the product. AI-generated illustrations are labelled."]},
+ {title:"From local makers to shoppers across Saudi Arabia",paragraphs:["A shopper might find a familiar taste or a handmade piece with a story of its own. Delivery is available within Saudi Arabia, depending on the stall and local coverage."]},
+ {title:"Technology in service of the story",paragraphs:["Technology and AI are tools to help families present products and customers discover them. Munira helps people discover the market, while families and their stories stay at the centre."]},
  {title:"People first",paragraphs:["We want to learn from the families and customers who use the marketplace. We plan to start with a limited group of family businesses, listen to their experiences and improve from real needs rather than guesses."]},
  {title:"This is Bastah Mart",paragraphs:["A digital space carrying the closeness, stories and trust of traditional markets. A local product is more than a commodity; it is a story, memory, craft and identity worth discovering."],links:[["/en#souk","Explore the souk"],["/story","Read the full illustrated Arabic story"]]}
  ]}
@@ -29,7 +29,7 @@ export const faqGroupsEn = [
  ["How do I learn about a stall?","Visit its page to see its name, city, products and the information and contact methods provided by its owner."]]},
  {title:"Shopping and orders",items:[
  ["How do I buy a product?","Choose the options and quantity, then buy now or add it to your cart. Review the address, payment method and total before confirming."],
- ["Can I buy as a guest?","Browse without an account. If guest checkout is offered, enter delivery details and complete the order using available methods; otherwise sign in."],
+ ["Can I buy as a guest?","Yes, when guest checkout is offered. Delivery details and available payment options are shown before you confirm. Otherwise, sign-in is required."],
  ["Can I order from several stalls?","Yes, but each stall has a separate order and payment, with shipping charges depending on the order."],
  ["How do I follow my order?","Check orders in your account. For guest purchases use the tracking method shown after checkout."],
  ["How do I contact a stall?","Use the contact method published on the stall page, such as WhatsApp where available."],
@@ -38,13 +38,14 @@ export const faqGroupsEn = [
  ["Why can't I buy a product?","Stock may be unavailable, an option may need selecting or the stall may be unavailable. Check the message shown when buying."],
  ["Can I use a discount code?","If a stall offers coupons, enter the code during checkout. The discount appears after its validity and conditions are checked."]]},
  {title:"Payment and invoices",items:[
- ["Which payment methods are available?","Depending on merchant settings, cards, Mada, digital wallets, bank transfer or cash on delivery may be available. Available options appear before confirmation."],
+ ["Which payment methods are available?","Available payment methods are shown before you confirm and may vary by stall and payment settings."],
  ["Are there extra fees?","The order summary shows product prices, discounts, shipping, cash-on-delivery fees and tax where applicable."],
  ["How do I pay by bank transfer?","When offered, use the account details displayed for the order and submit the transfer reference and proof. Payment awaits merchant verification."],
  ["My account was charged but the order is not confirmed. What should I do?","Check order status before paying again. Contact support with the order number and transaction reference, not full card details or a verification code."],
  ["Are my card details stored by the merchant?","Enter card details on the payment provider's page. The platform handles transaction references and status. Never share verification codes."],
  ["Who provides my invoice?","The merchant provides the required invoice under its legal obligations. Contact the stall about your invoice."]]},
  {title:"Shipping and delivery",items:[
+ ["Do you ship outside Saudi Arabia?","No. Delivery is within Saudi Arabia only and depends on the stall, carrier and address."],
  ["Is delivery available in every Saudi city?","Coverage varies by stall, carrier and address. Check options and cost before confirming."],
  ["How are shipping costs calculated?","They depend on delivery address, products and carrier or stall settings, and appear in the order summary."],
  ["How long will delivery take?","Timing depends on preparation, destination and delivery method. Refer to the agreed timing, not a universal delivery period."],
@@ -75,9 +76,9 @@ export const faqGroupsEn = [
  ["How do I receive customer payments?","Configure available payment methods. Electronic purchase payments go through the merchant gateway; subscription fees are separate."],
  ["How do I prepare and ship orders?","Follow orders in the dashboard, review payment status, prepare products and configure shipping details according to the delivery method."],
  ["What are Munira and Daftari?","Munira is a smart stall assistant; Daftari offers financial record tools. Availability and limits depend on the plan."],
- ["How can I use marketing tools?","Review marketing and discount features available in your plan and use visit and order data to improve product presentation."]]},
+ ["How can I use marketing tools?","Available tools depend on your plan and what is shown in the seller dashboard."]]},
  {title:"Support and complaints",items:[
- ["How do I get help?","For product and order enquiries, contact the stall first. For platform issues, use support after signing in."],
+ ["How do I get help?","For product and order enquiries, contact the stall. For platform issues, you can submit a support request without an account."],
  ["What do I need to make a complaint?","Include the order number if applicable, the issue and date, and evidence needed for verification. Do not send passwords, card details or verification codes."],
  ["What if the merchant cannot resolve my issue?","Submit a platform support request. Ministry of Commerce and competent authority channels remain available where appropriate."],
  ["What if the website has an error?","Refresh the page and check the connection. If it persists, send support a description and the affected page without sensitive data."]]}

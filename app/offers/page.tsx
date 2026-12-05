@@ -31,7 +31,7 @@ export default function OffersPage() {
         {error && (
           <p style={{ display: "flex", alignItems: "center", gap: 6, color: t.colors.semantic.danger }}>
             <AlertTriangle size={15} strokeWidth={1.8} />
-            تعذّر تحميل العروض، حاولي تحديث الصفحة
+            تعذّر تحميل العروض. يمكن إعادة تحميل الصفحة.
           </p>
         )}
         {!loading && !error && offers.length === 0 && <p style={{ color: t.colors.text.mid }}>لا توجد عروض فعّالة حالياً — تابعي المتاجر لأحدث الكوبونات</p>}

@@ -18,6 +18,6 @@ export default function GeneralFAQ(){
   <p className={s.count} role="status">{total} سؤال</p>
   {visible.map(g=><section key={g.id} className={s.group} aria-labelledby={"faq-"+g.id}><h2 id={"faq-"+g.id}>{g.title}</h2><div className={s.list}>{g.items.map(i=><details key={i.question} className={s.item}><summary>{i.question}<ChevronDown size={17} aria-hidden="true"/></summary><div className={s.answer}><p>{i.answer}</p>{i.href&&<a href={i.href}>{i.linkLabel}</a>}</div></details>)}</div></section>)}
   {!total&&<div className={s.empty}><p>لم نجد سؤالًا مطابقًا.</p><button type="button" onClick={()=>{setGroup("all");setQuery("");}}>عرض جميع الأسئلة</button></div>}
-  <section className={s.support}><h2>لم تجد إجابتك؟</h2><p>تواصل مع الدعم بعد تسجيل الدخول، أو مع صاحب البسطة للاستفسار عن منتج أو طلب.</p><a href="/dashboard/support">الدعم والمساعدة</a></section>
+  <section className={s.support}><h2>لم تجد إجابتك؟</h2><p>يمكن تقديم طلب دعم دون تسجيل الدخول، أو التواصل مع صاحب البسطة للاستفسار عن منتج أو طلب.</p><a href="/support">الدعم والمساعدة</a></section>
  </main>;
 }

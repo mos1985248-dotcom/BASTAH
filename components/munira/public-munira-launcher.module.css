@@ -1,9 +1,9 @@
-/* Preserve the existing desktop launcher. Mobile uses a small draggable portrait. */
+/* Desktop and mobile share safe, draggable positioning. */
 .launch {
   position: fixed; z-index: 30; inset-inline-end: 16px; inset-block-end: calc(16px + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 7px; padding: 4px 14px 4px 6px; padding-inline: 6px 14px; min-height: 46px;
   border: 1px solid var(--ui-gold); border-radius: var(--ui-pill); background: var(--ui-green-deep);
-  color: var(--ui-white); box-shadow: var(--ui-shadow); font: inherit; cursor: pointer;
+  color: var(--ui-white); box-shadow: var(--ui-shadow); font: inherit; cursor: grab; touch-action: none; user-select: none;
 }
 .desktop { display: inline-flex; align-items: center; gap: 7px; }
 .avatar { display: block; order: -1; inline-size: 38px; block-size: 38px; flex: none; object-fit: cover; border-radius: 50%; border: 1px solid var(--ui-gold); box-sizing: border-box; pointer-events: none; }
@@ -19,15 +19,17 @@
   .desktop { display: none; }
   .avatar { inline-size: 100%; block-size: 100%; border: 0; }
   body:has([data-checkout-payment]) .launch { inset-inline-start: 16px; inset-inline-end: auto; inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px)); }
-  .launch[data-positioned="true"], body:has([data-checkout-payment]) .launch[data-positioned="true"] {
-    inset: auto; left: var(--munira-x); top: var(--munira-y);
-  }
-  .launch[data-dragging="true"] { cursor: grabbing; }
 }
-
-/* Only when the protected marketplace region fills the available screen. */
-@media (max-width: 767px) {
-  .launch[data-blocked="true"] { opacity: 0; pointer-events: none; }
+.launch[data-positioned="true"], body:has([data-checkout-payment]) .launch[data-positioned="true"], body:has([data-product-detail]) .launch[data-positioned="true"] {
+  inset: auto; left: var(--munira-x); top: var(--munira-y);
+}
+.launch[data-dragging="true"] { cursor: grabbing; }
+.launch[data-blocked="true"] { opacity: 0; pointer-events: none; }
+.dragHint {
+  position: fixed; z-index: 31; width: 165px; height: 26px; display: grid; place-content: center; box-sizing: border-box;
+  left: var(--munira-x); top: var(--munira-y); pointer-events: none;
+  background: #fffdf6; color: var(--ui-green-deep); border: 1px solid var(--ui-gold); border-radius: 13px;
+  font-size: 12px; line-height: 1;
 }
 
 @media (min-width: 768px) {
@@ -61,7 +63,6 @@
   body:has([data-product-detail]) .welcome { inset-inline-start: 16px; inset-inline-end: auto; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .dock[data-travel="true"] .launch { inset-block-start: var(--munira-desktop-top); inset-block-end: auto; }
   .dock[data-travel="true"] .welcome {
     inset-inline-end: 168px; inset-block-end: auto;
     inset-block-start: clamp(16px, var(--munira-desktop-top), calc(100dvh - 160px));

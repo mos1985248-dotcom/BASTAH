@@ -38,12 +38,11 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
   const video = resolveStoreVideo(info?.videoUrl);
 
   const stats: { value: string; label: string }[] = [
-    { value: String(store.totalProducts), label: english ? "Products" : "منتج" },
-    { value: `${store.totalOrders}+`, label: english ? "Completed orders" : "طلب مكتمل" },
-    ...(store.totalReviews > 0
+    ...(store.totalProducts > 0 ? [{ value: String(store.totalProducts), label: english ? "Products" : "منتج" }] : []),
+    ...(store.totalReviews > 0 && store.avgRating > 0
       ? [{ value: store.avgRating.toFixed(1), label: english ? `${store.totalReviews} reviews` : `${store.totalReviews} مراجعة` }]
       : []),
-    { value: String(followers), label: english ? "Followers" : "متابع" },
+    ...(followers > 0 ? [{ value: String(followers), label: english ? "Followers" : "متابع" }] : []),
   ];
 
   return (
@@ -65,6 +64,7 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
               {store.isVerified && <BadgeCheck size={24} strokeWidth={1.9} className={s.verified} aria-label={english ? "Verified stall" : "بسطة موثّقة"} />}
             </h1>
             <DemoStallBadge slug={store.slug} english={english} />
+            {store.totalOrders === 0 && <span className={s.localLabel}>{english ? "New stall" : "بسطة جديدة"}</span>}
             {!english && <span className={s.nameOrnament} aria-hidden="true" />}
             <p className={s.meta}>
               <span className={s.locationMeta}>
@@ -76,7 +76,7 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
               </span>
               <span className={s.metaItem}>
                 <Truck size={15} strokeWidth={1.9} aria-hidden="true" />
-                {english ? <>Ships to <bdi>{info?.shippingCoverage === "كل المملكة" ? "all Saudi regions" : info?.shippingCoverage || "eligible locations"}</bdi></> : <>يشحن إلى {info?.shippingCoverage ?? "كل مناطق المملكة"}</>}
+                {english ? "Delivery within Saudi Arabia, where available" : "التوصيل داخل السعودية حسب التغطية"}
               </span>
               {years > 0 && <span>{english ? `Active for ${years} ${years === 1 ? "year" : "years"}` : `نشط منذ ${years} ${years === 1 ? "سنة" : "سنوات"}`}</span>}
               {video && (
@@ -99,14 +99,14 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
 
         <StoreInfoGrid english={english} store={store} />
 
-        <ul className={s.stats}>
+        {stats.length > 0 && <ul className={s.stats}>
           {stats.map((st) => (
             <li key={st.label} className={s.stat}>
               <span className={s.statValue}>{st.value}</span>
               <span className={s.statLabel}>{st.label}</span>
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
     </section>
   );

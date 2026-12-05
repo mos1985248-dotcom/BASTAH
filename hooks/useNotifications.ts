@@ -7,7 +7,9 @@ export interface AppNotification {
   id: string;
   type: string;
   titleAr: string;
+  titleEn?: string | null;
   bodyAr: string;
+  bodyEn?: string | null;
   action?: { href: string; label: string } | null;
   isRead: boolean;
   createdAt: string;

@@ -30,7 +30,7 @@ try {
       assert.ok(gap >= 0 && gap <= 16 && oldBox.height >= 44,
         "desktop English switch is immediately to the left of the Arabic search button");
       assert.ok(Math.abs(oldBox.y + oldBox.height / 2 - searchBox.y - searchBox.height / 2) <= 2);
-      const shoppingCart = top.getByRole("link",{name:/سلة التسوق/}).first();
+      const shoppingCart = top.getByRole("link",{name:/السلة/}).first();
       const cartBox = await shoppingCart.boundingBox();
       assert.ok(cartBox.x + cartBox.width <= oldBox.x,"the language switch sits between the cart and search");
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

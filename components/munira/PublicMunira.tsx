@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, SendHorizontal, RotateCcw, Headphones, Store, ArrowRight } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
-import SupportForm, { supportCopy } from "@/components/support/SupportForm";
+import SupportForm, { supportCopy, type SupportResponse } from "@/components/support/SupportForm";
 import { uiVars } from "@/components/ui/vars";
 import s from "./public-munira.module.css";
 import PublicMuniraLauncher from "./PublicMuniraLauncher";
@@ -76,6 +76,7 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [supportSeed, setSupportSeed] = useState("");
+  const [supportReceipt, setSupportReceipt] = useState<SupportResponse | null>(null);
   const [supportKey, resetSupport] = useState(0);
   const [supportOpened, setSupportOpened] = useState(false);
   const [supportBusy, setSupportBusy] = useState(false);
@@ -92,7 +93,7 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
   function switchMode(next: Mode) {
     if (busy || supportBusy) return;
     setMode(next); setError("");
-    if (next === "support") { setSupportOpened(true); setSupportSeed(turns.at(-1)?.question ?? question); }
+    if (next === "support" && !supportOpened) { setSupportOpened(true); setSupportSeed(question.trim() || turns.at(-1)?.question || ""); }
     if (next === "draft") composer.current?.focus();
   }
 
@@ -100,7 +101,7 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
     if (busy || supportBusy) return;
     setTurns([]); setQuestion(""); setMode("ask"); setError("");
     setPreviousProduct(undefined); setPreviousTopic(undefined); setContext(undefined);
-    setSupportOpened(false); setSupportSeed(""); resetSupport(key => key + 1);
+    setSupportOpened(false); setSupportSeed(""); setSupportReceipt(null); resetSupport(key => key + 1);
   }
 
   async function send(message: string, retryId?: number) {
@@ -136,7 +137,7 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
 
   return <div style={uiVars}>
     <PublicMuniraLauncher copy={copy} locale={locale} travel={home} welcomeAllowed={welcomeAllowed} onOpen={() => { setOpened(true); setOpen(true); }} />
-    {opened && <Modal open={open} label={copy.label} direction={english ? "ltr" : "rtl"} closeLabel={copy.close} onClose={() => setOpen(false)} compactMobile chatLayout>
+    {opened && <Modal open={open} label={copy.label} direction={english ? "ltr" : "rtl"} closeLabel={copy.close} onClose={() => { if (!supportBusy) setOpen(false); }} compactMobile chatLayout>
       <div className={s.chat} lang={locale} dir={english ? "ltr" : "rtl"}>
         <header className={s.profile}>
           <Portrait size={44}/>
@@ -147,7 +148,8 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
           <button type="button" className={s.back} disabled={supportBusy} onClick={() => switchMode("ask")}><ArrowRight size={16} aria-hidden="true"/>{copy.back}</button>
           <h3>{supportCopy[locale].title}</h3>
           {supportOpened && <SupportForm key={supportKey} locale={locale} source="munira"
-            initialDescription={supportSeed} transcript={transcript} onBusyChange={setSupportBusy} />}
+            initialDescription={supportSeed} transcript={transcript} onBusyChange={setSupportBusy}
+            onDescriptionChange={setSupportSeed} receipt={supportReceipt} onReceipt={setSupportReceipt} />}
         </div>
         {mode !== "support" && <>
           <div className={s.chatLog} ref={log} role="log" aria-label={copy.log} aria-live="polite">

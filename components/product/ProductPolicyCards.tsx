@@ -9,24 +9,23 @@ export default function ProductPolicyCards({ product, english = false }: { produ
   const info = product.store.publicInfo;
   if (!info) return null;
 
-  const days = info.returnPolicyDays;
   const cards: { Icon: LucideIcon; title: string; text: string }[] = [];
-  if (days !== undefined && days !== null) {
+  if (info.returnPolicyDays != null) {
     cards.push({
       Icon: RotateCcw,
       title: english ? "Returns" : "سياسة الإرجاع",
-      text: english ? (days > 0 ? `Returns are listed within ${days} ${days === 1 ? "day" : "days"} of delivery, subject to the return policy.` : "Check the return policy for this item.") : `يمكنك إرجاع المنتج خلال ${days} ${days === 1 ? "يوم" : "أيام"} من الاستلام، بشرط أن يكون بحالته الأصلية.`,
+      text: english ? "See the returns policy for conditions and exceptions." : "شروط الإرجاع والاستثناءات موضّحة في سياسة الإرجاع.",
     });
   }
-  if (info.prepTimeDays || info.shippingCoverage) {
+  if (info.shippingCoverage?.trim() || info.deliveryPartner?.trim()) {
     cards.push({
       Icon: Truck,
       title: english ? "Shipping and delivery" : "الشحن والتوصيل",
-      text: english ? "Enter your delivery address at checkout to see this stall’s available options and charges." : `تجهيز خلال ${info.prepTimeDays}${info.deliveryPartner ? ` عبر ${info.deliveryPartner}` : ""} — يشحن إلى ${info.shippingCoverage}.`,
+      text: english ? "Delivery within Saudi Arabia, where available. Options and costs are shown at checkout." : "التوصيل داخل السعودية حسب التغطية. تظهر الخيارات والتكلفة عند إتمام الطلب.",
     });
   }
-  if (info.paymentMethods?.length) {
-    cards.push({ Icon: CreditCard, title: english ? "Payment options" : "وسائل الدفع", text: english ? "Available payment methods are shown at checkout." : info.paymentMethods.join(" · ") });
+  if (info.paymentMethods?.some(method => method.trim())) {
+    cards.push({ Icon: CreditCard, title: english ? "Payment options" : "وسائل الدفع", text: english ? "Available payment methods are shown at checkout." : "تظهر طرق الدفع المتاحة عند إتمام الطلب." });
   }
   if (cards.length === 0) return null;
 

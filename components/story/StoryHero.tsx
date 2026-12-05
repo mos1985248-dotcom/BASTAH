@@ -1,5 +1,6 @@
 // components/story/StoryHero.tsx
 import Image from "next/image";
+import StoryImageDisclosure from "./StoryImageDisclosure";
 import PillarIcon, { type Pillar } from "./PillarIcon";
 import { HERO } from "./story-content";
 import s from "./story.module.css";
@@ -16,6 +17,7 @@ export default function StoryHero() {
               {HERO.titleLines.map((line) => <span key={line}>{line}</span>)}
             </h1>
             <p className={s.lead}>{HERO.lead}</p>
+            <StoryImageDisclosure src={HERO.img.src} inline />
           </div>
         </div>
 

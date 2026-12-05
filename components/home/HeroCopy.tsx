@@ -12,13 +12,13 @@ export default function HeroCopy({ showStartStore }: { showStartStore: boolean }
       </h1>
 
       <p className={s.lead}>
-        اكتشف منتجات الأسر المنتجة والحرفيين، وتسوق أصالة الصنعة السعودية من بسطات أصحابها.
+        منتجات الأسر المنتجة والحرفيين، وأصالة الصنعة السعودية من بسطات أصحابها.
       </p>
 
       <div className={s.actions}>
         {showStartStore && (
           <a href="/register" className={`${s.cta} ${s.ctaGold}`}>
-            افتح بسطتك مجانًا
+            فتح بسطة مجانًا
           </a>
         )}
         <a href="/marketplace" className={`${s.cta} ${s.ctaLight}`}>

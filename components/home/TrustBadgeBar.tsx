@@ -5,10 +5,10 @@ import { uiVars } from "@/components/ui/vars";
 import s from "./trust.module.css";
 
 const BADGES: { Icon: LucideIcon; label: string; detail?: string }[] = [
-  { Icon: Truck, label: "توصيل آمن", detail: "حسب التغطية المتاحة" },
-  { Icon: ShieldCheck, label: "دفع آمن" },
+  { Icon: Truck, label: "توصيل داخل السعودية", detail: "حسب التغطية المتاحة" },
+  { Icon: ShieldCheck, label: "طرق الدفع عند إتمام الطلب" },
   { Icon: HeartHandshake, label: "دعم الأسر المنتجة", detail: "منتجات سعودية" },
-  { Icon: Undo2, label: "إرجاع سهل" },
+  { Icon: Undo2, label: "سياسة الإرجاع" },
 ];
 
 export default function TrustBadgeBar() {

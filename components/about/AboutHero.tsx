@@ -5,10 +5,10 @@ import PillarIcon, { Pillar } from "./PillarIcon";
 import styles from "./AboutHero.module.css";
 
 const PILLARS: { pillar: Pillar; label: string }[] = [
-  { pillar: "saudi", label: "من المملكة إلى العالم" },
+  { pillar: "saudi", label: "منتجات قريبة من الناس" },
   { pillar: "community", label: "دعم الأسرة المنتجة" },
   { pillar: "products", label: "منتجات شعبية أصيلة" },
-  { pillar: "secure", label: "تجربة آمنة وسهلة" },
+  { pillar: "secure", label: "تجربة واضحة وسهلة" },
 ];
 
 export default function AboutHero() {

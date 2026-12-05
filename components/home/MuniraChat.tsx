@@ -52,7 +52,7 @@ export default function MuniraChat() {
         </div>
 
         <div ref={body} className={s.chatBody} data-conversation-play={play ? "true" : undefined} aria-hidden="true">
-          <p className={`${s.bubble} ${s.bubbleUser}`}><MerchantToolCopy desktop="أريد وصفاً جذاباً لتمر سكري ١ كيلو" mobile="يا منيرة، أبي وصف يشوّق لتمر سكري كيلو." /></p>
+          <p className={`${s.bubble} ${s.bubbleUser}`}><MerchantToolCopy desktop="أريد وصفاً جذاباً لتمر سكري 1 كيلو" mobile="يا منيرة، أبي وصف يشوّق لتمر سكري كيلو." /></p>
 
           <div className={s.replyRow}>
             <Avatar size={28} />

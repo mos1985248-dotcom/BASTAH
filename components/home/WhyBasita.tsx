@@ -6,11 +6,11 @@ import { SHIPPING_FEE_COPY } from "@/src/config/site";
 import s from "./why.module.css";
 
 const FEATURES = [
-  { n: "٠١", title: "تسويق ودعم", desc: "لمتجرك ومنتجاتك" },
-  { n: "٠٢", title: "بدون عمولة على مبيعاتك", desc: SHIPPING_FEE_COPY },
-  { n: "٠٣", title: "أدوات متكاملة", desc: "لإدارة متجرك بسهولة" },
-  { n: "٠٤", title: "منتجات من أيادٍ سعودية", desc: "بأصالة الصنعة المحلية" },
-  { n: "٠٥", title: "دعم فني سريع", desc: "فريق يرافقك خطوة بخطوة" },
+  { n: "01", title: "عرض المنتجات", desc: "مساحة لعرض المنتجات والتعريف بحكاية بسطتك" },
+  { n: "02", title: "بدون عمولة على مبيعاتك", desc: SHIPPING_FEE_COPY },
+  { n: "03", title: "أدوات متكاملة", desc: "لإدارة متجرك بسهولة" },
+  { n: "04", title: "منتجات من أيادٍ سعودية", desc: "بأصالة الصنعة المحلية" },
+  { n: "05", title: "الدعم والمساعدة", desc: "طلبات دعم من صفحة المساعدة أو داخل منيرة" },
 ];
 
 export default function WhyBasita() {
@@ -26,7 +26,7 @@ export default function WhyBasita() {
             لماذا بسطة مارت؟
           </h2>
           <p className={s.lead}>
-            كل ما تحتاجه الأسرة المنتجة لتبيع، تنمو، وتوصل منتجاتها لعملاء أكثر.
+            مساحة للأسر المنتجة لعرض منتجاتها والوصول إلى عملاء داخل السعودية.
           </p>
 
           <ol className={s.list} data-home-reveal-group>

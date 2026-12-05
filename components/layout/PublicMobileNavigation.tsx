@@ -6,7 +6,7 @@ import { useNavCounts } from "./NavIconLinks";
 import MobileBottomNav from "./MobileBottomNav";
 import s from "./nav.module.css";
 
-const publicRoots = ["/marketplace", "/store", "/products", "/cart", "/checkout", "/account", "/favorites", "/orders", "/offers", "/blog", "/story", "/about", "/faq", "/pricing", "/payment-policy", "/privacy", "/returns-policy", "/shipping-policy", "/terms"];
+const publicRoots = ["/marketplace", "/store", "/products", "/cart", "/checkout", "/account", "/favorites", "/orders", "/offers", "/blog", "/story", "/about", "/faq", "/pricing", "/payment-policy", "/privacy", "/returns-policy", "/shipping-policy", "/terms", "/support"];
 
 function PublicBottomNav() {
   const { user, loading } = useCurrentUser();

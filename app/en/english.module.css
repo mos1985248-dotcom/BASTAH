@@ -263,3 +263,5 @@
 @media(max-width:767px) {
   .shell:has(> [data-seller-workspace]) { padding-bottom:0; }
 }
+
+.accountHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

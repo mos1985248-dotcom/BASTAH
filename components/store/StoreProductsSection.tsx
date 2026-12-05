@@ -105,11 +105,9 @@ function FeaturedProducts({ storeId, availability, favoriteIds, onToggleFavorite
       {!loading && !empty && (
         <div className={s.rows}>
           <StoreProductRow
-            title={english ? "Most popular" : "الأكثر طلبًا من بسطتنا"}
-            subtitle={english ? "Picked by visitors to this stall" : "اختيارات زوّار البسطة"}
+            title={english ? "Explore the stall" : "من منتجات البسطة"}
             products={bestSellers}
             english={english}
-            rankBadgeFirst={(bestSellers[0]?.quantity ?? 0) > 0 && (bestSellers[0]?.totalSold ?? 0) > 0 ? (english ? "Bestseller" : "الأكثر مبيعًا") : undefined}
             favoriteIds={favoriteIds}
             onToggleFavorite={onToggleFavorite}
           />
