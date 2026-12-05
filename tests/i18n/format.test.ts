@@ -26,3 +26,12 @@ test("order and Munira quota labels use Arabic dual and plural forms", () => {
   assert.equal(formatCount(3, "image"), "٣ صور");
   assert.equal(formatCount(1, "image", "en"), "1 image");
 });
+
+test("market and storefront counts use appropriate nouns", () => {
+  assert.equal(formatCount(2, "stall"), "بسطتان");
+  assert.equal(formatCount(4, "stall"), "٤ بسطات");
+  assert.equal(formatCount(3, "review"), "٣ مراجعات");
+  assert.equal(formatCount(2, "year"), "سنتان");
+  assert.equal(formatCount(11, "year"), "١١ سنة");
+  assert.equal(formatCount(2, "stall", "en"), "2 stalls");
+});

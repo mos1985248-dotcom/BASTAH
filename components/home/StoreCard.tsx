@@ -1,6 +1,7 @@
 // components/home/StoreCard.tsx
 import { BadgeCheck, MapPin, Star } from "lucide-react";
 import { t } from "@/theme";
+import { formatNumber } from "@/lib/i18n/format";
 
 export interface HomeStore {
   id: string;
@@ -215,11 +216,11 @@ export default function StoreCard({ store }: { store: HomeStore }) {
                     color={t.colors.gold[600]}
                     fill={t.colors.gold[600]}
                   />
-                  {store.avgRating.toFixed(1)}
+                  {formatNumber(store.avgRating, "ar", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                 </span>
 
                 <span style={{ color: t.colors.text.light }}>
-                  ({store.totalReviews})
+                  ({formatNumber(store.totalReviews)})
                 </span>
               </>
             )}

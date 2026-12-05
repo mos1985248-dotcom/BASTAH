@@ -2,6 +2,7 @@
 "use client";
 import { BadgeCheck, MapPin, Play, Truck } from "lucide-react";
 import { t } from "@/theme";
+import { formatCount, formatNumber } from "@/lib/i18n/format";
 import { uiVars } from "@/components/ui/vars";
 import { useStoreFollow } from "@/hooks/useStoreFollow";
 import { yearsActiveFrom } from "@/lib/store-helpers";
@@ -28,12 +29,12 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
   const video = resolveStoreVideo(info?.videoUrl);
 
   const stats: { value: string; label: string }[] = [
-    { value: String(store.totalProducts), label: "منتج" },
-    { value: `${store.totalOrders}+`, label: "طلب مكتمل" },
+    { value: formatNumber(store.totalProducts), label: "المنتجات" },
+    { value: `${formatNumber(store.totalOrders)}+`, label: "الطلبات المكتملة" },
     ...(store.totalReviews > 0
-      ? [{ value: store.avgRating.toFixed(1), label: `${store.totalReviews} مراجعة` }]
+      ? [{ value: formatNumber(store.avgRating, "ar", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), label: formatCount(store.totalReviews, "review") }]
       : []),
-    { value: String(followers), label: "متابع" },
+    { value: formatNumber(followers), label: "المتابعون" },
   ];
 
   return (
@@ -67,7 +68,7 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
                 <Truck size={15} strokeWidth={1.9} aria-hidden="true" />
                 يشحن إلى {info?.shippingCoverage ?? "كل مناطق المملكة"}
               </span>
-              {years > 0 && <span>نشط منذ {years} {years === 1 ? "سنة" : "سنوات"}</span>}
+              {years > 0 && <span>نشط منذ {formatCount(years, "year")}</span>}
               {video && (
                 <a href="#store-story-video" className={s.metaItem}>
                   <Play size={14} strokeWidth={1.9} aria-hidden="true" />

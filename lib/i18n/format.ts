@@ -7,6 +7,9 @@ export function formatNumber(value: number, locale: PublicLocale = "ar", options
 }
 
 const nouns = {
+  stall: { one: "بسطة واحدة", two: "بسطتان", few: "بسطات", many: "بسطة", other: "بسطة", zero: "لا توجد بسطات", en: "stall" },
+  review: { one: "مراجعة واحدة", two: "مراجعتان", few: "مراجعات", many: "مراجعة", other: "مراجعة", zero: "لا توجد مراجعات", en: "review" },
+  year: { one: "سنة واحدة", two: "سنتان", few: "سنوات", many: "سنة", other: "سنة", zero: "٠ سنة", en: "year" },
   product: { one: "منتج واحد", two: "منتجان", few: "منتجات", many: "منتجًا", other: "منتج", zero: "لا توجد منتجات", en: "product" },
   order: { one: "طلب واحد", two: "طلبان", few: "طلبات", many: "طلبًا", other: "طلب", zero: "لا توجد طلبات", en: "order" },
   message: { one: "رسالة واحدة", two: "رسالتان", few: "رسائل", many: "رسالة", other: "رسالة", zero: "لا توجد رسائل", en: "message" },

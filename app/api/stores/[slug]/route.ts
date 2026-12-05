@@ -102,7 +102,7 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
     });
     if (!store) return NextResponse.json({ error: "المتجر غير موجود" }, { status: 404 });
     if (store.userId !== user.id && user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
-      return NextResponse.json({ error: "لا تملكين صلاحية تعديل هذا المتجر" }, { status: 403 });
+      return NextResponse.json({ error: "لا توجد صلاحية لتعديل هذه البسطة" }, { status: 403 });
     }
 
     const body = await req.json();
@@ -123,7 +123,7 @@ export async function PATCH(req: NextRequest, { params: routeParams }: Params) {
         });
         if (current?.latitude == null || current?.longitude == null) {
           return NextResponse.json(
-            { error: "لازم تحددي موقع متجرك (latitude/longitude) قبل تفعيل الاستلام من الموقع" },
+            { error: "يجب تحديد موقع البسطة قبل تفعيل الاستلام من الموقع" },
             { status: 422 }
           );
         }
