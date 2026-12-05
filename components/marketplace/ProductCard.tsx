@@ -2,6 +2,7 @@
 // بطاقة المنتج المشتركة: السوق، المتجر، المفضلة، المنتجات المشابهة، السلة.
 "use client";
 import Link from "next/link";
+import { formatNumber } from "@/lib/i18n/format";
 import { Check, Heart, ShoppingBag, ShoppingCart, Star } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useCurrentUser } from "@/app/providers";
@@ -119,7 +120,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
               onError={event => { event.currentTarget.style.display = "none"; }} />
           )}
-          {hasDiscount && <span className={s.tagSale}>{discount > 0 ? `خصم ${discount}%` : "عرض"}</span>}
+          {hasDiscount && <span className={s.tagSale}>{discount > 0 ? `خصم ${formatNumber(discount)}٪` : "عرض"}</span>}
         </span>
 
         <span className={s.body}>
@@ -132,7 +133,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           {product.totalReviews > 0 && (
             <span className={s.rating}>
               <Star size={14} strokeWidth={1.8} fill="currentColor" aria-hidden="true" />
-              {product.avgRating.toFixed(1)} ({product.totalReviews})
+              {formatNumber(product.avgRating, "ar", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ({formatNumber(product.totalReviews)})
             </span>
           )}
           {badge && (
@@ -141,13 +142,13 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
         </span>
 
         <span className={s.foot}>
-          {hasDiscount && <span className={s.compare}><bdi>{comparePrice}</bdi><small> ر.س</small></span>}
+          {hasDiscount && <span className={s.compare}><bdi>{formatNumber(comparePrice)}</bdi><small> ر.س</small></span>}
           <span className={s.price}>
-            <bdi>{price}</bdi><small>ر.س</small>
+            <bdi>{formatNumber(price)}</bdi><small>ر.س</small>
           </span>
           {typeof product.quantity === "number" && (
             <span className={`${s.stock} ${product.quantity <= 0 ? s.stockOut : ""}`}>
-              {product.quantity > 0 ? `المتوفر: ${product.quantity}` : "نفدت الكمية"}
+              {product.quantity > 0 ? `المتوفر: ${formatNumber(product.quantity)}` : "نفدت الكمية"}
             </span>
           )}
         </span>
