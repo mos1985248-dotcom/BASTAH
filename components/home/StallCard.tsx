@@ -1,4 +1,5 @@
 "use client";
+import { englishStallDescription } from "@/lib/i18n/store-bio-en";
 import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import Link from "next/link";
 import { useEffect, useState, type SyntheticEvent } from "react";
@@ -44,8 +45,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
   const hasProducts = productImages.length > 0;
   const name = english?.name ?? store.nameAr;
   const city = english?.city ?? store.city;
-  const translatedDescription = english?.description?.trim();
-  const desc = translatedDescription || store.shortDesc;
+  const desc = english ? englishStallDescription(english.description, store.shortDesc) : store.shortDesc;
   const rating = store.totalReviews > 0 ? `${store.avgRating.toFixed(1)} (${store.totalReviews})` : english ? "No reviews yet" : "جديد";
   const ratingLabel = english
     ? store.totalReviews > 0 ? `Rated ${store.avgRating.toFixed(1)} out of 5, ${store.totalReviews} reviews` : "Not yet reviewed"

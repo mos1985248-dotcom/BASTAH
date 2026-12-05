@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { SingleFlight } from "@/lib/single-flight";
 import { literalStoreNameMatches } from "@/lib/i18n/store-name-en";
+import { englishStallDescription, reviewedEnglishStallBio } from "@/lib/i18n/store-bio-en";
+import { translatePublicCatalogFields } from "@/lib/i18n/public-catalog-translation";
 import { unstable_cache } from "next/cache";
 import { requireUser, AuthError } from "@/lib/auth";
 import { createStoreSchema, listStoresQuerySchema, formatZodError } from "@/lib/validation";
@@ -54,9 +56,23 @@ async function listPublicStores(where: Prisma.StoreWhereInput, page: number, lim
 const readStoreFirstPage = unstable_cache(listPublicStores, ["public-stores-first-page-v1"], { revalidate: 15 });
 const storeReads = new SingleFlight<Awaited<ReturnType<typeof listPublicStores>>>(128);
 
+async function withEnglishBios<T extends { slug: string; shortDesc: string | null }>(stores: T[]) {
+  // Both callers pass only visible, already-paginated public stores.
+  const localized = await translatePublicCatalogFields("stall", stores.map(store => ({
+    bio: {
+      ar: store.shortDesc,
+      en: englishStallDescription(store.shortDesc) ?? reviewedEnglishStallBio(store),
+    },
+  })));
+  return stores.map((store, index) => ({
+    ...store, shortDescEn: englishStallDescription(localized[index]?.bio, store.shortDesc),
+  }));
+}
+
 // ── GET /api/stores — قائمة عامة (لا تحتاج تسجيل دخول) ──
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
+  const english = searchParams.get("locale") === "en";
   const parsed = listStoresQuerySchema.safeParse(Object.fromEntries(searchParams));
 
   if (!parsed.success) {
@@ -148,7 +164,7 @@ export async function GET(req: NextRequest) {
         }));
 
       return NextResponse.json({
-        stores: paged,
+        stores: english ? await withEnglishBios(paged) : paged,
         pagination: { page, limit, total, pages: Math.ceil(total / limit) },
       });
     }
@@ -162,12 +178,13 @@ export async function GET(req: NextRequest) {
       ? readStoreFirstPage(where, page, limit)
       : listPublicStores(where, page, limit));
 
+    const cacheResponse = anonymousFirstPage && !english;
     return NextResponse.json({
-      stores,
+      stores: english ? await withEnglishBios(stores) : stores,
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     }, { headers: {
-      "Cache-Control": anonymousFirstPage ? "public, max-age=0, must-revalidate" : "private, no-store",
-      ...(anonymousFirstPage ? { "Vercel-CDN-Cache-Control": "public, s-maxage=15" } : {}),
+      "Cache-Control": cacheResponse ? "public, max-age=0, must-revalidate" : "private, no-store",
+      ...(cacheResponse ? { "Vercel-CDN-Cache-Control": "public, s-maxage=15" } : {}),
       "Server-Timing": `stores;dur=${(performance.now() - started).toFixed(1)}`,
     } });
   } catch (err) {

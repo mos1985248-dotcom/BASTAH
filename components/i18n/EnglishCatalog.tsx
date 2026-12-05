@@ -28,7 +28,7 @@ export default function EnglishCatalog() {
  useEffect(()=>{
  let active=true;
  api.get<{categories:Category[]}>("/api/categories").then(d=>{if(active)setCategories(d.categories);}).catch(()=>{if(active)setCategoryError(true);});
- api.get<{stores:EnglishStore[]}>("/api/stores?limit=5").then(d=>{if(active)setStores(d.stores);}).catch(()=>{if(active)setStoreError(true);});
+ api.get<{stores:EnglishStore[]}>("/api/stores?limit=5&locale=en").then(d=>{if(active)setStores(d.stores);}).catch(()=>{if(active)setStoreError(true);});
  return()=>{active=false;};
  },[]);
  return <div className={s.wrap}>

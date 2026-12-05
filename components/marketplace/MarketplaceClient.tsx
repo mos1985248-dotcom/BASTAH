@@ -59,7 +59,7 @@ function MarketplaceContent({ english }: { english: boolean }) {
 
   const filters = { ...(term ? { search: term } : {}), ...(category ? { category } : {}), ...(city ? { city } : {}) };
   const products = useMarketData<MarketplaceProduct>("products", { sort, availability: inStock ? "in_stock" : "first", ...filters, ...(english ? { locale: "en" } : {}) }, view === "products");
-  const stores = useMarketData<HomeStore>("stores", { limit: "12", ...filters }, view === "stores");
+  const stores = useMarketData<HomeStore>("stores", { limit: "12", ...filters, ...(english ? { locale: "en" } : {}) }, view === "stores");
   const active = view === "products" ? products : stores;
 
   const content = (
