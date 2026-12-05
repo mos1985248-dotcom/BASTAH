@@ -123,3 +123,54 @@ button.cta { border: 0; font-family: inherit; cursor: pointer; }
 .chatHead .avatar { border:3px double var(--ui-gold); box-shadow:0 0 0 2px color-mix(in srgb,var(--ui-gold) 25%,transparent); box-sizing:border-box; }
 .chip { border-color:color-mix(in srgb,var(--ui-gold) 32%,var(--ui-border)); }
 @media (max-width:767px) { .intro .title { text-align:center; } .title::before { margin-inline:auto; margin-block-end:7px; } }
+
+/* Public showcase: a warm, recognisable assistant introduction. */
+.showcase {
+  background: linear-gradient(145deg, color-mix(in srgb,var(--ui-sand) 80%,var(--ui-card)), var(--ui-card));
+  border: 1px solid color-mix(in srgb,var(--ui-gold) 65%,var(--ui-border));
+  box-shadow: 0 8px 24px rgb(51 67 39 / 5%);
+  padding: clamp(20px,3vw,34px);
+  gap: clamp(20px,3vw,36px);
+}
+.showcase .copy { grid-template-columns: minmax(0,1fr); grid-template-areas:"intro" "chips" "action"; align-content:center; gap:18px; }
+.showcase .intro .title { font-family: var(--font-readex),sans-serif !important; font-size:clamp(28px,3vw,40px); margin-block-end:8px; }
+.showcase .intro .title::before { display:none; }
+.showcase .intro .kicker { color:var(--ui-green-deep); font-weight:500; letter-spacing:0; margin-block-end:4px; }
+.showcase .lead { font-size:15px; line-height:1.85; }
+.showcase .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.showcase .chip { min-height:70px; padding:10px; border-radius:14px; background:var(--ui-card); line-height:1.55; font-size:13px; font-weight:500; min-width:0; }
+.showcase .chip svg { flex:none; box-sizing:content-box; padding:7px; width:19px; height:19px; background:var(--ui-green-deep); color:var(--ui-white); border-radius:10px; }
+.showcase .cta { background:var(--ui-green-deep); }
+.showcase .chat { border:3px double var(--ui-gold); box-shadow:0 8px 20px rgb(51 67 39 / 8%); }
+.showcase .chatHead { padding:14px 18px; }
+.showcase .caption { text-align:center; }
+@media (min-width: 900px) {
+  .showcase { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center; }
+}
+@media (max-width: 767px) {
+  .showcase { padding:15px; gap:16px; }
+  .showcase .copy { gap:12px; }
+  .showcase .intro { text-align:center; }
+  .showcase .lead { font-size:14px; }
+  .showcase .chip { flex-direction:column; justify-content:center; text-align:center; min-height:88px; padding:8px 4px; font-size:12px; gap:6px; }
+  .showcase .chip svg { padding:6px; }
+  .showcase .cta { width:100%; box-sizing:border-box; }
+  .showcase .chatHead { padding:12px; }
+}
+
+/* Use the existing Munira portrait, rather than a generic assistant symbol. */
+.portraitHeading { display:flex; align-items:center; gap:14px; margin-block-end:12px; }
+.portraitHeading > div { min-inline-size:0; }
+.showcasePortrait {
+  display:block; flex:none; overflow:hidden; box-sizing:border-box;
+  inline-size:84px; block-size:84px; border-radius:50%;
+  border:3px double var(--ui-gold); background:var(--ui-green-deep);
+}
+.showcasePortrait img { display:block; inline-size:100%; block-size:100%; object-fit:cover; }
+.showcase .portraitHeading .title { margin-block-end:0; }
+@media(max-width:767px) {
+  .portraitHeading { justify-content:center; gap:10px; margin-block-end:9px; }
+  .showcasePortrait { inline-size:70px; block-size:70px; }
+  .portraitHeading > div { text-align:start; }
+  .showcase .portraitHeading .title { text-align:start; }
+}

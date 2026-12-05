@@ -29,6 +29,8 @@ export interface StorePublicInfo {
 export interface StoreDetail {
   id: string;
   sections: { id: string; name: string }[];
+  /** Optional public category labels, only for storefront presentation. */
+  categories?: { category: { slug: string; nameAr: string } }[];
 
   nameAr: string;
   nameEn: string | null;

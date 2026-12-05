@@ -10,7 +10,7 @@ import ProductCard, { MarketplaceProduct } from "@/components/marketplace/Produc
 import p from "@/components/product/product.module.css";
 import x from "@/components/product/extras.module.css";
 
-export default function CartRelatedProducts({ excludeProductIds }: { excludeProductIds: string[] }) {
+export default function CartRelatedProducts({ excludeProductIds, onCartAdded }: { excludeProductIds: string[]; onCartAdded: () => void }) {
   const [items, setItems] = useState<MarketplaceProduct[]>([]);
   const { favoriteIds, toggleFavorite } = useFavorites("/login?redirect=/cart");
 
@@ -35,7 +35,7 @@ export default function CartRelatedProducts({ excludeProductIds }: { excludeProd
       <p className={p.sectionSub}>منتجات شائعة قد تكمل مشترياتك</p>
       <div className={x.related}>
         {items.map((item) => (
-          <ProductCard key={item.id} product={item} isFavorite={favoriteIds.has(item.id)} onToggleFavorite={toggleFavorite} />
+          <ProductCard key={item.id} product={item} onCartAdded={onCartAdded} isFavorite={favoriteIds.has(item.id)} onToggleFavorite={toggleFavorite} />
         ))}
       </div>
     </section>

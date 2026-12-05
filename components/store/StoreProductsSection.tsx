@@ -22,7 +22,7 @@ export default function StoreProductsSection({ storeId, sections = [] }: { store
   const { favoriteIds, toggleFavorite } = useFavorites();
 
   return (
-    <section id="products" aria-label="من بسطتنا" className={s.section}
+    <section id="products" data-munira-clear aria-label="من بسطتنا" className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
       <div className={s.head}>
         <h2 className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>من بسطتنا</h2>

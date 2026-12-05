@@ -45,8 +45,7 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
       {plan.badgeAr && <span className={s.badge}>{formatPlatformCopy(plan.badgeAr)}</span>}
 
       <h3 className={s.name} style={{ fontFamily: t.typography.fontFamily.display }}>
-        <span className={s.desktopName}>{fullName}</span>
-        <span className={s.mobileName}>{shortName}</span>
+        {shortName}
       </h3>
       {plan.taglineAr && <p className={s.tagline}>{formatPlatformCopy(plan.taglineAr)}</p>}
 
@@ -74,7 +73,7 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
         ))}
       </ul>
 
-      <a href="/pricing" className={s.cta} aria-label={`اختيار باقة ${formatPlatformCopy(plan.nameAr)}`}>
+      <a href="/pricing" className={s.cta} aria-label={`اختيار باقة ${shortName}`}>
         {featured ? "ابدأ الآن" : "اختيار الباقة"}
       </a>
     </article>

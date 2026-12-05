@@ -5,6 +5,8 @@ import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
 import { useStoreFollow } from "@/hooks/useStoreFollow";
 import { yearsActiveFrom } from "@/lib/store-helpers";
+import { storeBioLabel } from "@/lib/store-bio-label";
+import { storeLocalLabel } from "@/lib/store-local-label";
 import StoreInfoGrid from "./StoreInfoGrid";
 import StoreHeroActions from "./StoreHeroActions";
 import type { StoreDetail } from "./types";
@@ -21,6 +23,8 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
   const years = yearsActiveFrom(store.createdAt);
   const initial = store.nameAr.trim().charAt(0);
   const info = store.publicInfo;
+  const bioLabel = storeBioLabel(store);
+  const localLabel = storeLocalLabel(store);
   const video = resolveStoreVideo(info?.videoUrl);
 
   const stats: { value: string; label: string }[] = [
@@ -33,7 +37,7 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
   ];
 
   return (
-    <section className={s.section} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}>
+    <section className={s.section} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth, direction: "inherit" }}>
       <div className={s.frame}>
         <div className={s.awning} aria-hidden="true" />
         <div className={s.cover} style={store.coverImage ? { backgroundImage: `url(${store.coverImage})` } : undefined} aria-hidden="true">
@@ -47,14 +51,17 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
 
           <div className={s.identity}>
             <h1 className={s.name} style={{ fontFamily: t.typography.fontFamily.display }}>
-              {store.nameAr}
+              <bdi>{store.nameAr}</bdi>
               {store.isVerified && <BadgeCheck size={24} strokeWidth={1.9} className={s.verified} aria-label="بسطة موثّقة" />}
             </h1>
+            <span className={s.nameOrnament} aria-hidden="true" />
             <p className={s.meta}>
-              <span className={s.metaItem}>
-                <MapPin size={15} strokeWidth={1.9} aria-hidden="true" />
-                {store.city ?? "المملكة العربية السعودية"}
-                {store.region ? `، ${store.region}` : ""}
+              <span className={s.locationMeta}>
+                <span className={s.metaItem}>
+                  <MapPin size={15} strokeWidth={1.9} aria-hidden="true" />
+                  <bdi>{store.city ?? "المملكة العربية السعودية"}{store.region ? `، ${store.region}` : ""}</bdi>
+                </span>
+                <bdi className={s.localLabel}>{localLabel}</bdi>
               </span>
               <span className={s.metaItem}>
                 <Truck size={15} strokeWidth={1.9} aria-hidden="true" />
@@ -68,7 +75,12 @@ export default function StoreHero({ store }: { store: StoreDetail }) {
                 </a>
               )}
             </p>
-            {store.shortDesc && <p className={s.desc}>{store.shortDesc}</p>}
+            {store.shortDesc?.trim() && (
+              <div className={s.bio}>
+                <span className={s.bioBadge}>{bioLabel}</span>
+                <p className={s.desc} dir="auto">{store.shortDesc}</p>
+              </div>
+            )}
           </div>
 
           <StoreHeroActions store={store} following={following} busy={busy} onToggleFollow={toggle} />

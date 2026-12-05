@@ -44,7 +44,7 @@
 }
 
 /* ───── الشبكات ───── */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
 .storeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
 /* ───── ممشى البسطات: زينة معلّقة فوق الصفوف وأرضية ممشى تحتها (ألوان الهوية فقط) ───── */
 .walkway { position: relative; padding: 46px 0 6px; }
@@ -86,7 +86,7 @@
   .heroWrap { padding: 12px 12px 0; }
   .hero { border-radius: 24px; }
   .page { padding: 0 12px 40px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .storeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; align-items: stretch; }
   .storeGrid > * { min-width: 0; }
   .walkway { padding-top: 44px; }

@@ -86,13 +86,6 @@
 
 /* Heritage plan signs: keep the real plan data, feature list and prices intact. */
 
-.title::before {
-  content: ""; display: block; width: 112px; max-width: 100%; height: 12px; margin: 0 0 10px;
-  background:
-    linear-gradient(var(--ui-gold),var(--ui-gold)) center / 100% 1px no-repeat,
-    repeating-conic-gradient(from 45deg, var(--ui-green-deep) 0 25%, transparent 0 50%) center / 16px 12px repeat-x;
-  opacity: .72; pointer-events: none;
-}
 
 
 .name {
@@ -113,6 +106,5 @@
 .price { justify-content:center; }
 @media (max-width:767px) {
   .header { text-align:center; margin-inline:auto; }
-  .title::before { margin-inline:auto; }
   .name { font-size:23px; padding:7px 10px; }
 }
