@@ -9,6 +9,7 @@ import StoreReviewsSection from "@/components/store/StoreReviewsSection";
 import StoreClosingBanner from "@/components/store/StoreClosingBanner";
 import type { StoreDetail } from "@/components/store/types";
 import { displayStoreName } from "@/lib/i18n/store-name-en";
+import { publicShareMetadata } from "@/lib/seo/public-share";
 import { storeRouteSlug } from "@/lib/i18n/store-route-slug";
 import { translatePublicCatalogFields } from "@/lib/i18n/public-catalog-translation";
 import { prisma } from "@/lib/prisma";
@@ -60,14 +61,14 @@ async function storeForRoute(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const store = await storeForRoute(params);
-  if (!store) return { title: "Stall not found", robots: { index: false, follow: false } };
-
-  const slug = encodeURIComponent(store.slug);
-  const english = `/en/store/${slug}`;
-  return {
-    title: displayStoreName(store),
-    alternates: { canonical: english, languages: { ar: `/store/${slug}`, en: english } },
-  };
+  if (!store) return { title: "Bastah Mart | Saudi family-run stalls", robots: { index: false, follow: false }, openGraph: null, twitter: null };
+  const name = displayStoreName(store);
+  return publicShareMetadata({
+    locale: "en", path: "/store/" + encodeURIComponent(store.slug),
+    title: `${name} | Bastah Mart`,
+    description: `Explore ${name} and discover products from a Saudi family-run stall on Bastah Mart.`,
+    image: store.coverImage, fallbackImage: store.logo,
+  });
 }
 
 export default async function Page({ params }: Props) {

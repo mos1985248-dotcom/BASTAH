@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { storeRouteSlug } from "@/lib/i18n/store-route-slug";
 import { prisma } from "@/lib/prisma";
 import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
-import { SITE_URL, absoluteShareImage } from "@/src/config/site";
+import { publicShareMetadata } from "@/lib/seo/public-share";
 import StoreDetailClient from "@/components/store/StoreDetailClient";
 
 interface Props {
@@ -21,30 +21,19 @@ export async function generateMetadata({ params: routeParams }: Props): Promise<
   }) : null;
 
   if (!store || !slug) {
-    return { title: "البسطة غير متاحة | بسطة مارت", robots: { index: false, follow: false }, openGraph: null, twitter: null };
+    return { title: "بسطة مارت | سوق الأسر المنتجة السعودية", robots: { index: false, follow: false }, openGraph: null, twitter: null };
   }
 
-  const description = store.shortDesc ?? `${store.nameAr} — بسطة سعودية${store.city ? ` من ${store.city}` : ""} على بسطة مارت`;
-
-  const canonical = SITE_URL + "/store/" + encodeURIComponent(slug);
-  const image = absoluteShareImage(store.coverImage ?? store.logo);
+  const description = store.shortDesc?.trim() || `${store.nameAr} — بسطة سعودية${store.city ? ` من ${store.city}` : ""} على بسطة مارت`;
   return {
+    ...publicShareMetadata({
+      locale: "ar", path: "/store/" + encodeURIComponent(slug),
+      title: `${store.nameAr} | بسطة مارت`, description,
+      image: store.coverImage, fallbackImage: store.logo,
+    }),
     // Preserve the existing indexing restriction for inactive subscriptions.
     ...(store.subscription && isSubscriptionInGoodStanding(store.subscription.status)
       ? {} : { robots: { index: false, follow: false } }),
-    alternates: { canonical },
-    twitter: { card: "summary_large_image", title: store.nameAr, description, images: [image] },
-    title: `${store.nameAr} | بسطة مارت`,
-    description,
-    openGraph: {
-      siteName: "بسطة مارت",
-      title: store.nameAr,
-      description,
-      url: canonical,
-      locale: "ar_SA",
-      images: [image],
-      type: "website",
-    },
   };
 }
 

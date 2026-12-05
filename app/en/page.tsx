@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SHIPPING_COMMISSION_SAR } from "@/src/config/site";
+import { publicShareMetadata } from "@/lib/seo/public-share";
 import HeroVisual from "@/components/home/HeroVisual";
 import EnglishCatalog from "@/components/i18n/EnglishCatalog";
 import EnglishPlans from "@/components/i18n/EnglishPlans";
@@ -9,7 +10,11 @@ import EnglishVisitorGuide from "@/components/i18n/EnglishVisitorGuide";
 import motion from "@/components/home/hero-motion.module.css";
 import s from "./english.module.css";
 import homeLayout from "./english-home-layout.module.css";
-export const metadata: Metadata = { title:"The Souk | Bastah Mart",alternates:{canonical:"/en",languages:{ar:"/",en:"/en"}} };
+export const metadata: Metadata = publicShareMetadata({
+  locale: "en", path: "/",
+  title: "The Souk | Bastah Mart",
+  description: "Discover Saudi dates, oud and handcrafted goods from family-run stalls on Bastah Mart, a digital souk inspired by Saudi heritage.",
+});
 export default function EnglishHome() {
  return <>
   <section aria-labelledby="souk-intro">

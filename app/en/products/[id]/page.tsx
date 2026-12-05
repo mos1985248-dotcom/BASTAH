@@ -3,6 +3,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getProductDetail } from "@/lib/product-detail-read";
 import { displayName, displayCategory } from "@/lib/i18n/catalog-en";
+import { publicShareMetadata } from "@/lib/seo/public-share";
 import ProductGallery from "@/components/product/ProductGallery";
 import EnglishPurchase from "@/components/i18n/EnglishPurchase";
 import EnglishProductExtras from "@/components/i18n/EnglishProductExtras";
@@ -14,13 +15,15 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const product = await read(id);
-  if (!product) return { title: "Product unavailable", robots: { index: false, follow: false } };
-  const path = "/products/" + encodeURIComponent(id);
-  return {
-    title: displayName(product),
-    description: product.shortDescEn ?? undefined,
-    alternates: { canonical: "/en" + path, languages: { ar: path, en: "/en" + path } },
-  };
+  if (!product) return { title: "Product unavailable | Bastah Mart", robots: { index: false, follow: false }, openGraph: null, twitter: null };
+  const name = displayName(product);
+  return publicShareMetadata({
+    locale: "en", path: "/products/" + encodeURIComponent(id),
+    title: `${name} | Bastah Mart`,
+    description: product.shortDescEn?.trim() || `Discover ${name} from ${displayName(product.store)} on Bastah Mart.`,
+    image: product.mainImage || product.productImages[0]?.url,
+    fallbackImage: product.store.coverImage,
+  });
 }
 
 export default async function Page({ params }: Props) {
