@@ -2,7 +2,7 @@
 
 The Arabic and English homepages get the active top-level categories from `/api/categories`. Both keep the stored local `/images/categories/` path when present and otherwise use the matching slug in `components/home/homeImages.ts`. The existing `next/image` fill, responsive sizes, and CSS crops are unchanged. Titles are below the images, and the More tile still has no photo.
 
-These photos illustrate the categories; they are not merchant or product listings. The local WebP files are landscape crops: 960 × 720 for dates and 960 × 480 for all other categories. Subjects are centered for the wider English and narrower Arabic tiles. The kitchen, incense and clothing crops use softly extended side backgrounds from the original photos; no generative edits or added color grading. Each original source page and its license were reviewed on 2026-12-05.
+These photos illustrate the categories; they are not merchant or product listings. The local WebP files are landscape crops: 960 × 720 for dates and 960 × 480 for all other categories. Subjects are centered for the wider English and narrower Arabic tiles. The incense and clothing crops use softly extended side backgrounds from the original photos; no generative edits or added color grading. Each original source page and its license were reviewed on 2026-12-05.
 
 | Category / asset | Original photo | Photographer | License | Crop notes |
 | --- | --- | --- | --- | --- |
@@ -12,4 +12,4 @@ These photos illustrate the categories; they are not merchant or product listing
 | أزياء وإكسسوارات / `abayas-accessories.webp` | [Traditional clothing in a sunlit alley](https://www.pexels.com/photo/woman-in-hijab-and-traditional-clothing-in-alley-in-town-20095511/) | Faruk Tokluoğlu | [Pexels License](https://www.pexels.com/license/) | Crop centers on the garment; no identifiable face. |
 | ديكور منزلي / `home-decor.webp` | [Traditional Arabic room in Dubai](https://www.pexels.com/photo/traditional-arabic-interior-in-dubai-home-30741717/) | Asi Si | [Pexels License](https://www.pexels.com/license/) | Crop centers the seating and woven rugs. |
 | منتجات طبيعية / `natural-products.webp` | [Amber candle in a glass jar](https://www.pexels.com/photo/candle-in-a-glass-container-7796988/) | Alesia Kozik | [Pexels License](https://www.pexels.com/license/) | Crop centers the glass jar and keeps its lid and base. |
-| مطبخ وأدوات منزلية / `kitchen.webp` | [Traditional Arabic brass coffee pots in Dubai](https://www.pexels.com/photo/traditional-arabic-coffee-pots-on-display-shelf-38036782/) | Beladiya Nikunj | [Pexels License](https://www.pexels.com/license/) | Wide crop retains the main group of brass pots. |
+| مطبخ وأدوات منزلية / `kitchen.webp` | [Traditional spice market stall in Dubai](https://www.pexels.com/photo/traditional-spice-market-stall-in-dubai-31896424/) | Reyyan | [Pexels License](https://www.pexels.com/license/) | Wide crop frames the open spice vessels in the central area; no color grading. |
