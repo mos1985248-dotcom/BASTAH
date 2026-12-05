@@ -6,7 +6,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { getProductDetail, recordProductView } from "@/lib/product-detail-read";
 import { prisma } from "@/lib/prisma";
 import { pricingRecord, productPricingSchema } from "@/lib/pricing/storage";
-import { requireUser, getCurrentUser, AuthError } from "@/lib/auth";
+import { requireUser, getPublicCatalogUser, AuthError } from "@/lib/auth";
 import { updateProductSchema, formatZodError } from "@/lib/validation";
 import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
 import { readUtmFromUrl, persistAttributionCookie } from "@/lib/analytics";
@@ -30,9 +30,7 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
       return NextResponse.json({ error: "المنتج غير موجود" }, { status: 404 });
     }
 
-    // A credential-free public request cannot have a Supabase session.
-    const currentUser = req.headers.has("cookie") || req.headers.has("authorization")
-      ? await getCurrentUser() : null;
+    const currentUser = await getPublicCatalogUser(req.headers);
     const isOwnerOrAdmin =
       !!currentUser &&
       (currentUser.id === product.store.userId ||

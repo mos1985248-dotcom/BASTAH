@@ -134,6 +134,16 @@ export async function getCurrentUser(): Promise<AuthedUser | null> {
   return user as AuthedUser;
 }
 
+// Public catalogue reads can render as guest without a session provider.
+// Mutations and protected account routes must keep using requireUser/requireRole.
+export function getPublicCatalogUser(headers: Headers): Promise<AuthedUser | null> {
+  if (!headers.has("cookie") && !headers.has("authorization")) return Promise.resolve(null);
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) {
+    return Promise.resolve(null);
+  }
+  return getCurrentUser();
+}
+
 /** يفرض تسجيل دخول — يرمي AuthError(401) لو لم يكن مسجّلاً */
 export async function requireUser(): Promise<AuthedUser> {
   const user = await getCurrentUser();
