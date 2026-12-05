@@ -1,3 +1,8 @@
+const commit = process.env.VERCEL_GIT_COMMIT_SHA;
+const buildSha = typeof commit === "string" && /^[a-f0-9]{40}$/i.test(commit)
+  ? commit.slice(0, 7).toLowerCase()
+  : null;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -20,6 +25,7 @@ const nextConfig = {
       {
         source: "/:path*",
         headers: [
+          ...(buildSha ? [{ key: "x-build-sha", value: buildSha }] : []),
           // يمنع تضمين الموقع بـ<iframe> من أي مصدر — يقفل clickjacking
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'" },
