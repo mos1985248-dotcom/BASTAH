@@ -1,14 +1,14 @@
+import { bilingualMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { journalCategory, journalCover, journalDate, journalText } from "./journal-content";
 import s from "./journal.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = bilingualMetadata("en", "/blog", {
   title: "The Bastah Journal",
   description: "Stories from the Saudi souk and practical guides for small makers.",
-  alternates: { canonical: "/en/blog", languages: { ar: "/blog", en: "/en/blog" } },
-};
+});
 export const dynamic = "force-dynamic";
 
 export default async function EnglishJournal() {

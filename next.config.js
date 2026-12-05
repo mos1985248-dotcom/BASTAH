@@ -6,6 +6,9 @@ const buildSha = typeof commit === "string" && /^[a-f0-9]{40}$/i.test(commit)
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  outputFileTracingIncludes: {
+    "/api/share-image/**/*": ["./public/demo-stalls/**/*", "./public/images/blog/**/*"],
+  },
 
   images: {
     remotePatterns: [

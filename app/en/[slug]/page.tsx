@@ -1,3 +1,4 @@
+import { bilingualMetadata, pageDescription, unpublishedMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -15,7 +16,16 @@ export const dynamicParams=false;
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;
  const title=pages[slug]?.title??(slug==="faq"?"Frequently asked questions":slug==="pricing"?"Seller plans":"Page not found");
- return {title,description:slug==="story"?"Meet the families and makers who inspired Bastah Mart, a digital souk for Saudi craftsmanship.":undefined,alternates:{canonical:"/en/"+slug,languages:{ar:"/"+slug,en:"/en/"+slug}}};
+ if(!slugs.includes(slug)) return unpublishedMetadata("en");
+ const descriptions: Record<string, string> = {
+   story: "Meet the families and makers who inspired Bastah Mart, a digital souk for Saudi craftsmanship.",
+   pricing: "Compare Bastah Mart subscription plans for Saudi family-run stalls and artisans.",
+   faq: "Find answers about shopping the Saudi souk, using your account and opening a stall.",
+ };
+ return bilingualMetadata("en", "/" + slug, {
+   title,
+   description: pageDescription(descriptions[slug] ?? pages[slug]?.sections[0]?.paragraphs[0], "Find out more about Bastah Mart and the Saudi souk."),
+ });
 }
 export default async function EnglishPublicPage({params}:Props){
  const {slug}=await params;

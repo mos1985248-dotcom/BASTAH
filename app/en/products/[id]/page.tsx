@@ -1,3 +1,6 @@
+import { displayStoreName } from "@/lib/i18n/store-name-en";
+import { bilingualMetadata, pageDescription, unpublishedMetadata } from "@/lib/share-metadata";
+import { qualifiedShareImage } from "@/lib/share-image-source";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -14,13 +17,14 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const product = await read(id);
-  if (!product) return { title: "Product unavailable", robots: { index: false, follow: false } };
-  const path = "/products/" + encodeURIComponent(id);
-  return {
-    title: displayName(product),
-    description: product.shortDescEn ?? undefined,
-    alternates: { canonical: "/en" + path, languages: { ar: path, en: "/en" + path } },
-  };
+  if (!product) return unpublishedMetadata("en");
+  const name = displayName(product);
+  const stall = displayStoreName(product.store);
+  return bilingualMetadata("en", "/products/" + encodeURIComponent(id), {
+    title: `${name} | ${stall}`,
+    description: pageDescription(product.shortDescEn, `Discover ${name} from ${stall} on Bastah Mart.`),
+    image: qualifiedShareImage("product", id, [product.mainImage, product.productImages[0]?.url, product.images[0], product.store.coverImage]),
+  });
 }
 
 export default async function Page({ params }: Props) {

@@ -1,3 +1,4 @@
+import { bilingualMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SHIPPING_COMMISSION_SAR } from "@/src/config/site";
@@ -9,7 +10,10 @@ import EnglishVisitorGuide from "@/components/i18n/EnglishVisitorGuide";
 import motion from "@/components/home/hero-motion.module.css";
 import s from "./english.module.css";
 import homeLayout from "./english-home-layout.module.css";
-export const metadata: Metadata = { title:"Shop the Saudi souk",alternates:{canonical:"/en",languages:{ar:"/",en:"/en"}} };
+export const metadata: Metadata = bilingualMetadata("en", "/", {
+  title: "Shop the Saudi souk",
+  description: "Discover dates, coffee, oud and handmade pieces from Saudi families and artisans. Meet the makers behind their stalls.",
+});
 export default function EnglishHome() {
  return <>
   <section aria-labelledby="souk-intro">

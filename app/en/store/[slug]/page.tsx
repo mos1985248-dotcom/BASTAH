@@ -1,3 +1,5 @@
+import { bilingualMetadata, pageDescription, unpublishedMetadata } from "@/lib/share-metadata";
+import { qualifiedShareImage } from "@/lib/share-image-source";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -60,14 +62,14 @@ async function storeForRoute(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const store = await storeForRoute(params);
-  if (!store) return { title: "Stall not found", robots: { index: false, follow: false } };
-
-  const slug = encodeURIComponent(store.slug);
-  const english = `/en/store/${slug}`;
-  return {
-    title: displayStoreName(store),
-    alternates: { canonical: english, languages: { ar: `/store/${slug}`, en: english } },
-  };
+  if (!store) return unpublishedMetadata("en");
+  const name = displayStoreName(store);
+  return bilingualMetadata("en", "/store/" + encodeURIComponent(store.slug), {
+    title: name,
+    description: pageDescription(store.shortDesc && !/\p{Script=Arabic}/u.test(store.shortDesc) ? store.shortDesc : null,
+      `Meet ${name}, one of the local stalls on Bastah Mart. Discover its products and the story behind the stall.`),
+    image: qualifiedShareImage("stall", store.slug, [store.coverImage, store.logo]),
+  });
 }
 
 export default async function Page({ params }: Props) {
