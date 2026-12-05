@@ -3,7 +3,7 @@
 // فلا يظهر ما لا تنفّذه الباقة. الحقل الغائب يظهر «غير متوفر» لا قيمة مختلقة.
 import { Check, Minus } from "lucide-react";
 import type { CSSProperties } from "react";
-import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, type PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, customDomainLabelAr, daftariLabelAr, type PlanConfig } from "./plan-types";
 import p from "./pricing.module.css";
 
 type Row =
@@ -28,11 +28,11 @@ const ROWS: Row[] = [
   { kind: "value", label: "عدد الطلبات", get: (pl) => limit(pl.maxOrders, "طلب") },
   { kind: "value", label: "مساحة التخزين", get: (pl) => (pl.storageGB === undefined ? "—" : `${pl.storageGB} جيجابايت`) },
   { kind: "group", label: "أدوات المتجر" },
-  { kind: "flag", label: "دفاتري", get: (pl) => pl.hasDaftari },
+  { kind: "flag", label: daftariLabelAr, get: (pl) => pl.hasDaftari },
   { kind: "flag", label: "منيرة — مساعدتك الذكية", get: (pl) => pl.hasAIFeatures },
   { kind: "value", label: "رسائل منيرة", get: muniraMessageLabel },
   { kind: "value", label: "توليد الصور", get: muniraImageLabel },
-  { kind: "flag", label: "دومين مخصص", get: (pl) => pl.hasCustomDomain },
+  { kind: "flag", label: customDomainLabelAr, get: (pl) => pl.hasCustomDomain },
   { kind: "flag", label: "بوابة دفع إلكتروني", get: (pl) => pl.hasPaymentGateway },
   { kind: "flag", label: "أكواد خصم مخصصة", get: (pl) => pl.hasDiscountCodes },
   { kind: "flag", label: "إزالة شعار «مدعوم من بسطة مارت»", get: (pl) => pl.hasRemoveBranding },
@@ -53,7 +53,7 @@ export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[
   return (
     <section id="compare" className={`${p.section} ${p.compare}`} aria-labelledby="compare-title">
       <h2 id="compare-title" className={p.h2}>مقارنة الباقات</h2>
-      <p className={p.lead}>تعرّف على حدود كل باقة والمزايا المتاحة لك.</p>
+      <p className={p.lead}>قارن المزايا واختر ما يناسب بسطتك.</p>
 
       <p id="compare-scroll-hint" className={p.scrollHint}>اسحب الجدول أفقيًا لرؤية بقية الباقات</p>
       <div className={p.tableBox} tabIndex={0} role="region" aria-label="جدول مقارنة الباقات" aria-describedby="compare-scroll-hint">

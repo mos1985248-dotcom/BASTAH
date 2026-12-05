@@ -31,18 +31,29 @@ export interface PlanConfig {
   hasPrioritySupport?: boolean;
 }
 
+export const daftariLabelAr = "دفتر المبيعات والمصاريف";
+export const customDomainLabelAr = "عنوان موقع باسم بسطتك";
+
+// Keep existing commercial features, but normalize old marketing wording at display time.
+export function publicPlanFeatureAr(label: string): string {
+  const text = label.trim();
+  if (/^(دومين مخصص|نطاق (?:خاص|مخصص))(?:\s*(?:\.com|للبسط[ـةه]+|للمتجر))?$/u.test(text)) return customDomainLabelAr;
+  if (/^نظام المحاسبة(?:\s*\(دفاتري\))?$/u.test(text)) return daftariLabelAr;
+  return text;
+}
+
 // Quotas are read from the same plan configuration used by the merchant API.
 export function muniraMessageLabel(plan: PlanConfig): string {
   const trial = plan.muniraTrialMessages ?? 0;
   const monthly = plan.muniraMonthlyMessages ?? 0;
-  return trial > 0 ? `${trial} رسائل تجريبية لمرة واحدة` : monthly > 0 ? `${monthly} رسالة شهريًا` : "غير متاحة";
+  return trial > 0 ? `${trial} رسائل تجريبية` : monthly > 0 ? `${monthly} رسالة شهريًا` : "غير متاحة";
 }
 
 export function muniraImageLabel(plan: PlanConfig): string {
   // Free image trial is planned, not yet enabled. Do not advertise it as live.
-  if (plan.plan === "FREE") return "3 صور تجريبية لمرة واحدة (قريبًا)";
+  if (plan.plan === "FREE") return "3 صور تجريبية عند التفعيل";
   const monthly = plan.muniraMonthlyImages ?? 0;
-  return monthly > 0 ? `${monthly} صورة شهريًا (قريبًا)` : "غير متاحة";
+  return monthly > 0 ? `${monthly} صورة شهريًا عند التفعيل` : "غير متاحة";
 }
 
 // Display only: legacy plan names can still include either brand prefix.

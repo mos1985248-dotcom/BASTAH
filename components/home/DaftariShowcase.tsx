@@ -27,11 +27,11 @@ export default function DaftariShowcase() {
             <h2 id="daftari-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
               دفاتري
             </h2>
-            <p className={s.sub}><MerchantToolCopy desktop="محاسبة بسيطة لبسطتك" mobile="دفتر بسطتك، على راحتك" /></p>
+            <p className={s.sub}>دفتر المبيعات والمصاريف</p>
           </div>
           <p className={s.lead}>
             <MerchantToolCopy
-              desktop="متابعة مبيعاتك ومصروفاتك وأرباحك بلا تعقيد محاسبي، لتبقى أرقام بسطتك واضحة أمامك في كل وقت."
+              desktop="مثل دفتر البسطة: سجّل مبيعاتك ومصاريفك، وشوف كم بقي لك ربح."
               mobile="تابع مبيعاتك ومصاريفك وربحك."
             />
           </p>
@@ -62,8 +62,7 @@ export default function DaftariShowcase() {
             بدون عمولات
           </h3>
           <p className={s.bandText}>
-            جميع بسطات بسطة مارت مرتبطة بحساباتها مباشرة — لا توجد أي عمولة على
-            المبيعات، فقط رسوم اشتراك ثابتة شهريًا.
+            ما نأخذ عمولة على مبيعاتك. رسوم الاشتراك حسب باقتك.
           </p>
         </div>
         <a href="/pricing" className={s.bandCta}>

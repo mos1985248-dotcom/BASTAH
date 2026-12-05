@@ -7,7 +7,7 @@ import { Check, MessageCircle, Image as ImageIcon } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingCard.module.css";
 import { formatPlatformCopy } from "@/lib/brand";
-import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, type PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, publicPlanFeatureAr, type PlanConfig } from "./plan-types";
 import { useCurrentUser } from "@/app/providers";
 
 function cardText(text: string) {
@@ -103,7 +103,7 @@ export default function PricingCard({
       <ul className={styles.features}>
         <li className={styles.muniraFeature}><MessageCircle size={16} strokeWidth={1.7} aria-hidden="true" /><span>منيرة: {muniraMessageLabel(plan)}</span></li>
         <li className={styles.muniraFeature}><ImageIcon size={16} strokeWidth={1.7} aria-hidden="true" /><span>{muniraImageLabel(plan)}</span></li>
-        {plan.featuresAr.filter(feature => !feature.includes("منيرة")).map(feature => <li key={feature}><Check size={15} strokeWidth={1.8} aria-hidden="true" /><span>{cardText(feature)}</span></li>)}
+        {plan.featuresAr.filter(feature => !feature.includes("منيرة")).map(feature => <li key={feature}><Check size={15} strokeWidth={1.8} aria-hidden="true" /><span>{publicPlanFeatureAr(cardText(feature))}</span></li>)}
       </ul>
     </article>
   );

@@ -1,6 +1,6 @@
 // components/home/PlanCard.tsx
 import { Check, X } from "lucide-react";
-import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "@/components/pricing/plan-types";
+import { muniraMessageLabel, muniraImageLabel, daftariLabelAr, customDomainLabelAr, type PlanConfig } from "@/components/pricing/plan-types";
 import { t } from "@/theme";
 import { formatPlatformCopy } from "@/lib/brand";
 import s from "./plans.module.css";
@@ -34,9 +34,9 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
     },
     {
       ok: plan.hasDaftari,
-      text: plan.hasDaftari ? "نظام المحاسبة (دفاتري)" : "بدون دفاتري",
+      text: plan.hasDaftari ? daftariLabelAr : "بدون دفاتري",
     },
-    { ok: plan.hasCustomDomain === true, text: "نطاق خاص للبسطـة" },
+    { ok: plan.hasCustomDomain === true, text: customDomainLabelAr },
     { ok: plan.hasDiscountCodes === true, text: "أكواد خصم مخصصة" },
   ];
 

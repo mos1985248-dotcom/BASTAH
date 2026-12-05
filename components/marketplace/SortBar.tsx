@@ -12,19 +12,21 @@ export default function SortBar({
   total,
   english = false,
   unit,
+  countLabel,
   sort,
   onSortChange,
 }: {
   total: number;
   english?: boolean;
   unit: string;
+  countLabel?: string;
   sort?: string;
   onSortChange?: (v: string) => void;
 }) {
   return (
     <div className={s.toolbar}>
       <span className={s.count}>
-        {total} {unit}
+        {countLabel ?? `${total} ${unit}`}
       </span>
       {onSortChange && (
         <select

@@ -11,6 +11,7 @@ import type { HomeStore } from "@/components/home/StoreCard";
 import MarketplaceHero from "./MarketplaceHero";
 import MarketControls, { type MarketView } from "./MarketControls";
 import SortBar from "./SortBar";
+import { arabicStallCount } from "./store-count";
 import ProductGrid from "./ProductGrid";
 import StoreGrid from "./StoreGrid";
 import WalkwayHeading from "./WalkwayHeading";
@@ -75,7 +76,7 @@ function MarketplaceContent({ english }: { english: boolean }) {
           ) : (
             <section id="stores" data-market-walkway="" aria-labelledby="market-stores-heading" className={s.storesSection}>
               <WalkwayHeading english={english} id="market-stores-heading" titleClassName={s.storesTitle} />
-              <SortBar total={stores.pagination.total} english={english} unit={english ? (stores.pagination.total === 1 ? "stall" : "stalls") : "بسطة"} />
+              <SortBar total={stores.pagination.total} english={english} unit={stores.pagination.total === 1 ? "stall" : "stalls"} countLabel={english ? undefined : arabicStallCount(stores.pagination.total)} />
               <StoreGrid english={english} stores={stores.items} loading={stores.loading} error={stores.error} onRetry={() => stores.load(1)} />
             </section>
           )}
