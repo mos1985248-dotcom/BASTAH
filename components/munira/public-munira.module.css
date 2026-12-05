@@ -125,3 +125,5 @@
 .chat[dir="ltr"] .userBubble { border-radius:14px 14px 3px 14px; }
 .chat[dir="ltr"] .sendIcon svg { transform:none; }
 .chat[dir="ltr"] .back svg { transform:scaleX(-1); }
+
+.support[hidden] { display:none; }

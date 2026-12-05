@@ -1317,6 +1317,16 @@ model SupportTicket {
   userId      String?
   user        User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
   guestEmail  String?
+  guestPhone  String?
+  guestContactVerifiedAt DateTime?
+  replyChannel String?
+  replyEmail  String?
+  replyPhone  String?
+  requesterName String?
+  orderReference String?
+  source      String?
+  consentAt   DateTime?
+  transcriptConsentAt DateTime?
   subject     String
   category    String          // technical | billing | order | other
   status      TicketStatus    @default(OPEN)

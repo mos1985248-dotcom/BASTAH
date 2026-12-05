@@ -51,6 +51,8 @@ export const aiRateLimit = makeLimiter(Ratelimit.slidingWindow(15, "60 s"), "rat
 export const webhookRateLimit = makeLimiter(Ratelimit.slidingWindow(100, "60 s"), "ratelimit:webhook");
 export const publicMuniraLimit = makeLimiter(Ratelimit.slidingWindow(12, "1 h"), "ratelimit:munira:public");
 export const publicTicketLimit = makeLimiter(Ratelimit.slidingWindow(3, "24 h"), "ratelimit:munira:ticket");
+export const publicTicketIpLimit = makeLimiter(Ratelimit.slidingWindow(12, "24 h"), "ratelimit:support:intake:ip");
+export const publicTicketContactLimit = makeLimiter(Ratelimit.slidingWindow(3, "24 h"), "ratelimit:support:intake:contact");
 
 // ── Role-aware AI rate limits (daily quotas) ──────────────
 // IP-only كان كافياً للـ API العام، لكن AI calls مكلفة ولا يجب مشاركة

@@ -183,6 +183,8 @@ export default function TicketListPane({
                 }}
               >
                 {tk.subject}
+                {tk.source === "munira" && <small style={{display:"block",color:t.colors.primary[800]}}>المصدر: منيرة</small>}
+                {tk.priority === "URGENT" && <strong style={{display:"block",color:t.colors.semantic.danger}}>عاجل</strong>}
               </p>
 
               <span
@@ -223,7 +225,7 @@ export default function TicketListPane({
                   overflowWrap: "anywhere",
                 }}
               >
-                {tk.user?.name ?? "زائر"}
+                {tk.requesterName ?? tk.user?.name ?? "زائر"}
               </p>
 
               <span

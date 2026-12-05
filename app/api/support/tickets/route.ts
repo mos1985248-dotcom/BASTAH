@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser, AuthError } from "@/lib/auth";
 import { z } from "zod";
+import { redactSupportText } from "@/lib/support/redaction";
 
 const createSchema = z.object({
   subject:  z.string().trim().min(5, "الموضوع قصير جداً").max(150),
@@ -43,10 +44,10 @@ export async function POST(req: NextRequest) {
 
     const ticket = await prisma.$transaction(async (tx) => {
       const t = await tx.supportTicket.create({
-        data: { ticketNumber: generateTicketNumber(), userId: user.id, subject, category },
+        data: { ticketNumber: generateTicketNumber(), userId: user.id, subject: redactSupportText(subject), category },
       });
       await tx.ticketMessage.create({
-        data: { ticketId: t.id, userId: user.id, content: message },
+        data: { ticketId: t.id, userId: user.id, content: redactSupportText(message) },
       });
       return t;
     });

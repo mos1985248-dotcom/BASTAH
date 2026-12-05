@@ -43,9 +43,11 @@ export async function GET(req: NextRequest) {
     const entries = notifications.map(({ data, ...notification }) => {
       const order = orderIndex.get(key(data, "orderId") ?? "");
       const ticketId = key(data, "ticketId");
+      const adminTicketId = ["ADMIN","SUPER_ADMIN"].includes(user.role) ? key(data,"supportIntakeTicketId") : null;
       const invoiceId = key(data, "subscriptionInvoiceId");
       const action = order
         ? { href: `${order.buyerId === user.id ? "/orders" : "/dashboard/orders"}/${order.id}`, label: "فتح الطلب" }
+        : adminTicketId ? { href: `/admin?supportTicket=${adminTicketId}`, label: "فتح طلب الدعم" }
         : ticketId ? { href: `/dashboard/support?ticket=${ticketId}`, label: "فتح طلب الدعم" }
         : invoiceId ? { href: `/dashboard/subscription/invoices/${invoiceId}`, label: "فتح الفاتورة" }
         : key(data, "plan") || (data && typeof data === "object" && "subscriptionReminderForEndDate" in data)
@@ -54,7 +56,7 @@ export async function GET(req: NextRequest) {
       return {
         ...notification,
         titleAr: notification.titleAr.replace(/\s*[!！]?\s*(?:🚚|📦|🎉|🛍️)\s*$/u, ""),
-        bodyAr: ticketId ? "وصل ردّ جديد من فريق الدعم. افتح الطلب للاطّلاع عليه." : notification.bodyAr,
+        bodyAr: ticketId ? "وصل رد جديد من الدعم. افتح الطلب للاطّلاع عليه." : notification.bodyAr,
         action,
       };
     });

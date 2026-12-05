@@ -9,9 +9,7 @@ const commonArabicSuggestions = [
 export const publicMuniraCopy = {
   ar: {
     label: "اسأل منيرة", name: "منيرة", subtitle: "مساعدة بسطة مارت", close: "إغلاق النافذة",
-    reset: "محادثة جديدة", back: "العودة للمحادثة", contact: "تواصل مع فريق الدعم",
-    ticket: "أُرسلت التذكرة إلى فريق الدعم. رقمها", email: "البريد الإلكتروني للرد", issue: "وصف المشكلة",
-    consent: "أوافق على إرسال هذه البيانات إلى فريق الدعم.", submitting: "جارٍ الإرسال…", submit: "إرسال التذكرة",
+    reset: "محادثة جديدة", back: "العودة للمحادثة",
     log: "المحادثة مع منيرة", greeting: "حياك الله! معك منيرة، كيف أخدمك اليوم؟", introduction: "اكتب لي وش بخاطرك.",
     suggestions: "اقتراحات", prompts: commonArabicSuggestions, retry: "إعادة المحاولة", typing: "منيرة تكتب…",
     options: "خيارات المساعدة", chat: "دردشة", draft: "ساعديني أفتح بسطتي", support: "الدعم", message: "رسالتك إلى منيرة",
@@ -24,9 +22,7 @@ export const publicMuniraCopy = {
   },
   en: {
     label: "Ask Munira", name: "Munira", subtitle: "Your Bastah Mart shopping guide", close: "Close chat",
-    reset: "New conversation", back: "Back to chat", contact: "Contact support",
-    ticket: "Your ticket was sent to support. Reference:", email: "Email for a reply", issue: "Describe the issue",
-    consent: "I agree to share these details with the support team.", submitting: "Sending…", submit: "Send ticket",
+    reset: "New conversation", back: "Back to chat",
     log: "Conversation with Munira", greeting: "Welcome to the souk! I’m Munira.",
     introduction: "Ask me about Saudi gifts, local stalls, delivery or pickup.",
     suggestions: "Suggested questions", prompts: englishShoppingPrompts.map(question => [question, question] as const),

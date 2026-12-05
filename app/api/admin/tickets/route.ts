@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, AuthError } from "@/lib/auth";
+import { redactSupportText } from "@/lib/support/redaction";
 
 export async function GET(req: NextRequest) {
   try {
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
           user: { select: { id: true, name: true, email: true } },
           _count: { select: { messages: true } },
         },
-        orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+        orderBy: [{ status: "asc" }, { priority: "desc" }, { createdAt: "desc" }],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -61,7 +62,7 @@ export async function PATCH(req: NextRequest) {
         data: {
           ticketId,
           userId: admin.id,
-          content: adminNote.trim(),
+          content: redactSupportText(adminNote.trim().slice(0,4000)),
           isInternal: true,
         },
       });

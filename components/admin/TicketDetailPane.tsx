@@ -17,6 +17,8 @@ export default function TicketDetailPane({
   onSendReply: (isInternal: boolean) => void;
   onUpdateStatus: (status: string) => void;
 }) {
+  const email = ticket.replyEmail || ticket.guestEmail;
+  const phone = ticket.replyPhone || ticket.guestPhone;
   return (
     <div
       className="basita-ticket-detail"
@@ -79,7 +81,7 @@ export default function TicketDetailPane({
                 overflowWrap: "anywhere",
               }}
             >
-              {ticket.subject}
+              {ticket.subject} {ticket.source === "munira" && <small> · منيرة</small>}
             </p>
           </div>
 
@@ -92,7 +94,9 @@ export default function TicketDetailPane({
               overflowWrap: "anywhere",
             }}
           >
-            {ticket.user ? `${ticket.user.name} · ${ticket.user.email ?? ""}` : `زائر · ${ticket.guestEmail ?? ""}`}
+            {ticket.requesterName ?? ticket.user?.name ?? "زائر"}
+            {(ticket.replyEmail || ticket.replyPhone || ticket.guestEmail || ticket.guestPhone || ticket.user?.email) && <> · <bdi>{ticket.replyEmail || ticket.replyPhone || ticket.guestEmail || ticket.guestPhone || ticket.user?.email}</bdi></>}
+            {ticket.orderReference && <> · رقم الطلب <bdi>{ticket.orderReference}</bdi></>}
           </p>
         </div>
 
@@ -283,12 +287,14 @@ export default function TicketDetailPane({
             gap: 7,
           }}
         >
-          {ticket.guestEmail ? (
-            <a href={`mailto:${encodeURIComponent(ticket.guestEmail)}?subject=${encodeURIComponent(ticket.ticketNumber)}&body=${encodeURIComponent(reply.trim())}`}
+          {typeof email === "string" && email && (
+            <a href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(ticket.ticketNumber)}`}
               style={{ alignSelf: "center", color: t.colors.primary[800], fontSize: t.typography.fontSize.xs }}>
-              فتح البريد للرد على الزائر
+              فتح البريد للتواصل
             </a>
-          ) : <button
+          )}
+          {typeof phone === "string" && /^\+9665\d{8}$/.test(phone) && <a href={`tel:${phone}`} style={{ alignSelf:"center", color:t.colors.primary[800], fontSize:t.typography.fontSize.xs }}>الاتصال بالجوال</a>}
+          <button
             type="button"
             onClick={() => onSendReply(false)}
             disabled={sending || !reply.trim()}
@@ -314,7 +320,7 @@ export default function TicketDetailPane({
           >
             <Send size={13} strokeWidth={2} />
             إرسال للمستخدم
-          </button>}
+          </button>
 
           <button
             type="button"

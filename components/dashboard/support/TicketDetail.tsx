@@ -46,12 +46,12 @@ export default function TicketDetail({
                 {isSupport ? (
                   <>
                     <TicketIcon size={12} strokeWidth={1.8} />
-                    فريق الدعم
+                    الدعم
                   </>
                 ) : (
                   "أنت"
                 )}
-                · {new Date(m.createdAt).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}
+                · {new Date(m.createdAt).toLocaleTimeString("ar", { numberingSystem: "latn", hour: "2-digit", minute: "2-digit" })}
               </p>
               <p className={s.body}>{m.content}</p>
             </div>

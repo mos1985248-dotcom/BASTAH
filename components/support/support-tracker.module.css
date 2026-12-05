@@ -1,0 +1,12 @@
+.wrap { max-inline-size: 46rem; margin: 2rem auto; padding: 0 1rem 4rem; color: var(--ui-ink); overflow-wrap: anywhere; }
+.wrap a { color: var(--ui-green-deep); text-decoration: underline; }
+.panel { display:grid; gap:1rem; padding:1rem; border:1px solid var(--ui-border); border-radius:1rem; background:var(--ui-card); }
+.panel h2,.panel p { margin:0; }
+.panel label { display:grid; gap:.35rem; }
+.panel input,.panel select,.panel button { min-height:44px; border:1px solid var(--ui-border); border-radius:.65rem; padding:.45rem .75rem; font:inherit; }
+.panel button { color:var(--ui-white); background:var(--ui-green-deep); cursor:pointer; }
+.panel button:disabled { opacity:.65; cursor:wait; }
+.messages { display:grid; gap:.8rem; list-style:none; margin:0; padding:0; }
+.messages li { padding:.7rem; border:1px solid var(--ui-border); border-radius:.6rem; }
+.messages p { white-space:pre-wrap; }
+.messages time { font-size:.8em; }

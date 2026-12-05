@@ -3,10 +3,10 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageCircle, SendHorizontal, RotateCcw, Headphones, Store, ArrowRight } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
-import { useCurrentUser } from "@/app/providers";
+import SupportForm, { supportCopy } from "@/components/support/SupportForm";
 import { uiVars } from "@/components/ui/vars";
 import s from "./public-munira.module.css";
 import PublicMuniraLauncher from "./PublicMuniraLauncher";
@@ -27,16 +27,9 @@ const prices = {
   ar: new Intl.NumberFormat("ar-SA", { style: "currency", currency: "SAR" }),
   en: new Intl.NumberFormat("en-SA", { style: "currency", currency: "SAR" }),
 };
-function requestError(error: unknown, locale: Locale, support = false) {
+function requestError(error: unknown, locale: Locale) {
   if (locale === "ar") return error instanceof ApiError ? error.message : publicMuniraCopy.ar.error;
   if (!(error instanceof ApiError)) return publicMuniraCopy.en.error;
-  // The English chat endpoint has localized replies. The shared Arabic support
-  // endpoint is unchanged, so localize its errors without displaying raw text.
-  if (support) {
-    if (error.status === 400) return "Check your email, issue description and consent, then try again.";
-    if (error.status === 429) return "You’ve reached the support ticket limit. Try again later.";
-    return "The ticket couldn’t be sent. Please try again later.";
-  }
   if (error.status === 429) return "You’ve reached the message limit. Try again later or choose Support.";
   if (error.status === 400) return "Ask a shopping question between 2 and 800 characters.";
   return "Munira is temporarily unavailable. Please try again or choose Support.";
@@ -74,7 +67,6 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
   const pathname = usePathname();
   const home = pathname === "/" || pathname === "/en";
   const welcomeAllowed = home || /^\/(?:en\/)?(?:marketplace|store|products|offers|blog|story)(?:\/|$)/.test(pathname);
-  const { user } = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
   const [mode, setMode] = useState<Mode>("ask");
@@ -83,10 +75,10 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
   const [context, setContext] = useState<Answer["context"]>();
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [email, setEmail] = useState("");
-  const [issue, setIssue] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [ticket, setTicket] = useState("");
+  const [supportSeed, setSupportSeed] = useState("");
+  const [supportKey, resetSupport] = useState(0);
+  const [supportOpened, setSupportOpened] = useState(false);
+  const [supportBusy, setSupportBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const nextId = useRef(0);
@@ -98,17 +90,17 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
   }, [open, turns, busy, mode]);
 
   function switchMode(next: Mode) {
-    if (busy) return;
+    if (busy || supportBusy) return;
     setMode(next); setError("");
-    if (next === "support" && !issue) setIssue(turns.at(-1)?.question ?? question);
+    if (next === "support") { setSupportOpened(true); setSupportSeed(turns.at(-1)?.question ?? question); }
     if (next === "draft") composer.current?.focus();
   }
 
   function newChat() {
-    if (busy) return;
+    if (busy || supportBusy) return;
     setTurns([]); setQuestion(""); setMode("ask"); setError("");
     setPreviousProduct(undefined); setPreviousTopic(undefined); setContext(undefined);
-    setIssue(""); setEmail(""); setConsent(false); setTicket("");
+    setSupportOpened(false); setSupportSeed(""); resetSupport(key => key + 1);
   }
 
   async function send(message: string, retryId?: number) {
@@ -137,18 +129,10 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
     } finally { setBusy(false); }
   }
 
-  async function submitSupport(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    setBusy(true); setError("");
-    try {
-      const result = await api.post<{ticketNumber: string}>("/api/public/munira/tickets", {
-        email: user ? undefined : email.trim(), message: issue, confirm: consent,
-      });
-      setTicket(result.ticketNumber); setConsent(false); setIssue("");
-    } catch (err) { setError(requestError(err, locale, true)); }
-    finally { setBusy(false); }
-  }
+  // Attach only a bounded excerpt that the visitor explicitly selected in the support form.
+  const transcript = turns.filter(turn => turn.answer).slice(-4).map(({ question, answer }) =>
+    `${english ? "Visitor" : "الزائر"}: ${question.slice(0, 400)}\n${copy.name}: ${answer!.text.slice(0, 450)}`,
+  ).join("\n\n").slice(0, 4000);
 
   return <div style={uiVars}>
     <PublicMuniraLauncher copy={copy} locale={locale} travel={home} welcomeAllowed={welcomeAllowed} onOpen={() => { setOpened(true); setOpen(true); }} />
@@ -157,20 +141,15 @@ export default function PublicMunira({ locale = "ar" }: { locale?: Locale }) {
         <header className={s.profile}>
           <Portrait size={44}/>
           <div className={s.profileText}><h2>{copy.name}</h2><p>{copy.subtitle}</p></div>
-          <button type="button" className={s.headerAction} disabled={busy} onClick={newChat} title={copy.reset} aria-label={copy.reset}><RotateCcw size={17} aria-hidden="true"/></button>
+          <button type="button" className={s.headerAction} disabled={busy || supportBusy} onClick={newChat} title={copy.reset} aria-label={copy.reset}><RotateCcw size={17} aria-hidden="true"/></button>
         </header>
-        {mode === "support" ? <div className={s.support}>
-          <button type="button" className={s.back} disabled={busy} onClick={() => switchMode("ask")}><ArrowRight size={16} aria-hidden="true"/>{copy.back}</button>
-          <h3>{copy.contact}</h3>
-          {ticket ? <p className={s.answer} role="status">{copy.ticket} <bdi>{ticket}</bdi>.</p> :
-          <form className={s.form} onSubmit={submitSupport}>
-            {!user && <label>{copy.email}<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)}/></label>}
-            <label>{copy.issue}<textarea required minLength={10} maxLength={1800} rows={3} value={issue} onChange={e => setIssue(e.target.value)}/></label>
-            <label className={s.confirm}><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)}/>{copy.consent}</label>
-            <button type="submit" className={s.send} disabled={busy}>{busy ? copy.submitting : copy.submit}</button>
-          </form>}
-          {error && <p role="alert" className={s.error}>{error}</p>}
-        </div> : <>
+        <div className={s.support} hidden={mode !== "support"}>
+          <button type="button" className={s.back} disabled={supportBusy} onClick={() => switchMode("ask")}><ArrowRight size={16} aria-hidden="true"/>{copy.back}</button>
+          <h3>{supportCopy[locale].title}</h3>
+          {supportOpened && <SupportForm key={supportKey} locale={locale} source="munira"
+            initialDescription={supportSeed} transcript={transcript} onBusyChange={setSupportBusy} />}
+        </div>
+        {mode !== "support" && <>
           <div className={s.chatLog} ref={log} role="log" aria-label={copy.log} aria-live="polite">
             <div className={s.botRow}><Portrait size={30}/><div className={s.botBubble}><p>{copy.greeting}</p><p>{copy.introduction}</p></div></div>
             {!turns.length && <div className={s.suggestions} aria-label={copy.suggestions}>

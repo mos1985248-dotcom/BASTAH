@@ -8,13 +8,14 @@ import { t } from "@/theme";
 import TicketListPane from "./TicketListPane";
 import TicketDetailPane from "./TicketDetailPane";
 
-export default function TicketsTab() {
+export default function TicketsTab({ initialTicketId }: { initialTicketId?: string }) {
   const [tickets, setTickets] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [deliveryNotice, setDeliveryNotice] = useState("");
   const [sending, setSending] = useState(false);
 
   const load = async () => {
@@ -43,16 +44,18 @@ export default function TicketsTab() {
     if (!reply.trim() || !selected) return;
 
     setSending(true);
+    setDeliveryNotice("");
     setActionError("");
 
     try {
-      await api.post(`/api/admin/tickets/${selected.id}`, {
+      const result = await api.post<{notification?: string}>(`/api/admin/tickets/${selected.id}`, {
         content: reply,
         isInternal,
       });
 
       setReply("");
       await loadDetail(selected.id);
+      if (!isInternal && result.notification === "unavailable") setDeliveryNotice("حُفظ الرد، لكن لم يُرسل إشعار. يمكن المتابعة من وسيلة التواصل المعتمدة.");
       load();
     } catch {
       setActionError("تعذّر إرسال الرد");
@@ -81,10 +84,12 @@ export default function TicketsTab() {
 
   useEffect(() => {
     load();
-  }, []);
+    if (initialTicketId) void loadDetail(initialTicketId);
+  }, [initialTicketId]);
 
   return (
     <div dir="rtl" style={{ width: "100%" }}>
+      {deliveryNotice && <p role="status">{deliveryNotice}</p>}
       {/* رسائل الأخطاء */}
       {(listError || actionError) && (
         <div

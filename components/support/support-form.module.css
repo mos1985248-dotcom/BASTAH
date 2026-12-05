@@ -1,0 +1,28 @@
+.page { width:min(100% - 32px, 680px); margin:clamp(22px,5vw,60px) auto; min-width:0; }
+.card,.success { padding:clamp(16px,4vw,30px); background:var(--ui-card); border:1px solid var(--ui-border); border-radius:18px; }
+.page h1,.success h3 { margin:0 0 8px; color:var(--ui-green-deep); }
+.page p { margin:0 0 12px; }
+.copy { color:var(--ui-ink); line-height:1.7; overflow-wrap:anywhere; }
+.copy a { text-decoration:underline; color:var(--ui-green-deep); }
+.form { display:grid; gap:12px; min-width:0; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.field { display:grid; gap:4px; min-width:0; }
+.field input,.field select,.field textarea { box-sizing:border-box; width:100%; min-width:0; min-height:44px; border:1px solid var(--ui-border); border-radius:10px; padding:8px 10px; font:inherit; font-size:16px; color:var(--ui-ink); background:var(--ui-card); }
+.field textarea { resize:vertical; }
+.field :focus-visible,.button:focus-visible,.copy a:focus-visible { outline:2px solid var(--ui-green-deep); outline-offset:2px; }
+.consent { display:flex; align-items:flex-start; gap:8px; }
+.consent input { margin-block-start:.4em; }
+.note,.counter { font-size:.875rem; color:var(--ui-ink-muted); }
+.warning { font-size:.875rem; }
+.counter { text-align:end; font-variant-numeric:tabular-nums; }
+.button { justify-self:start; min-height:44px; border:0; border-radius:var(--ui-pill); padding:8px 15px; font:inherit; background:var(--ui-green-deep); color:var(--ui-white); cursor:pointer; }
+.button:disabled { cursor:wait; opacity:.65; }
+.error { color:var(--ui-danger); margin:0; }
+.success { display:grid; gap:8px; background:var(--ui-sand); }
+.success p { margin:0; }
+.quiet { position:absolute; inset-inline-start:-10000px; inline-size:1px; block-size:1px; overflow:hidden; }
+.guide { border:1px solid var(--ui-border); border-radius:12px; padding:10px; background:var(--ui-sand); }
+.guide summary { cursor:pointer; font-weight:600; }
+.guide form { display:grid; gap:8px; margin-block:8px; }
+.guideResult { margin-block:8px; }
+@media(max-width:480px) { .grid { grid-template-columns:minmax(0,1fr); } }
