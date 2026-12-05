@@ -1,0 +1,38 @@
+name: SEO and performance validation
+
+on:
+  push:
+    branches: [fix/seo-and-performance]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        if: success() || failure()
+        run: npx --no-install tsc --noEmit
+      - name: Sharing metadata unit tests
+        if: success() || failure()
+        run: npx --no-install tsx --test tests/seo/public-share.test.ts
+      - name: Daftari regression tests
+        if: success() || failure()
+        run: npm run test:daftari
