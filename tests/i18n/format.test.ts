@@ -16,3 +16,13 @@ test("shipping wording is derived from the provided fee and is carrier-neutral",
   assert.match(shippingFeeCopy(7, "en"), /shipping fee of SAR 7 per shipment/);
   assert.doesNotMatch(shippingFeeCopy(3, "ar"), /ساري|الخارجية/);
 });
+
+test("order and Munira quota labels use Arabic dual and plural forms", () => {
+  assert.equal(formatCount(2, "order"), "طلبان");
+  assert.equal(formatCount(5, "order"), "٥ طلبات");
+  assert.equal(formatCount(2, "message"), "رسالتان");
+  assert.equal(formatCount(5, "message"), "٥ رسائل");
+  assert.equal(formatCount(30, "message"), "٣٠ رسالة");
+  assert.equal(formatCount(3, "image"), "٣ صور");
+  assert.equal(formatCount(1, "image", "en"), "1 image");
+});

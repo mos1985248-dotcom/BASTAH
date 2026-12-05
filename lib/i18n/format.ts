@@ -8,6 +8,9 @@ export function formatNumber(value: number, locale: PublicLocale = "ar", options
 
 const nouns = {
   product: { one: "منتج واحد", two: "منتجان", few: "منتجات", many: "منتجًا", other: "منتج", zero: "لا توجد منتجات", en: "product" },
+  order: { one: "طلب واحد", two: "طلبان", few: "طلبات", many: "طلبًا", other: "طلب", zero: "لا توجد طلبات", en: "order" },
+  message: { one: "رسالة واحدة", two: "رسالتان", few: "رسائل", many: "رسالة", other: "رسالة", zero: "لا توجد رسائل", en: "message" },
+  image: { one: "صورة واحدة", two: "صورتان", few: "صور", many: "صورة", other: "صورة", zero: "لا توجد صور", en: "image" },
   riyal: { one: "ريال واحد", two: "ريالان", few: "ريالات", many: "ريالًا", other: "ريال", zero: "٠ ريال", en: "riyal" },
 } as const;
 

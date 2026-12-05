@@ -3,6 +3,8 @@
 // الحقول بعد featuresAr يرجعها الـAPI كلها (findMany بلا select) وتُستعمل في جدول المقارنة؛
 // جُعلت اختيارية حتى لا يتأثر من يبني PlanConfig يدوياً (مثل بطاقات الرئيسية).
 
+import { formatCount } from "../../lib/i18n/format";
+
 export interface PlanConfig {
   plan: "FREE" | "STARTER" | "GROWTH" | "PRO";
   nameAr: string;
@@ -35,12 +37,12 @@ export interface PlanConfig {
 export function muniraMessageLabel(plan: PlanConfig): string {
   const trial = plan.muniraTrialMessages ?? 0;
   const monthly = plan.muniraMonthlyMessages ?? 0;
-  return trial > 0 ? `${trial} رسائل تجريبية لمرة واحدة` : monthly > 0 ? `${monthly} رسالة شهريًا` : "غير متاحة";
+  return trial > 0 ? `${formatCount(trial, "message")} ضمن التجربة لمرة واحدة` : monthly > 0 ? `${formatCount(monthly, "message")} شهريًا` : "غير متاحة";
 }
 
 export function muniraImageLabel(plan: PlanConfig): string {
   // Free image trial is planned, not yet enabled. Do not advertise it as live.
-  if (plan.plan === "FREE") return "3 صور تجريبية لمرة واحدة (قريبًا)";
+  if (plan.plan === "FREE") return `${formatCount(3, "image")} ضمن التجربة لمرة واحدة (قريبًا)`;
   const monthly = plan.muniraMonthlyImages ?? 0;
-  return monthly > 0 ? `${monthly} صورة شهريًا (قريبًا)` : "غير متاحة";
+  return monthly > 0 ? `${formatCount(monthly, "image")} شهريًا (قريبًا)` : "غير متاحة";
 }

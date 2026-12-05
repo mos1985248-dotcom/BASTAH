@@ -133,8 +133,8 @@ export default function PricingClient() {
             </span>
 
             <span className="basita-pricing-faq-link-content">
-              <strong>لديكِ أسئلة عن الباقات؟</strong>
-              <span>اطلعي على الأسئلة الشائعة قبل اختيار باقتك</span>
+              <strong>هل لديك أسئلة عن الباقات؟</strong>
+              <span>الأسئلة الشائعة قبل اختيار الباقة</span>
             </span>
 
             <ArrowLeft
