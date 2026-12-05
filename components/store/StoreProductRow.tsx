@@ -1,6 +1,7 @@
 // components/store/StoreProductRow.tsx
 import ProductCard, { type MarketplaceProduct } from "@/components/marketplace/ProductCard";
 import s from "./sections.module.css";
+import { formatCount } from "@/lib/i18n/format";
 
 export default function StoreProductRow({
   title,
@@ -25,7 +26,7 @@ export default function StoreProductRow({
           <h3 className={s.rowTitle}>{title}</h3>
           {subtitle && <p className={s.rowSub}>{subtitle}</p>}
         </div>
-        <span className={s.count}>{products.length} منتجات</span>
+        <span className={s.count}>{formatCount(products.length, "product")}</span>
       </div>
       <div className={s.grid}>
         {products.map((product, i) => (

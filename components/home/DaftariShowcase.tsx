@@ -1,6 +1,7 @@
 // components/home/DaftariShowcase.tsx
 import { ArrowLeft, ClipboardList, Receipt, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 import { t } from "@/theme";
+import { SHIPPING_FEE_COPY } from "@/src/config/site";
 import { uiVars } from "@/components/ui/vars";
 import MerchantToolCopy from "./MerchantToolCopy";
 import tools from "./merchant-tools.module.css";
@@ -62,8 +63,7 @@ export default function DaftariShowcase() {
             بدون عمولات
           </h3>
           <p className={s.bandText}>
-            جميع بسطات بسطة مارت مرتبطة بحساباتها مباشرة — لا توجد أي عمولة على
-            المبيعات، فقط رسوم اشتراك ثابتة شهريًا.
+            بدون عمولة على المبيعات — {SHIPPING_FEE_COPY}
           </p>
         </div>
         <a href="/pricing" className={s.bandCta}>

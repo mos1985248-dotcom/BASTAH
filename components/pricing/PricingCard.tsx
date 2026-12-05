@@ -7,6 +7,7 @@ import { Check, MessageCircle, Image as ImageIcon } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingCard.module.css";
 import { formatPlatformCopy } from "@/lib/brand";
+import { formatNumber } from "@/lib/i18n/format";
 import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "./plan-types";
 import { useCurrentUser } from "@/app/providers";
 
@@ -82,7 +83,7 @@ export default function PricingCard({
       </header>
 
       <div className={styles.price}>
-        <div><strong>{displayPrice === 0 ? "مجانًا" : displayPrice}</strong>{displayPrice > 0 && <span>ر.س / شهريًا</span>}</div>
+        <div><strong>{displayPrice === 0 ? "مجانًا" : formatNumber(displayPrice)}</strong>{displayPrice > 0 && <span>ر.س / شهريًا</span>}</div>
         {billing === "yearly" && displayPrice > 0 && <p>عند الدفع السنوي</p>}
       </div>
 

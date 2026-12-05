@@ -1,5 +1,6 @@
 // components/marketplace/Pagination.tsx
 import s from "./market.module.css";
+import { formatNumber } from "@/lib/i18n/format";
 
 // يعرض: الأولى، الأخيرة، والصفحة الحالية وجارتيها — بدل كل الصفحات
 function windowed(page: number, pages: number): (number | "gap")[] {
@@ -39,7 +40,7 @@ export default function Pagination({
             aria-current={p === page ? "page" : undefined}
             onClick={() => onChange(p)}
           >
-            {p}
+            {formatNumber(p)}
           </button>
         ),
       )}

@@ -2,6 +2,7 @@
 import { HandCoins, Truck, RotateCcw, type LucideIcon } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import s from "./NoCommissionBanner.module.css";
+import { formatCount } from "@/lib/i18n/format";
 import { SHIPPING_COMMISSION_SAR, SHIPPING_FEE_COPY } from "@/src/config/site";
 
 const POINTS: { Icon: LucideIcon; title: string; desc: string }[] = [
@@ -12,7 +13,7 @@ const POINTS: { Icon: LucideIcon; title: string; desc: string }[] = [
   },
   {
     Icon: Truck,
-    title: `عمولة شحن ${SHIPPING_COMMISSION_SAR} ريال`,
+    title: `رسوم الشحن: ${formatCount(SHIPPING_COMMISSION_SAR, "riyal")}`,
     desc: SHIPPING_FEE_COPY,
   },
   {

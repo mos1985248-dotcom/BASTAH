@@ -1,5 +1,6 @@
 // components/marketplace/SortBar.tsx
 import s from "./market.module.css";
+import { formatCount, formatNumber } from "@/lib/i18n/format";
 
 const OPTIONS = [
   { id: "popular", label: "الأكثر طلباً" },
@@ -22,7 +23,7 @@ export default function SortBar({
   return (
     <div className={s.toolbar}>
       <span className={s.count}>
-        {total} {unit}
+        {unit === "منتج" ? formatCount(total, "product") : unit === "بسطة" ? formatCount(total, "stall") : `${formatNumber(total)} ${unit}`}
       </span>
       {onSortChange && (
         <select

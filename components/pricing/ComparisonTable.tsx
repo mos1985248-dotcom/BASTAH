@@ -2,6 +2,7 @@
 // مقارنة تفصيلية بين الباقات. كل صف من حقل فعلي في SubscriptionPlanConfig (عبر GET /api/subscription/plans)،
 // فلا يظهر ما لا تنفّذه الباقة. الحقل الغائب يظهر «غير متوفر» لا قيمة مختلقة.
 import { formatPlatformCopy } from "@/lib/brand";
+import { formatCount, formatNumber } from "@/lib/i18n/format";
 import { Check, Minus } from "lucide-react";
 import type { CSSProperties } from "react";
 import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "./plan-types";
@@ -12,8 +13,8 @@ type Row =
   | { kind: "value"; label: string; get: (pl: PlanConfig) => string }
   | { kind: "flag"; label: string; get: (pl: PlanConfig) => boolean | undefined };
 
-const limit = (n: number | null | undefined, unit: string) =>
-  n === undefined ? "—" : n === null ? "غير محدود" : `${n} ${unit}`;
+const limit = (n: number | null | undefined, unit: "product" | "order") =>
+  n === undefined ? "—" : n === null ? "غير محدود" : formatCount(n, unit);
 
 const REPORTS: Record<string, string> = {
   NONE: "غير متوفرة",
@@ -25,9 +26,9 @@ const REPORTS: Record<string, string> = {
 
 const ROWS: Row[] = [
   { kind: "group", label: "الحدود" },
-  { kind: "value", label: "عدد المنتجات", get: (pl) => limit(pl.maxProducts, "منتج") },
-  { kind: "value", label: "عدد الطلبات", get: (pl) => limit(pl.maxOrders, "طلب") },
-  { kind: "value", label: "مساحة التخزين", get: (pl) => (pl.storageGB === undefined ? "—" : `${pl.storageGB} جيجابايت`) },
+  { kind: "value", label: "عدد المنتجات", get: (pl) => limit(pl.maxProducts, "product") },
+  { kind: "value", label: "عدد الطلبات", get: (pl) => limit(pl.maxOrders, "order") },
+  { kind: "value", label: "مساحة التخزين", get: (pl) => (pl.storageGB === undefined ? "—" : `${formatNumber(pl.storageGB)} جيجابايت`) },
   { kind: "group", label: "أدوات المتجر" },
   { kind: "flag", label: "دفاتري", get: (pl) => pl.hasDaftari },
   { kind: "flag", label: "منيرة — مساعدتك الذكية", get: (pl) => pl.hasAIFeatures },
@@ -49,7 +50,7 @@ const ROWS: Row[] = [
 
 export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[]; billing: "monthly" | "yearly" }) {
   const price = (pl: PlanConfig) =>
-    pl.priceMonthly === 0 ? "مجانًا" : `${billing === "yearly" ? Math.round(pl.priceYearly / 12) : pl.priceMonthly} ريال / شهريًا`;
+    pl.priceMonthly === 0 ? "مجانًا" : `${formatNumber(billing === "yearly" ? Math.round(pl.priceYearly / 12) : pl.priceMonthly)} ر.س / شهريًا`;
 
   return (
     <section id="compare" className={`${p.section} ${p.compare}`} aria-labelledby="compare-title">
