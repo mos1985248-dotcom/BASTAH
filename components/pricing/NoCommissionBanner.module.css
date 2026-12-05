@@ -4,7 +4,7 @@
 .point { display: flex; align-items: center; min-width: 0; gap: 12px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--ui-white) 3.5%, transparent); border: 1px solid color-mix(in srgb, var(--ui-white) 7%, transparent); }
 .icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: 50%; color: var(--ui-gold); background: color-mix(in srgb, var(--ui-gold) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ui-gold) 22%, transparent); }
 .copy { min-width: 0; flex: 1; }
-.title { margin: 0 0 4px; color: var(--ui-gold); font-family: var(--font-amiri), "Amiri", serif; font-size: 20px; font-weight: 700; line-height: 1.5; }
+.title { margin: 0 0 4px; color: var(--ui-gold); font-family: var(--font-readex), "Readex Pro", sans-serif; font-size: 20px; font-weight: 700; line-height: 1.5; }
 .description { margin: 0; color: var(--ui-card); font-size: 13px; line-height: 1.8; }
 @media (max-width: 900px) {
   .frame { max-width: 700px; }

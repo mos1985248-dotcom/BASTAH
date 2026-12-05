@@ -85,6 +85,7 @@ export default function EnglishHeader() {
         <button type="button" ref={menuToggle} className={s.mobileMenuToggle} aria-label={panel==="menu"?"Close menu":"Open menu"} aria-expanded={panel==="menu"} aria-controls="english-site-menu" onClick={()=>setPanel(panel==="menu"?null:"menu")}>
           {panel==="menu"?<X size={20} aria-hidden="true"/>:<Menu size={20} aria-hidden="true"/>}
         </button>
+        <LanguageSwitch english className={s.mobileHeaderLanguage} />
         <form id="english-mobile-search" action="/en/marketplace" method="get" role="search" aria-label="Site search" className={s.search} data-open={panel==="search" || undefined}>
           <label htmlFor="english-site-search" className={s.srOnly}>Search products and stalls</label>
           <input ref={searchInput} key={pathname + ":" + location.search} id="english-site-search" name="search" type="search" maxLength={100} defaultValue={location.search} placeholder="Search products and stalls…" />

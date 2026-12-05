@@ -133,8 +133,8 @@ export default function PricingClient() {
             </span>
 
             <span className="basita-pricing-faq-link-content">
-              <strong>لديكِ أسئلة عن الباقات؟</strong>
-              <span>اطلعي على الأسئلة الشائعة قبل اختيار باقتك</span>
+              <strong>هل لديك أسئلة عن الباقات؟</strong>
+              <span>الأسئلة الشائعة قبل اختيار الباقة</span>
             </span>
 
             <ArrowLeft
@@ -148,6 +148,7 @@ export default function PricingClient() {
 
         <style jsx>{`
           .basita-pricing-page {
+            font-family: var(--font-readex), "Readex Pro", sans-serif;
             overflow-x: hidden;
           }
 
@@ -222,7 +223,7 @@ export default function PricingClient() {
 
           .basita-pricing-faq-link-content strong {
             color: ${t.colors.heritage.greenDeep};
-            font-family: ${t.typography.fontFamily.displayAlt};
+            font-family: var(--font-readex), "Readex Pro", sans-serif;
             font-size: 17px;
             font-weight: ${t.typography.fontWeight.bold};
             line-height: 1.5;

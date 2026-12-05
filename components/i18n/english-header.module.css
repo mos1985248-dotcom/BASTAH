@@ -101,3 +101,15 @@
   .mobileExtras .mobileLanguage { background:var(--ui-green-deep); color:var(--ui-white); }
   .mobileLanguage svg { color:var(--ui-gold); }
 }
+
+.mobileHeaderLanguage { display:none; }
+@media (max-width:767px) {
+  .mobileHeaderLanguage {
+    display:inline-flex; grid-area:menu-toggle; justify-self:end; margin-inline-end:48px;
+    align-items:center; justify-content:center; min-inline-size:44px; min-block-size:44px;
+    padding-inline:5px; box-sizing:border-box; border:1px solid var(--ui-ticket-border);
+    border-radius:10px; background:var(--ui-green-deep); color:var(--ui-white);
+    font:600 12px/1.2 var(--font-readex),sans-serif; text-decoration:none; white-space:nowrap;
+  }
+  .mobileHeaderLanguage:focus-visible { outline:2px solid var(--ui-gold); outline-offset:2px; }
+}

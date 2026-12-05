@@ -63,6 +63,8 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
           {menuOpen ? <X size={20} strokeWidth={1.9} /> : <Menu size={20} strokeWidth={1.9} />}
         </button>
 
+        <LanguageSwitch className={s.mobileLanguage} />
+
         {/* الشعار */}
         <a href="/" className={s.logo} aria-label="بسطة مارت — الصفحة الرئيسية">
           <span className={s.logoMark}>
