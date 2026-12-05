@@ -34,6 +34,7 @@ function MarketplaceContent({ english }: { english: boolean }) {
   const [search, setSearch] = useState((searchParams.get("search") ?? "").slice(0,100));
   const [term, setTerm] = useState(search); // البحث المعتمد: بعد توقّف الكتابة أو عند الإرسال
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
+  const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState("popular");
   const [city, setCity] = useState(searchParams.get("city") ?? "");
   const [cities, setCities] = useState<string[]>([]);
@@ -57,7 +58,7 @@ function MarketplaceContent({ english }: { english: boolean }) {
   }, [search]);
 
   const filters = { ...(term ? { search: term } : {}), ...(category ? { category } : {}), ...(city ? { city } : {}) };
-  const products = useMarketData<MarketplaceProduct>("products", { sort, ...filters, ...(english ? { locale: "en" } : {}) }, view === "products");
+  const products = useMarketData<MarketplaceProduct>("products", { sort, availability: inStock ? "in_stock" : "first", ...filters, ...(english ? { locale: "en" } : {}) }, view === "products");
   const stores = useMarketData<HomeStore>("stores", { limit: "12", ...filters }, view === "stores");
   const active = view === "products" ? products : stores;
 
@@ -70,8 +71,8 @@ function MarketplaceContent({ english }: { english: boolean }) {
 
           {view === "products" ? (
             <>
-              <SortBar total={products.pagination.total} english={english} unit={english ? (products.pagination.total === 1 ? "product" : "products") : "منتج"} sort={sort} onSortChange={setSort} />
-              <ProductGrid english={english} products={products.items} loading={products.loading} error={products.error} onRetry={() => products.load(1)} />
+              <SortBar total={products.pagination.total} english={english} unit={english ? (products.pagination.total === 1 ? "product" : "products") : "منتج"} sort={sort} onSortChange={setSort} inStock={inStock} onInStockChange={setInStock} />
+              <ProductGrid english={english} products={products.items} inStock={inStock} loading={products.loading} error={products.error} onRetry={() => products.load(1)} />
             </>
           ) : (
             <section id="stores" data-market-walkway="" aria-labelledby="market-stores-heading" className={s.storesSection}>

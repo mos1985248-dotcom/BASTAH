@@ -130,7 +130,7 @@ if (process.argv[2] === "redis") {
         await page.getByRole("link",{name:"View cart",exact:true}).click();
         await page.waitForURL(base+"/en/cart");
         await page.getByRole("heading",{name:"Browser fixture stall",exact:true}).waitFor();
-        await page.getByRole("button",{name:"Check out from this stall",exact:true}).click();
+        await page.getByRole("button",{name:"Delivery and guest checkout",exact:true}).click();
       } else if(english) {
         await buy.click();
         await page.getByRole("dialog",{name:"Choose how to check out"}).getByRole("button",{name:"Continue as a guest"}).click();

@@ -1,4 +1,5 @@
 "use client";
+import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import Link from "next/link";
 import { useEffect, useState, type SyntheticEvent } from "react";
 // components/home/StallCard.tsx
@@ -111,6 +112,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
               {rating}
             </span>
           </span>
+          <DemoStallBadge slug={store.slug} english={Boolean(english)} />
           {desc && <span className={s.desc}>{desc}</span>}
           <span className={s.enter}>
             <Store size={17} strokeWidth={1.9} aria-hidden="true" />

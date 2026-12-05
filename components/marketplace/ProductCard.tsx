@@ -1,6 +1,7 @@
 // components/marketplace/ProductCard.tsx
 // بطاقة المنتج المشتركة: السوق، المتجر، المفضلة، المنتجات المشابهة، السلة.
 "use client";
+import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import Link from "next/link";
 import { Check, Heart, ShoppingBag, ShoppingCart, Star } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -22,6 +23,7 @@ export interface MarketplaceProduct {
   mainImage: string | null;
   price: number;
   quantity?: number;
+  totalSold?: number;
   comparePrice: number | null;
   avgRating: number;
   totalReviews: number;
@@ -137,6 +139,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           <span className={s.store}>
             <bdi>{english ? displayStoreName(product.store) : product.store.nameAr}</bdi> · <bdi>{english ? displayCity(product.store.city) : product.store.city}</bdi>
           </span>
+          <DemoStallBadge slug={product.store.slug} english={english} />
           {product.totalReviews > 0 && (
             <span className={s.rating}>
               <Star size={14} strokeWidth={1.8} fill="currentColor" aria-hidden="true" />

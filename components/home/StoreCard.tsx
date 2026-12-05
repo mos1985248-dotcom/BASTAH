@@ -1,4 +1,5 @@
 // components/home/StoreCard.tsx
+import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import { BadgeCheck, MapPin, Star } from "lucide-react";
 import { t } from "@/theme";
 
@@ -165,6 +166,8 @@ export default function StoreCard({ store }: { store: HomeStore }) {
               />
             )}
           </div>
+
+          <DemoStallBadge slug={store.slug} />
 
           {/* المدينة والتقييم */}
           <div

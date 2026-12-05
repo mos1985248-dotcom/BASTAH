@@ -36,7 +36,7 @@
 .chip:hover { border-color: var(--ui-green); }
 .chipOn { background: var(--ui-green); border-color: var(--ui-green); color: var(--ui-white); }
 
-.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 20px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 20px; }
 .count { font-size: 15px; color: var(--ui-ink-muted); }
 .select {
   min-height: 44px; padding: 0 16px; border-radius: var(--ui-pill); border: 1px solid var(--ui-border);
@@ -388,3 +388,6 @@
 @media (max-width:767px) {
   [data-marketplace="en"] .tab { min-inline-size:0; padding-inline:10px; }
 }
+
+.inStock { display: inline-flex; align-items: center; min-height: 44px; gap: 7px; cursor: pointer; color: var(--ui-green-deep); font-size: .875rem; font-weight: 650; }
+.inStock input { accent-color: var(--ui-green-deep); inline-size: 1rem; block-size: 1rem; }

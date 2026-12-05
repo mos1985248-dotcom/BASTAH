@@ -12,6 +12,7 @@ import { requireActiveStore, requireUser, AuthError } from "@/lib/auth";
 import { assertCanAddProduct, PlanLimitError, GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
 import { createProductSchema, listProductsQuerySchema, formatZodError } from "@/lib/validation";
 import type { Prisma } from "@prisma/client";
+import { availabilityPage } from "@/lib/catalog-availability";
 
 import { translatePublicCatalogFields } from "@/lib/i18n/public-catalog-translation";
 
@@ -31,33 +32,40 @@ const SORT_MAP: Record<string, Prisma.ProductOrderByWithRelationInput> = {
   rating: { avgRating: "desc" },
 };
 
-async function listPublicProducts(where: Prisma.ProductWhereInput, sort: string, page: number, limit: number, english: boolean) {
-  const [products, total] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      select: {
-        id: true,
-        nameAr: true,
-        nameEn: true,
-        shortDescAr: english, shortDescEn: english, descAr: english, descEn: english,
-        slug: true,
-        mainImage: true,
-        price: true,
-        comparePrice: true,
-        avgRating: true,
-        totalReviews: true,
-        totalSold: true,
-        isHandmade: true,
-        quantity: true,
-        store: { select: { id: true, nameAr: true, nameEn: true, slug: true, city: true } },
-      },
-      orderBy: where.storeId ? [SORT_MAP[sort], { id: "desc" }] : SORT_MAP[sort],
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.product.count({ where }),
-  ]);
-  return { products, total };
+async function listPublicProducts(
+  where: Prisma.ProductWhereInput, sort: string, page: number, limit: number, english: boolean,
+  availability?: "first" | "in_stock",
+) {
+  const skip = (page - 1) * limit;
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] = [SORT_MAP[sort], { id: "desc" }];
+  const select = {
+    id: true, nameAr: true, nameEn: true,
+    shortDescAr: english, shortDescEn: english, descAr: english, descEn: english,
+    slug: true, mainImage: true, price: true, comparePrice: true, avgRating: true,
+    totalReviews: true, totalSold: true, isHandmade: true, quantity: true,
+    store: { select: { id: true, nameAr: true, nameEn: true, slug: true, city: true } },
+  } as const;
+  if (availability !== "first") {
+    const [products, total] = await Promise.all([
+      prisma.product.findMany({ where, select, orderBy, skip, take: limit }),
+      prisma.product.count({ where }),
+    ]);
+    return { products, total };
+  }
+
+  // Product.quantity is the authoritative rollup of variant stock.
+  return prisma.$transaction(async (db) => {
+    const stocked = { ...where, quantity: { gt: 0 } };
+    const [available, total] = await Promise.all([db.product.count({ where: stocked }), db.product.count({ where })]);
+    const { availableTake, unavailableSkip, unavailableTake } = availabilityPage(available, skip, limit);
+    const [availableProducts, unavailableProducts] = await Promise.all([
+      availableTake ? db.product.findMany({ where: stocked, orderBy, select, skip, take: availableTake }) : [],
+      unavailableTake && skip + availableTake < total ? db.product.findMany({
+        where: { ...where, quantity: { lte: 0 } }, select, orderBy, skip: unavailableSkip, take: unavailableTake,
+      }) : [],
+    ]);
+    return { products: [...availableProducts, ...unavailableProducts], total };
+  }, { isolationLevel: "RepeatableRead" });
 }
 
 // Only the anonymous, unfiltered first page is eligible. Keep a short,
@@ -97,7 +105,7 @@ export async function GET(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
   }
-  const { page, limit, storeId, storeSectionId, category, city, search, minPrice, maxPrice, sort } = parsed.data;
+  const { page, limit, storeId, storeSectionId, category, city, search, minPrice, maxPrice, sort, availability } = parsed.data;
 
   // ⚠️ فلتر متجر منفصل بنوع صريح — تعديله تدريجياً (city لاحقاً) بدل
   // تضمينه مباشرة داخل where وتعديله بالسبريد (...where.store) كان يُربك
@@ -115,6 +123,7 @@ export async function GET(req: NextRequest) {
   if (storeSectionId && !storeId) {
     return NextResponse.json({ error: "حدد المتجر لعرض منتجات القسم" }, { status: 400 });
   }
+  if (availability === "in_stock") where.quantity = { gt: 0 };
   if (storeId) where.storeId = storeId;
   if (storeSectionId) where.storeSectionId = storeSectionId;
   if (category) where.category = { slug: category, isActive: true };
@@ -134,10 +143,10 @@ export async function GET(req: NextRequest) {
   try {
     const started = performance.now();
     const firstPublicPage = page === 1 && !storeId && !storeSectionId && !category && !city && !search &&
-      minPrice === undefined && maxPrice === undefined && !view;
+      minPrice === undefined && maxPrice === undefined && !view && availability !== "in_stock";
     const cacheable = !english && firstPublicPage && !req.headers.has("cookie") && !req.headers.has("authorization");
-    const key = JSON.stringify([where, sort, page, limit, english]);
-    const load = () => publicReads.run(key, () => listPublicProducts(where, sort, page, limit, english));
+    const key = JSON.stringify([where, sort, page, limit, english, availability]);
+    const load = () => publicReads.run(key, () => listPublicProducts(where, sort, page, limit, english, availability));
     const serialize = async () => {
       const { products, total } = await load();
       const localized = english ? await translatePublicCatalogFields("product", products.map(p => ({

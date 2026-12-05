@@ -1,5 +1,6 @@
 // components/product/ProductInfo.tsx
 "use client";
+import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import { useState } from "react";
 import { BadgeCheck, Check, Heart, Share2, Star } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
@@ -61,6 +62,7 @@ export default function ProductInfo({
         </div>
       </div>
 
+      <DemoStallBadge slug={product.store.slug} english={english} />
       <h1 className={s.name}><bdi lang={english && !product.nameEn && /\p{Script=Arabic}/u.test(title) ? "ar" : undefined}>{title}</bdi></h1>
 
       <div className={s.meta}>

@@ -65,3 +65,6 @@
 
 [data-english-site] .form { font-family:var(--en-body-font); }
 [data-english-site] .form fieldset input[type="tel"]::placeholder { text-align:left; }
+
+.form .deliveryPreview { min-inline-size: 0; padding: 12px; border: 1px solid var(--ui-border, #e6d9c6); border-radius: 12px; }
+.deliveryPreview legend { padding-inline: 6px; font-weight: 700; }

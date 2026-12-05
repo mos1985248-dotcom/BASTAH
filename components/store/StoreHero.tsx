@@ -1,5 +1,6 @@
 // components/store/StoreHero.tsx
 "use client";
+import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import { useEffect } from "react";
 import { api } from "@/lib/api-client";
 import { displayCity } from "@/lib/i18n/catalog-en";
@@ -63,6 +64,7 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
               <bdi lang={english ? displayStoreNameLanguage(store) : undefined}>{name}</bdi>
               {store.isVerified && <BadgeCheck size={24} strokeWidth={1.9} className={s.verified} aria-label={english ? "Verified stall" : "بسطة موثّقة"} />}
             </h1>
+            <DemoStallBadge slug={store.slug} english={english} />
             {!english && <span className={s.nameOrnament} aria-hidden="true" />}
             <p className={s.meta}>
               <span className={s.locationMeta}>

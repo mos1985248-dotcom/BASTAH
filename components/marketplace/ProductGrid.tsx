@@ -11,12 +11,14 @@ import s from "./market.module.css";
 export default function ProductGrid({
   products,
   english = false,
+  inStock = false,
   loading,
   error,
   onRetry,
 }: {
   products: MarketplaceProduct[];
   english?: boolean;
+  inStock?: boolean;
   loading: boolean;
   error: string;
   onRetry?: () => void;
@@ -53,7 +55,7 @@ export default function ProductGrid({
   }
   if (products.length === 0) {
     return (
-      <EmptyState title={english ? "No products found" : "لا توجد منتجات حالياً"} description={english ? "Try a different category, city or search term." : "جرّب تغيير القسم أو كلمة البحث."} />
+      <EmptyState title={inStock ? (english ? "No products are in stock right now" : "ما فيه منتجات متوفرة حاليًا") : (english ? "No products found" : "لا توجد منتجات حالياً")} description={english ? "Try a different category, city or search term." : "جرّب تغيير القسم أو كلمة البحث."} />
     );
   }
   return (

@@ -157,6 +157,7 @@ export const listProductsQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
   minPrice: z.coerce.number().nonnegative().optional(),
   maxPrice: z.coerce.number().positive().optional(),
+  availability: z.enum(["first", "in_stock"]).optional(),
   sort: z.enum(["popular", "newest", "price_asc", "price_desc", "rating"]).default("popular"),
 });
 

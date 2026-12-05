@@ -15,12 +15,16 @@ export default function SortBar({
   countLabel,
   sort,
   onSortChange,
+  inStock,
+  onInStockChange,
 }: {
   total: number;
   english?: boolean;
   unit: string;
   countLabel?: string;
   sort?: string;
+  inStock?: boolean;
+  onInStockChange?: (value: boolean) => void;
   onSortChange?: (v: string) => void;
 }) {
   return (
@@ -28,6 +32,7 @@ export default function SortBar({
       <span className={s.count}>
         {countLabel ?? `${total} ${unit}`}
       </span>
+      {onInStockChange && <label className={s.inStock}><input type="checkbox" checked={inStock} onChange={e => onInStockChange(e.target.checked)} />{english ? "Available now" : "متوفر الآن"}</label>}
       {onSortChange && (
         <select
           className={s.select}
