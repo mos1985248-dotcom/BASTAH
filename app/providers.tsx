@@ -4,7 +4,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { api, ApiError } from "@/lib/api-client";
 import { mergeGuestCart } from "@/lib/guest-cart";
-import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { getSupabaseBrowserClient, isBrowserAuthConfigured } from "@/lib/supabase-browser";
 
 interface CurrentUser {
   id: string;
@@ -39,6 +39,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const cartMerge = useRef<{ userId: string; task: Promise<void> } | null>(null);
   const refresh = useCallback((): Promise<void> => {
+    if (!isBrowserAuthConfigured()) {
+      setUser(null);
+      setLoading(false);
+      return Promise.resolve();
+    }
     if (inFlight.current) return inFlight.current;
     const version = generation.current;
     const task = (async () => {
@@ -80,6 +85,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   // المتصفح يدوياً. الاشتراك هنا في onAuthStateChange نقطة مركزية واحدة
   // تُصلح كل أزرار الدخول/الخروج الحالية والمستقبلية دون تعديل كل واحد منها.
   useEffect(() => {
+    if (!isBrowserAuthConfigured()) return;
     const supabase = getSupabaseBrowserClient();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let lastSessionUser: string | undefined;
