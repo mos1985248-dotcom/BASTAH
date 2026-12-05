@@ -118,3 +118,10 @@
 .header h3 { font-size:clamp(19px,1.8vw,24px); line-height:1.5; margin-block-end:9px; }
 .header p { text-align:center; }
 .card[data-highlighted="true"] .header h3 { background:var(--ui-green-deep); color:var(--ui-white); border-color:var(--ui-gold); }
+
+/* Comparison page: remove decorative nameplates, keeping the existing card and palette. */
+.header h3 {
+  padding:0; border:0; border-radius:0; background:none; box-shadow:none;
+  font-family:var(--font-readex), "Readex Pro", sans-serif;
+}
+.card[data-highlighted="true"] .header h3 { background:none; color:var(--ui-green-deep); border:0; }

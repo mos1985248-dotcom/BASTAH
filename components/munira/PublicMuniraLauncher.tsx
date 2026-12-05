@@ -94,10 +94,15 @@ export default function PublicMuniraLauncher({ onOpen, copy, locale, travel, wel
         delete shell.dataset.travel;
         return;
       }
-      const bottom = height - button.offsetHeight - 16;
+      const bottom = Math.max(16, height - button.offsetHeight - 16);
       const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
       const top = Math.min(bottom, Math.max(16, headerBottom + 16));
       const progress = Math.max(0, Math.min(1, scroller.scrollTop / scrollRange));
+      // On short desktop viewports, keep the control at the safe bottom anchor.
+      if (headerBottom + button.offsetHeight + 32 > height) {
+        delete shell.dataset.travel;
+        return;
+      }
       shell.style.setProperty("--munira-desktop-top", Math.round(top + (bottom - top) * progress) + "px");
       shell.dataset.travel = "true";
     };

@@ -45,7 +45,7 @@ export default function PricingHeader({
               >
                 {opt === "monthly"
                   ? "شهري"
-                  : "سنوي (وفّري ٢٠٪)"}
+                  : "سنوي (توفير ٢٠٪)"}
               </button>
             );
           })}

@@ -1,6 +1,6 @@
 // components/home/PlanCard.tsx
 import { Check, X } from "lucide-react";
-import { muniraMessageLabel, muniraImageLabel, type PlanConfig } from "@/components/pricing/plan-types";
+import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, type PlanConfig } from "@/components/pricing/plan-types";
 import { t } from "@/theme";
 import { formatPlatformCopy } from "@/lib/brand";
 import s from "./plans.module.css";
@@ -17,8 +17,7 @@ function formatProductLimit(limit: number | null) {
 
 export default function PlanCard({ plan }: { plan: PlanConfig }) {
   const featured = Boolean(plan.badgeAr);
-  const fullName = formatPlatformCopy(plan.nameAr);
-  const shortName = fullName.replace(/^\s*بسطة\s+مارت\s+/, "").trim() || fullName;
+  const shortName = publicPlanNameAr(plan);
   const rows = [
     {
       ok: true,

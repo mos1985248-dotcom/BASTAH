@@ -47,6 +47,6 @@ export function muniraImageLabel(plan: PlanConfig): string {
 
 // Display only: legacy plan names can still include either brand prefix.
 export function publicPlanNameAr(plan: Pick<PlanConfig, "nameAr" | "plan">): string {
-  return plan.nameAr.replace(/[⭐🌟✨★☆✦✧]\uFE0F?/gu, "").trim().replace(/^بسطة(?:\s+مارت)?(?:\s+|$)/u, "").trim()
+  return plan.nameAr.replace(/[⭐🌟✨★☆✦✧]\uFE0F?/gu, "").trim().replace(/^بسطة(?:\s+مارت)?(?:\s+|[—–:\-]+|$)/u, "").replace(/^[—–:\-\s]+/u, "").trim()
     || ({ FREE: "بداية", STARTER: "نمو", GROWTH: "انطلاق", PRO: "ازدهار" } as const)[plan.plan];
 }

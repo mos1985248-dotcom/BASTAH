@@ -67,3 +67,19 @@
     inset-block-start: clamp(16px, var(--munira-desktop-top), calc(100dvh - 160px));
   }
 }
+
+/* Desktop only: a clearly visible portrait, with a brief, gentle welcome. */
+@media (min-width:768px) {
+  .launch { z-index:35; min-block-size:58px; padding-block:4px; }
+  .avatar { inline-size:48px; block-size:48px; }
+  .welcome { z-index:36; inset-block-end:85px; }
+}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
+  .dock[data-travel="true"] .avatar { animation:muniraPortraitWelcome 1.5s ease-in-out 2; transform-origin:center bottom; }
+  .dock[data-travel="true"] .welcome { inset-block-end:auto; inset-inline-end:190px; }
+  @keyframes muniraPortraitWelcome {
+    0%,100% { transform:translateY(0) rotate(0); }
+    50% { transform:translateY(-3px) rotate(-4deg); }
+  }
+}
+@media (prefers-reduced-motion:reduce) { .avatar { animation:none; } }
