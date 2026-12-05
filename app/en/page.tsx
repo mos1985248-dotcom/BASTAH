@@ -9,7 +9,7 @@ import EnglishVisitorGuide from "@/components/i18n/EnglishVisitorGuide";
 import motion from "@/components/home/hero-motion.module.css";
 import s from "./english.module.css";
 import homeLayout from "./english-home-layout.module.css";
-export const metadata: Metadata = { title:"Shop the Saudi souk",alternates:{canonical:"/en",languages:{ar:"/",en:"/en"}} };
+export const metadata: Metadata = { title:"The Souk | Bastah Mart",alternates:{canonical:"/en",languages:{ar:"/",en:"/en"}} };
 export default function EnglishHome() {
  return <>
   <section aria-labelledby="souk-intro">
@@ -17,10 +17,10 @@ export default function EnglishHome() {
       <div className={`${s.heroCopy} ${motion.sequence}`}>
         <span className={s.heroKicker}>The Saudi souk, online</span>
         <h1 id="souk-intro">Take a piece of <em>Saudi Arabia home.</em></h1>
-        <p className={s.heroDesktopIntro}>Shop Qassim dates, oud and handmade finds from Saudi family-run stalls. Meet the makers behind the things you bring home.</p>
-        <p className={s.heroMobileIntro}>Discover Saudi dates, oud and handmade finds from local families.</p>
+        <p className={s.heroDesktopIntro}>Discover Al Qassim dates, oud and handcrafted goods from Saudi family-run stalls, and meet the makers behind them.</p>
+        <p className={s.heroMobileIntro}>Discover Saudi dates, oud and handcrafted goods from local families.</p>
         <div className={s.actions}>
-          <a className={s.cta} href="#souk">Browse the souk <span aria-hidden="true">→</span></a>
+          <a className={s.cta} href="#souk">Browse The Souk <span aria-hidden="true">→</span></a>
           <a className={s.storyLink} href="#visiting">Shopping while visiting?</a>
           <a className={s.heroMobileSeller} href="/en/register?role=seller">Open a stall</a>
         </div>
@@ -42,21 +42,21 @@ export default function EnglishHome() {
       <div className={s.makerCopy}>
         <h2 id="makers-story">Meet the people behind the stalls.</h2>
         <p>A box of dates from Al Qassim. Oud that brings a place to mind. At the souk, the things you take home come with stories. Get to know the family-run stalls that bring those stories to Bastah Mart.</p>
-        <a href="/en/story">Read the Bastah story <span aria-hidden="true">→</span></a>
+        <a href="/en/story">Read the Bastah Mart story <span aria-hidden="true">→</span></a>
       </div>
     </section>
     <EnglishMerchantTools />
     <section id="seller-plans" className={`${s.section} ${homeLayout.sellerPlans}`} aria-labelledby="seller-plans-title">
       <header className={s.heading}>
         <h2 id="seller-plans-title">Seller plans</h2>
-        <p>Choose a free or paid plan. Bastah takes no sales commission. Shipments through external carriers carry a SAR {SHIPPING_COMMISSION_SAR} service fee, excluding shipping costs.</p>
+        <p>Choose a free or paid plan. Bastah Mart charges no sales commission. Shipments through shipping companies carry a service fee of SAR {SHIPPING_COMMISSION_SAR}, excluding the delivery cost.</p>
       </header>
       <EnglishPlans />
       <a className={homeLayout.plansCompare} href="/en/pricing">Compare all plan features <span aria-hidden="true">→</span></a>
     </section>
     <div className={`${s.section} ${s.homeLinks}`}>
       <section className={s.homeLinkCard} aria-labelledby="journal-intro">
-        <span className={s.visitorKicker}>The Bastah Journal</span>
+        <span className={s.visitorKicker}>The Bastah Mart Journal</span>
         <h2 id="journal-intro">Stories from the souk</h2>
         <p>Get to know Saudi family businesses and the craft that goes into running a small stall.</p>
         <a href="/en/blog">Read the journal <span aria-hidden="true"> →</span></a>

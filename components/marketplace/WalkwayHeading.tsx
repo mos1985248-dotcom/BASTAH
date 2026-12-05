@@ -22,7 +22,7 @@ export default function WalkwayHeading({ id, titleClassName, desktopDescription,
         </svg>
       </div>
       <h2 id={id} className={`${titleClassName} ${s.walkwayHeadingTitle}`} style={english ? undefined : { fontFamily: t.typography.fontFamily.display }}>
-        {english ? "Stall walkway" : "ممشى البسطات"}
+        {english ? "The Souk" : "ممشى البسطات"}
       </h2>
       <p className={s.walkwayWelcome}>{english ? "Take a stroll and see what catches your eye." : "يا هلا.. مرّ على البسطات وشوف اللي يطيب خاطرك"}</p>
       {desktopDescription && <div className={s.walkwayDesktopDescription}>{desktopDescription}</div>}

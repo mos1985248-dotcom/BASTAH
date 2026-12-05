@@ -34,8 +34,8 @@ export default function EnglishCatalog() {
  return <div className={s.wrap}>
  <section id="souk" className={s.section} aria-labelledby="en-souk-heading" aria-busy={!storeError && stores===null}>
  <header className={`${s.heading} ${homeLayout.walkwayHeading}`} data-munira-clear="">
-   <h2 id="en-souk-heading">Meet the stalls in our souk</h2>
-   <p>Each stall is run by a Saudi family or artisan. Step inside to see what the seller makes.</p>
+   <h2 id="en-souk-heading">The Souk</h2>
+   <p>Explore stalls run by Saudi families and artisans, and discover the products they make.</p>
    <a className={walkway.all} href="/en/marketplace?view=stores#stores">All stalls</a>
  </header>
  {storeError ? <p role="alert" className={walkway.notice}>Stalls could not be loaded.</p> : stores?.length===0 ? <p className={walkway.notice}>No featured stalls are available yet.</p> : (

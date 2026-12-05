@@ -39,12 +39,12 @@ export default function EnglishCreateStall() {
   }
   return <section className={s.panel}>
     <h1 className={s.heading}>Open your stall</h1>
-    <p className={s.intro}>Add the basics to create your stall on the free plan. Your name and description are shown to shoppers.</p>
+    <p className={s.intro}>Create your stall on the free plan. Your stall name and description will be visible to shoppers.</p>
     <form className={s.form} onSubmit={submit} aria-busy={busy}>
       <label htmlFor="en-stall-name">Stall name</label><input id="en-stall-name" name="name" required minLength={2} maxLength={100} dir="auto" readOnly={busy}/>
       <label htmlFor="en-stall-city">City</label><input id="en-stall-city" name="city" autoComplete="address-level2" required maxLength={50} dir="auto" readOnly={busy}/>
-      <label htmlFor="en-stall-whatsapp">Stall WhatsApp number</label><input id="en-stall-whatsapp" name="whatsapp" type="tel" autoComplete="tel" placeholder="+966512345678" aria-describedby="en-stall-whatsapp-help" required readOnly={busy}/>
-      <small id="en-stall-whatsapp-help">A Saudi mobile number that customers can use to reach your stall.</small>
+      <label htmlFor="en-stall-whatsapp">WhatsApp number for your stall</label><input id="en-stall-whatsapp" name="whatsapp" type="tel" autoComplete="tel" placeholder="+966512345678" aria-describedby="en-stall-whatsapp-help" required readOnly={busy}/>
+      <small id="en-stall-whatsapp-help">Use a Saudi mobile number that customers can contact via WhatsApp.</small>
       <label htmlFor="en-stall-bio">Short description (optional)</label><textarea id="en-stall-bio" name="bio" maxLength={160} rows={3} dir="auto" readOnly={busy}/>
       {error&&<p className={s.alert} role="alert">{error}</p>}
       <div className={s.actions}><button className={s.primary} type="submit" disabled={busy}>{busy?"Opening your stall…":"Open my stall"}</button><a className={s.secondary} href="/en/seller">Back to seller dashboard</a></div>
