@@ -15,6 +15,7 @@ import s from "./card.module.css";
 export interface MarketplaceProduct {
   id: string;
   nameAr: string;
+  shortDescAr?: string | null;
   mainImage: string | null;
   price: number;
   quantity?: number;
@@ -98,6 +99,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
     }
   }
 
+  const description = product.shortDescAr?.trim();
   const { price, comparePrice } = product;
   const hasDiscount = typeof comparePrice === "number" && comparePrice > price;
   const discount =
@@ -121,11 +123,11 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
         </span>
 
         <span className={s.body}>
-          <span className={s.name}>
-            {product.nameAr}
-          </span>
-          <span className={s.store}>
-            {product.store.nameAr} · {product.store.city}
+          <span className={s.name} dir="auto">{product.nameAr}</span>
+          {description && <span className={s.description} dir="auto">{description}</span>}
+          <span className={s.storeMeta}>
+            <bdi className={s.store}>{product.store.nameAr}</bdi>
+            {product.store.city && <bdi className={s.storeCity}>{product.store.city}</bdi>}
           </span>
           {product.totalReviews > 0 && (
             <span className={s.rating}>
@@ -139,9 +141,9 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
         </span>
 
         <span className={s.foot}>
-          {hasDiscount && <span className={s.compare}>{comparePrice}<small> ر.س</small></span>}
+          {hasDiscount && <span className={s.compare}><bdi>{comparePrice}</bdi><small> ر.س</small></span>}
           <span className={s.price}>
-            {price}<small>ر.س</small>
+            <bdi>{price}</bdi><small>ر.س</small>
           </span>
           {typeof product.quantity === "number" && (
             <span className={`${s.stock} ${product.quantity <= 0 ? s.stockOut : ""}`}>
@@ -157,7 +159,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           className={`${s.fav} ${isFavorite ? s.favOn : ""}`}
           aria-label={isFavorite ? "إزالة من المفضلة" : "إضافة للمفضلة"}
           aria-pressed={Boolean(isFavorite)}
-          onClick={() => onToggleFavorite(product.id)}
+          onClick={(event) => { event.preventDefault(); event.stopPropagation(); onToggleFavorite(product.id); }}
         >
           <Heart size={18} strokeWidth={1.8} fill={isFavorite ? "currentColor" : "none"} />
         </button>

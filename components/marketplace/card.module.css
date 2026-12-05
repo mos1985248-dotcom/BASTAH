@@ -46,7 +46,7 @@
 .rating { display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--ui-ink-muted); line-height:1.4; }
 .rating svg { color:var(--ui-gold); flex:none; }
 .foot {
-  position:relative; flex:0 0 clamp(76px,23vw,108px); min-inline-size:0; box-sizing:border-box;
+  position:relative; flex:0 0 var(--ticket-foot, clamp(76px,23vw,108px)); min-inline-size:0; box-sizing:border-box;
   display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px;
   padding:10px 5px; border-inline-start:var(--tag-divider-stroke) dashed var(--tag-divider); text-align:center;
 }
@@ -104,12 +104,12 @@
 
 /* Quick add is a sibling of the product link, never a nested interactive element. */
 .wrap { display:flex; flex-direction:column; }
-.ticket { position:relative; display:flex; flex:1 1 auto; min-inline-size:0; }
+.ticket { --ticket-foot:clamp(76px,23vw,108px); position:relative; display:flex; flex:1 1 auto; min-inline-size:0; }
 .ticket .card { flex:1 1 auto; inline-size:100%; height:auto; }
 .withQuickAdd .foot { padding-block-end:50px; }
 .quickAdd {
   position:absolute; z-index:2; inset-inline-end:4px; inset-block-end:4px;
-  inline-size:calc(clamp(76px,23vw,108px) - 8px); min-block-size:44px;
+  inline-size:calc(var(--ticket-foot) - 8px); min-block-size:44px;
   display:flex; align-items:center; justify-content:center;
   box-sizing:border-box; padding:3px; border:0; border-radius:10px; background:transparent;
   color:var(--ui-green-deep); font:inherit; cursor:pointer;
@@ -131,3 +131,39 @@
 .quickAdd[aria-busy="true"] { cursor:progress; }
 .quickMessage { display:block; padding:4px 6px; font-size:12px; line-height:1.6; color:var(--ui-ink-muted); overflow-wrap:anywhere; }
 .quickLive { position:absolute; inline-size:1px; block-size:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Content polish only: the existing border, perforation, sale palette and image remain. */
+.body { gap:5px; text-align:start; }
+.name { line-height:1.4; }
+.description {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; min-inline-size:0; overflow-wrap:anywhere;
+  color:var(--ui-ink-muted); font-size:12px; line-height:1.5;
+}
+.storeMeta { display:flex; flex-wrap:wrap; align-items:baseline; min-inline-size:0; gap:1px 6px; }
+.store,.storeCity {
+  display:block; min-inline-size:0; max-inline-size:100%;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.45;
+}
+.store { font-weight:600; }
+.storeCity { color:var(--ui-ink-muted); font-size:11px; }
+.price,.compare { text-align:center; }
+.quickAdd { min-inline-size:44px; }
+.quickFace { white-space:nowrap; }
+@media (max-width:767px) {
+  .ticket { --ticket-foot:clamp(76px,24vw,96px); }
+  .body { gap:3px; padding-block:9px; padding-inline:8px; }
+  .name { font-size:15px; line-height:1.4; }
+  .description { font-size:12px; line-height:1.45; }
+  .store,.storeCity { font-size:11px; }
+  .foot { gap:4px; padding-inline:4px; }
+  .price { font-size:18px; }
+  .saleCard .price { padding-inline:5px; }
+  .stock { padding-inline:5px; }
+  .quickFace { gap:3px; padding-inline:2px; }
+}
+@media (max-width:350px) {
+  .card { --tag-photo:64px; }
+  .body { padding-inline:6px; }
+  .storeMeta { gap:1px 4px; }
+}
