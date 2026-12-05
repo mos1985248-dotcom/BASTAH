@@ -2,7 +2,7 @@ name: SEO and performance validation
 
 on:
   push:
-    branches: [fix/seo-and-performance]
+    branches: [fix/seo-and-performance, fix/restore-ui-polish]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,9 @@ jobs:
       - name: Sharing metadata unit tests
         if: success() || failure()
         run: npx --no-install tsx --test tests/seo/public-share.test.ts
+      - name: Public plan display names
+        if: (success() || failure()) && github.ref_name == 'fix/restore-ui-polish'
+        run: npx --no-install tsx --test tests/ui/public-plan-name.test.ts
       - name: Daftari regression tests
         if: success() || failure()
         run: npm run test:daftari
