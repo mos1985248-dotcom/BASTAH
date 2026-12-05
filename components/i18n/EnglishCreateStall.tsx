@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/app/providers";
 import { api, ApiError } from "@/lib/api-client";
 import { normalizeSaudiMobile } from "@/lib/phone";
+import { afterOpeningSellerStall, sellerPlanName, type SellerPlan } from "@/lib/i18n/english-seller-start";
 import s from "@/app/en/seller/seller.module.css";
 
-export default function EnglishCreateStall() {
+export default function EnglishCreateStall({ selectedPlan = null }: { selectedPlan?: SellerPlan | null }) {
   const router=useRouter();
   const {refresh}=useCurrentUser();
   const pending=useRef(false);
@@ -26,7 +27,7 @@ export default function EnglishCreateStall() {
     try{
       await api.post("/api/stores",{nameAr,city,whatsapp,shortDesc:shortDesc||undefined});
       await refresh();
-      router.replace("/en/seller");
+      router.replace(afterOpeningSellerStall(selectedPlan));
     }catch(cause){
       const status=cause instanceof ApiError?cause.status:0;
       setError(status===409?"You already have a stall. Open the seller dashboard to manage it."
@@ -40,6 +41,8 @@ export default function EnglishCreateStall() {
   return <section className={s.panel}>
     <h1 className={s.heading}>Open your stall</h1>
     <p className={s.intro}>Add the basics to create your stall on the free plan. Your name and description are shown to shoppers.</p>
+    {selectedPlan && selectedPlan !== "FREE" && <p className={s.intro}><strong>Selected plan: {sellerPlanName(selectedPlan)}.</strong> You can review it after opening your stall. Nothing is charged here.</p>}
+    <p className={s.intro}>Next, add your first product so shoppers have something to discover.</p>
     <form className={s.form} onSubmit={submit} aria-busy={busy}>
       <label htmlFor="en-stall-name">Stall name</label><input id="en-stall-name" name="name" required minLength={2} maxLength={100} dir="auto" readOnly={busy}/>
       <label htmlFor="en-stall-city">City</label><input id="en-stall-city" name="city" autoComplete="address-level2" required maxLength={50} dir="auto" readOnly={busy}/>

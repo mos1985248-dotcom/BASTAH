@@ -85,7 +85,7 @@ try {
     const details=page.locator("#plan-growth");
     await details.getByRole("heading",{name:"Launch",exact:true}).waitFor();
     assert.ok(await details.getByText("50 images per month (coming soon)",{exact:true}).isVisible());
-    assert.ok(await details.getByRole("link",{name:"View Launch in Arabic",exact:true}).isVisible());
+    assert.equal(await details.getByRole("link",{name:"Choose Launch",exact:true}).getAttribute("href"), "/en/register?role=seller&plan=GROWTH");
     await page.close();
   }
   console.log("Plan hierarchy, prices, full details, Munira CTA, and desktop switch placement verified at five widths.");

@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCurrentUser } from "@/app/providers";
+import { sellerBillingPath, sellerPlanHref, sellerRegisterHref } from "@/lib/i18n/english-seller-start";
 import { ArrowRight } from "lucide-react";
 import type { PlanConfig } from "@/components/pricing/plan-types";
 import { englishPlanCard } from "@/lib/i18n/plan-en";
 import s from "./english-plans.module.css";
 
 export default function EnglishPlans({ pricingPage = false }: { pricingPage?: boolean } = {}) {
+  const { user } = useCurrentUser();
+  const [attempt, setAttempt] = useState(0);
   const [plans, setPlans] = useState<PlanConfig[] | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -20,8 +24,8 @@ export default function EnglishPlans({ pricingPage = false }: { pricingPage?: bo
       })
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
-  }, []);
-  if (error) return <p role="alert">Plans could not be loaded. <a href="/pricing">View Arabic pricing.</a></p>;
+  }, [attempt]);
+  if (error) return <p role="alert">Plans could not be loaded. <button type="button" onClick={() => { setError(false); setAttempt(value => value + 1); }}>Try again</button></p>;
   if (!plans) return <p role="status">Loading plans…</p>;
   if (!plans.length) return <p>No plans are available right now.</p>;
 
@@ -48,9 +52,9 @@ export default function EnglishPlans({ pricingPage = false }: { pricingPage?: bo
                 </li>
               ))}
             </ul>
-            <a className={s.cta} href={pricingPage ? "/pricing" : `/en/pricing#${anchor}`}
-              aria-label={pricingPage ? `View ${card.name} in Arabic` : `See full details for ${card.name}`}>
-              {pricingPage ? "View in Arabic" : "Full plan details"} <ArrowRight size={16} aria-hidden="true" />
+            <a className={s.cta} href={pricingPage ? (user ? sellerPlanHref(sellerBillingPath, plan.plan) : sellerRegisterHref(plan.plan)) : `/en/pricing#${anchor}`}
+              aria-label={pricingPage ? `Choose ${card.name}` : `See full details for ${card.name}`}>
+              {pricingPage ? `Choose ${card.name}` : "Full plan details"} <ArrowRight size={16} aria-hidden="true" />
             </a>
           </article>
         );

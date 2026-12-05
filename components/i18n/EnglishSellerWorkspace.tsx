@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCurrentUser } from "@/app/providers";
 import { api } from "@/lib/api-client";
 import { englishSignInHref } from "@/lib/i18n/english-account";
+import { sellerBillingPath, sellerCreatePath, sellerPlan, sellerPlanHref } from "@/lib/i18n/english-seller-start";
 import s from "@/app/en/seller/seller.module.css";
 
 const sellerSections = [
@@ -30,14 +31,16 @@ export default function EnglishSellerWorkspace({children}:{children:React.ReactN
   },[sellerId,retry]);
   useEffect(()=>{
     if(loading||error)return;
-    const params = path === "/en/seller/billing/return" ? new URLSearchParams(window.location.search) : null;
-    const invoiceId = params?.get("invoiceId");
-    const returnPath = invoiceId && /^c[a-z0-9]{8,31}$/.test(invoiceId) ? path+"?invoiceId="+encodeURIComponent(invoiceId) : path;
+    const params = new URLSearchParams(window.location.search);
+    const selectedPlan = path === sellerBillingPath || path === sellerCreatePath ? sellerPlan(params.get("plan")) : null;
+    const invoiceId = path === "/en/seller/billing/return" ? params.get("invoiceId") : null;
+    const returnPath = selectedPlan ? sellerPlanHref(path === sellerBillingPath ? sellerBillingPath : sellerCreatePath, selectedPlan)
+      : invoiceId && /^c[a-z0-9]{8,31}$/.test(invoiceId) ? path+"?invoiceId="+encodeURIComponent(invoiceId) : path;
     if(!user){router.replace(englishSignInHref(returnPath));return;}
     if(!sellerId||terms?.id!==sellerId||terms.failed)return;
     if(!allowed){router.replace("/en/account/terms?redirect="+encodeURIComponent(returnPath));return;}
-    if(user.store&&path==="/en/seller/create-stall")router.replace("/en/seller");
-    else if(!user.store&&path!=="/en/seller"&&path!=="/en/seller/create-stall")router.replace("/en/seller/create-stall");
+    if(user.store&&path===sellerCreatePath)router.replace(selectedPlan && selectedPlan !== "FREE" ? sellerPlanHref(sellerBillingPath, selectedPlan) : "/en/seller");
+    else if(!user.store&&path!=="/en/seller"&&path!==sellerCreatePath)router.replace(sellerPlanHref(sellerCreatePath, selectedPlan));
   },[user,loading,error,path,router,sellerId,terms,allowed]);
 
   const scopeReady = allowed && !!user && (path === "/en/seller" ||

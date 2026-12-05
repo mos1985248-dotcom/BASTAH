@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PlanConfig } from "@/components/pricing/plan-types";
 import { englishPlanCard } from "@/lib/i18n/plan-en";
+import type { SellerPlan } from "@/lib/i18n/english-seller-start";
 import s from "@/app/en/seller/seller.module.css";
 import b from "./seller-billing.module.css";
 import {
@@ -27,11 +28,11 @@ function errorMessage(status?: number) {
   return "We couldn’t complete this request. Check your invoice history before you retry.";
 }
 
-function ChangePlan({ current, onChanged }: { current: BillingData["subscription"]; onChanged: () => void }) {
+function ChangePlan({ current, requestedPlan, onChanged }: { current: BillingData["subscription"]; requestedPlan: SellerPlan | null; onChanged: () => void }) {
   const [plans, setPlans] = useState<PlanConfig[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [selection, setSelection] = useState<Choice>({ plan: current.plan, cycle: current.billingCycle });
+  const [selection, setSelection] = useState<Choice>({ plan: requestedPlan ?? current.plan, cycle: requestedPlan && requestedPlan !== current.plan ? "monthly" : current.billingCycle });
   const [review, setReview] = useState<Choice | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -51,9 +52,10 @@ function ChangePlan({ current, onChanged }: { current: BillingData["subscription
     return () => { active = false; controller.abort(); };
   }, [loadAttempt]);
 
-  const selected = plans?.find(plan => plan.plan === selection.plan) ?? plans?.[0];
+  const requestedUnavailable = !!(requestedPlan && plans && !plans.some(plan => plan.plan === requestedPlan));
+  const selected = plans?.find(plan => plan.plan === selection.plan) ?? plans?.find(plan => plan.plan === current.plan) ?? plans?.[0];
   const annualAvailable = Boolean(selected && selected.priceYearly > 0);
-  const cycle = annualAvailable ? selection.cycle : "monthly";
+  const cycle = annualAvailable ? (selected?.plan === current.plan && selected.plan !== selection.plan ? current.billingCycle : selection.cycle) : "monthly";
   const kind = selected ? changeKind(current, selected.plan, cycle) : "current";
   const amount = selected ? (cycle === "yearly" ? selected.priceYearly : selected.priceMonthly) : 0;
 
@@ -100,6 +102,7 @@ function ChangePlan({ current, onChanged }: { current: BillingData["subscription
           event.preventDefault();
           if (canReview && !busy) { setError(""); setReview({ plan: selected.plan, cycle }); }
         }}>
+          {requestedUnavailable && <p role="status">The plan you selected is no longer offered. No change has been made.</p>}
           <label htmlFor="seller-plan">Seller plan</label>
           <select id="seller-plan" value={selected.plan} disabled={busy} onChange={event => {
             if (isPlanKey(event.target.value)) { setSelection({ plan: event.target.value, cycle }); setReview(null); setError(""); }
@@ -142,7 +145,7 @@ function ChangePlan({ current, onChanged }: { current: BillingData["subscription
   );
 }
 
-export default function BillingWorkspace() {
+export default function BillingWorkspace({ requestedPlan = null }: { requestedPlan?: SellerPlan | null }) {
   const { data, pending, error, refresh } = useSubscription();
   const [changed, setChanged] = useState(false);
   return (
@@ -150,6 +153,7 @@ export default function BillingWorkspace() {
       <section className={s.panel} aria-labelledby="billing-title">
         <h1 id="billing-title" className={s.heading}>Subscription and billing</h1>
         <p className={s.intro}>Manage your stall’s plan and see its latest subscription invoices.</p>
+        {requestedPlan && <p className={s.intro}>Choosing a plan here doesn’t change your subscription. You can also <a className={b.link} href="/en/seller/products/new">add a product</a> first.</p>}
         {pending ? <p role="status">Loading your subscription…</p> : !data ? (
           <><p className={s.alert} role="alert">{errorMessage(error ?? undefined)}</p><button className={s.secondary} onClick={refresh}>Try again</button></>
         ) : (
@@ -179,7 +183,7 @@ export default function BillingWorkspace() {
 
       {data && (
         <>
-          <ChangePlan current={data.subscription} onChanged={() => { setChanged(true); refresh(); }} />
+          <ChangePlan key={requestedPlan ?? "default"} current={data.subscription} requestedPlan={requestedPlan} onChanged={() => { setChanged(true); refresh(); }} />
           <section id="invoices" className={s.panel} aria-labelledby="billing-invoices-title">
             <h2 className={b.detailTitle} id="billing-invoices-title">Invoice history</h2>
             <p className={s.intro}>The latest 12 invoices for your stall.</p>
