@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser, getCurrentUser, AuthError } from "@/lib/auth";
+import { requireUser, getPublicCatalogUser, AuthError } from "@/lib/auth";
 import { isSubscriptionInGoodStanding } from "@/lib/subscription-limits";
 import { updateStoreSchema, formatZodError } from "@/lib/validation";
 
@@ -11,7 +11,7 @@ interface Params {
 }
 
 // ── GET /api/stores/[slug] — صفحة المتجر العامة ─────────
-export async function GET(_req: NextRequest, { params: routeParams }: Params) {
+export async function GET(req: NextRequest, { params: routeParams }: Params) {
   const params = await routeParams;
   try {
     const store = await prisma.store.findUnique({
@@ -65,7 +65,7 @@ export async function GET(_req: NextRequest, { params: routeParams }: Params) {
     // ⚠️ إضافي — isFollowing يُحسب حياً (لا عمود مخزَّن)، بدون تأثير على
     // شكل الاستجابة الأساسي لو المستخدم زائر غير مسجّل (undefined فقط).
     let isFollowing: boolean | undefined;
-    const currentUser = await getCurrentUser();
+    const currentUser = await getPublicCatalogUser(req.headers);
     if (currentUser) {
       const follow = await prisma.storeFollower.findUnique({
         where: { storeId_userId: { storeId: store.id, userId: currentUser.id } },

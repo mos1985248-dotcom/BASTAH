@@ -1,3 +1,6 @@
+import { blogCoverImage } from "@/lib/blog-covers";
+import { bilingualMetadata, pageDescription, unpublishedMetadata } from "@/lib/share-metadata";
+import { qualifiedShareImage } from "@/lib/share-image-source";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -20,14 +23,14 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await read(slug);
-  const text = post && journalText(post);
-  const suffix = encodeURIComponent(slug);
-  return {
-    title: text?.title || "Article unavailable",
-    description: text?.excerpt,
-    category: post ? journalCategory(post.category) : undefined,
-    alternates: { canonical: "/en/blog/" + suffix, languages: { ar: "/blog/" + suffix, en: "/en/blog/" + suffix } },
-  };
+  if (!post) return unpublishedMetadata("en");
+  const text = journalText(post);
+  return bilingualMetadata("en", "/blog/" + encodeURIComponent(slug), {
+    title: text.title,
+    description: pageDescription(text.translated ? text.excerpt : null, "Read this article from the Bastah Journal about the Saudi souk and its makers."),
+    type: "article",
+    image: qualifiedShareImage("article", slug, [blogCoverImage(slug, post.coverImage)]),
+  });
 }
 
 export default async function JournalArticle({ params }: Props) {
