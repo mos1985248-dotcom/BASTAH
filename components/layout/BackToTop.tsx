@@ -10,7 +10,7 @@ export default function BackToTop() {
   };
 
   return (
-    <button type="button" className={s.backToTop} onClick={scrollToTop} aria-label="الصعود إلى أعلى الصفحة" title="الصعود إلى أعلى الصفحة">
+    <button type="button" data-munira-clear="" className={s.backToTop} onClick={scrollToTop} aria-label="الصعود إلى أعلى الصفحة" title="الصعود إلى أعلى الصفحة">
       <ArrowUp size={21} aria-hidden="true" />
     </button>
   );

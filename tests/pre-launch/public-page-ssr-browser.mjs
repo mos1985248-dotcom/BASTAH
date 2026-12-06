@@ -30,11 +30,11 @@ try {
       if (!badState) {
         await page.getByRole("heading", { name: english ? "Launch" : "انطلاق", exact: true }).first().waitFor();
         if (isHome) {
-          await page.locator("main").getByText(english ? "Fixture Dates" : "التمور", { exact: true }).waitFor();
+          await page.locator(english ? "#categories" : "section[aria-labelledby=categories-heading]").getByText(english ? "Fixture Dates" : "التمور", { exact: true }).waitFor();
           const welcome = page.getByText(english ? "Welcome to our souk" : "حيّاك في ممشى بسطاتنا", { exact: true });
           assert.equal(await welcome.count(), 1, "only one welcome sign");
           await welcome.waitFor();
-          const stall = page.locator("main").getByText(english ? "Fixture Date Stall" : "بسطة التمور للاختبار", { exact: true });
+          const stall = page.getByRole("group", { name: english ? "Souk walkway" : "بسطات السوق" }).getByText(english ? "Fixture Date Stall" : "بسطة التمور للاختبار", { exact: true });
           await stall.waitFor();
           await page.locator('img[src*="cover.webp"]').first().scrollIntoViewIfNeeded();
           await page.locator('img[src*="cover.webp"]').first().evaluate(el => el.decode());
