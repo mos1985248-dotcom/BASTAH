@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight, MoreHorizontal } from "lucide-react";
+import categoryStyles from "@/components/home/categories.module.css";
 import { homeImages } from "@/components/home/homeImages";
 import s from "@/app/en/english.module.css";
 import { displayCategory } from "@/lib/i18n/catalog-en";
@@ -46,7 +47,7 @@ export default function EnglishCatalog({ categories, stores }: { categories: Cat
          const photo = category.image?.startsWith("/images/categories/") ? category.image : homeImages.categories[category.slug];
          return (
            <a key={category.id} href={"/en/marketplace?category=" + encodeURIComponent(category.slug)} className={`${s.card} ${s.category}`}>
-             <div className={s.categoryMedia}>{photo && <Image src={photo} alt="" fill sizes="(max-width:767px) 50vw, 25vw" />}</div>
+             <div className={s.categoryMedia}>{photo && <Image src={photo} alt="" fill sizes="(max-width:767px) 50vw, 25vw" className={categoryStyles.photoTone} data-category-photo={category.slug} />}</div>
              <span className={s.categoryDetails}>
                <strong>{displayCategory(category)}</strong>
                {categoryNotes[category.slug] && <span>{categoryNotes[category.slug]}</span>}

@@ -49,7 +49,8 @@ export default function CategoryNav({ categories }: { categories: MarketCategory
                     alt=""
                     fill
                     sizes="(max-width: 767px) 50vw, (max-width: 900px) 33vw, 25vw"
-                    className={s.photo}
+                    className={`${s.photo} ${s.photoTone}`}
+                    data-category-photo={slug}
                   />
                 ) : (
                   <Icon size={36} strokeWidth={1.4} className={s.icon} aria-hidden="true" />

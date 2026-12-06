@@ -16,6 +16,9 @@
 
 .media { position: relative; display: flex; align-items: center; justify-content: center; flex: none; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ui-sand); }
 .photo { object-fit: cover; filter: saturate(0.86) brightness(0.95) contrast(0.97); transition: transform var(--home-reveal-duration) var(--home-reveal-ease); }
+/* Lift shadows in just these two photographs. Keep the original crop and media files. */
+.photoTone[data-category-photo="oud-perfumes"] { filter: contrast(0.92) brightness(1.29) saturate(1.1); }
+.photoTone[data-category-photo="abayas-accessories"] { filter: contrast(0.93) brightness(1.12) saturate(1.06); }
 .icon { color: var(--ui-kicker); }
 
 .row { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; }
