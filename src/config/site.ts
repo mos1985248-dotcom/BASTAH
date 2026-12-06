@@ -25,6 +25,42 @@ export function resolveSiteOrigin(...candidates: (string | undefined)[]): string
 }
 
 export const SITE_URL = resolveSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL, process.env.NEXT_PUBLIC_APP_URL);
+type MetadataOriginOptions = {
+  siteUrl?: string;
+  appUrl?: string;
+  vercelEnv?: string;
+  vercelUrl?: string;
+  onVercel?: boolean;
+};
+
+export function resolveMetadataOrigins({ siteUrl, appUrl, vercelEnv, vercelUrl, onVercel }: MetadataOriginOptions) {
+  const deployed = Boolean(onVercel || vercelEnv || vercelUrl);
+  const isPublicHttps = (value: string | undefined) => {
+    if (!value) return false;
+    try {
+      const {hostname: host, protocol} = new URL(value.trim());
+      return protocol === "https:" &&
+        host.includes(".") && !/^(?:localhost(?:[.]|$)|127[.])/i.test(host) && !host.endsWith(".localhost");
+    } catch { return false; }
+  };
+  const canonical = resolveSiteOrigin(...[siteUrl, appUrl].filter(value => !deployed || isPublicHttps(value)));
+  // The image route may not exist on Production until Preview is promoted.
+  // Only accept the exact deployment domain supplied by Vercel, never the Host header.
+  const previewHost = vercelUrl?.trim();
+  const images = vercelEnv === "preview" && previewHost && /^[a-z0-9-]+[.]vercel[.]app$/i.test(previewHost)
+    ? `https://${previewHost.toLowerCase()}`
+    : canonical;
+  return { canonical, images };
+}
+
+export const SHARE_ORIGINS = resolveMetadataOrigins({
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+  appUrl: process.env.NEXT_PUBLIC_APP_URL,
+  vercelEnv: process.env.VERCEL_ENV,
+  vercelUrl: process.env.VERCEL_URL,
+  onVercel: process.env.VERCEL === "1",
+});
+
 export const HOME_SHARE_IMAGE = "/images/bastah-share.jpg";
 
 export function absoluteShareImage(value?: string | null, origin = SITE_URL): string {

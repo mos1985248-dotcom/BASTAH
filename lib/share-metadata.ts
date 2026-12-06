@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { absoluteShareImage, SITE_URL } from "@/src/config/site";
+import { absoluteShareImage, SHARE_ORIGINS } from "@/src/config/site";
 
 export const SHARE_WIDTH = 1200;
 export const SHARE_HEIGHT = 630;
@@ -24,9 +24,9 @@ export function shareMetadata({ locale, path, paths, title, description, image, 
   type?: "website" | "article";
   noindex?: boolean;
 }): Metadata {
-  const url = (p: string) => new URL(p, SITE_URL).href;
+  const url = (p: string) => new URL(p, SHARE_ORIGINS.canonical).href;
   const canonical = url(path);
-  const imageUrl = absoluteShareImage(image);
+  const imageUrl = absoluteShareImage(image, SHARE_ORIGINS.images);
   const brand = BRAND[locale];
   const fullTitle = title.includes(brand) ? title : `${title} | ${brand}`;
   return {

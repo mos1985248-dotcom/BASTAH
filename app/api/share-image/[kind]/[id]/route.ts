@@ -7,7 +7,7 @@ import { storeRouteSlug } from "@/lib/i18n/store-route-slug";
 import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
 import { shareImageSource } from "@/lib/share-image-source";
 import { SHARE_WIDTH, SHARE_HEIGHT } from "@/lib/share-metadata";
-import { absoluteShareImage } from "@/src/config/site";
+import { absoluteShareImage, SHARE_ORIGINS } from "@/src/config/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,5 +73,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ kind: s
       } catch { /* Try the next public cover, then the standard share image. */ }
     }
   } catch { /* Do not disclose database details or block sharing on an image error. */ }
-  return new Response(null, { status: 307, headers: { ...headers, location: absoluteShareImage() } });
+  return new Response(null, { status: 307, headers: { ...headers, location: absoluteShareImage(null, SHARE_ORIGINS.images) } });
 }
