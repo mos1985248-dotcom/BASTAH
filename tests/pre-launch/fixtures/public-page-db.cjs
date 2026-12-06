@@ -15,7 +15,7 @@ const plans = ["بداية", "نمو", "انطلاق", "ازدهار"].map((name
   priceMonthly: [0, 49, 99, 199][index], priceYearly: [0, 480, 960, 1920][index],
   maxProducts: [3, 20, 50, null][index], featuresAr: index === 2 ? ["جميع مزايا بسطة مارت نمو"] : ["متجر إلكتروني"],
   hasAIFeatures: index > 1, hasDaftari: index > 0, muniraTrialMessages: index === 0 ? 5 : 0,
-  muniraMonthlyMessages: index > 1 ? 30 : 0, hasCustomDomain: index > 1,
+  muniraMonthlyMessages: index > 1 ? 30 : 0, muniraMonthlyImages: index === 2 ? 50 : 0, hasCustomDomain: index > 1,
 }));
 const fixture = (rows) => {
   if (process.env.PUBLIC_PAGE_DB_FIXTURE_MODE === "error") throw new Error("Fixture read failed");

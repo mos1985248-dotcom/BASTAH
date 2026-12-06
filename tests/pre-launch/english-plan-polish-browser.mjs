@@ -40,6 +40,7 @@ try {
     if (width >= 1024) {
       await page.goto(new URL("/",base).href,{waitUntil:"domcontentloaded"});
       const homeTop = page.locator("header").first();
+      await homeTop.getByRole("link", { name: "English", exact: true }).waitFor({ state: "visible", timeout: 8000 });
       const gap = await homeTop.evaluate(header => {
         const language = [...header.querySelectorAll('a[aria-label="English"]')].find(el=>el.getClientRects().length).getBoundingClientRect();
         const search = header.querySelector('button[aria-label="بحث"]').getBoundingClientRect();
