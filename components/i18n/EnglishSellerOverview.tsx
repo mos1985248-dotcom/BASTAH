@@ -49,7 +49,7 @@ export default function EnglishSellerOverview(){
       </dl>}
       {stats?.totalProducts.value === 0 && <p className={s.intro}>Your stall is open. Add your first product, then preview your stall in the souk.</p>}
       <div className={s.actions}><a className={s.primary} href="/en/seller/products/new">{stats?.totalProducts.value === 0 ? "Add your first product" : "Add a product"}</a><a className={s.secondary} href="/en/seller/products">View products</a>
-        {canView&&<a className={s.secondary} href={"/en/store/"+encodeURIComponent(store.slug)}>View your public stall</a>}
+        {canView&&<a className={s.secondary} href={"/en/store/"+encodeURIComponent(store.slug)}>Preview my stall</a>}
       </div>
     </section>
     <section className={s.panel} aria-label="Other seller tools">

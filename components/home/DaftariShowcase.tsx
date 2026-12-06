@@ -31,8 +31,8 @@ export default function DaftariShowcase() {
           </div>
           <p className={s.lead}>
             <MerchantToolCopy
-              desktop="مثل دفتر البسطة: سجّل مبيعاتك ومصاريفك، وشوف كم بقي لك ربح."
-              mobile="تابع مبيعاتك ومصاريفك وربحك."
+              desktop="مثل دفتر البسطة: المبيعات والمصاريف وصافي الربح في مكان واحد."
+              mobile="متابعة المبيعات والمصاريف والأرباح."
             />
           </p>
         </div>
@@ -66,7 +66,7 @@ export default function DaftariShowcase() {
           </p>
         </div>
         <a href="/pricing" className={s.bandCta}>
-          تعرّف على الباقات
+          التعرّف على الباقات
           <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
         </a>
       </div>

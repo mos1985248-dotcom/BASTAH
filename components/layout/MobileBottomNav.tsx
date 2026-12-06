@@ -72,7 +72,7 @@ export default function MobileBottomNav({ user, loading, cartCount }: UserState 
         {hasStore ? <LayoutDashboard size={20} aria-hidden="true" /> : <PlusSquare size={20} aria-hidden="true" />}
         {hasStore ? "لوحة التاجر" : "فتح بسطة"}
       </a>
-      <Link prefetch={false} href="/cart" className={s.bottomLink} aria-current={current("/cart")} aria-label={cartCount > 0 ? `السلة، ${cartCount} عناصر` : undefined}>
+      <Link prefetch={false} href="/cart" title="السلة" className={s.bottomLink} aria-current={current("/cart")} aria-label={cartCount > 0 ? `السلة، ${cartCount} عناصر` : "السلة"}>
         <span className={s.bottomIcon}>
           <ShoppingCart size={20} aria-hidden="true" />
           {cartCount > 0 && <CountBadge count={cartCount} />}

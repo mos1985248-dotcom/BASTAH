@@ -23,7 +23,7 @@ export async function GET() {
           select: {
             id: true, nameAr: true, nameEn: true, mainImage: true, price: true, comparePrice: true,
             avgRating: true, totalReviews: true,
-            store: { select: { id: true, nameAr: true, nameEn: true, slug: true, city: true } },
+            store: { select: { id: true, nameAr: true, nameEn: true, slug: true, isDemo: true, city: true } },
           },
         },
       },

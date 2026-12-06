@@ -19,7 +19,7 @@ export default function ProductInfo({
 }: {
   product: Pick<ProductDetail, "nameAr" | "nameEn" | "descAr" | "totalReviews" | "avgRating" | "totalSold" | "isHandmade"> & {
     descEn?: string | null;
-    store: Pick<ProductDetail["store"], "nameAr" | "nameEn" | "slug" | "isVerified">;
+    store: Pick<ProductDetail["store"], "nameAr" | "nameEn" | "slug" | "isVerified" | "isDemo">;
   };
   english?: boolean;
   isFavorite?: boolean;
@@ -62,7 +62,7 @@ export default function ProductInfo({
         </div>
       </div>
 
-      <DemoStallBadge slug={product.store.slug} english={english} />
+      <DemoStallBadge slug={product.store.slug} isDemo={product.store.isDemo} english={english} />
       <h1 className={s.name}><bdi lang={english && !product.nameEn && /\p{Script=Arabic}/u.test(title) ? "ar" : undefined}>{title}</bdi></h1>
 
       <div className={s.meta}>

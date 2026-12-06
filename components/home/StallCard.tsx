@@ -3,6 +3,7 @@ import { englishStallDescription } from "@/lib/i18n/store-bio-en";
 import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import Link from "next/link";
 import Image from "next/image";
+import { canOptimizePublicImage } from "@/lib/public-image";
 import { useEffect, useState, type SyntheticEvent } from "react";
 // components/home/StallCard.tsx
 // بطاقة بسطة تراثية: اسم المتجر يظهر مرة واحدة فقط على اللافتة.
@@ -18,10 +19,8 @@ function hideFailedImage(event: SyntheticEvent<HTMLImageElement>) {
 // Optimise known site assets and our public storage only. Keep existing lazy
 // rendering for older merchant-hosted photos without expanding Next's allowlist.
 function StallPhoto({ src, className, sizes, fill = false }: { src: string; className: string; sizes: string; fill?: boolean }) {
-  const local = /^\/(?:demo-stalls|images)\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:png|jpe?g|webp|avif)$/i.test(src);
-  const storage = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/basita-media\/(?:stores|products)\//i.test(src);
-  if (local || storage) {
-    return <Image src={src} className={className} alt="" sizes={sizes}
+  if (canOptimizePublicImage(src)) {
+    return <Image src={src} className={className} alt="" sizes={sizes} loading="lazy"
       {...(fill ? { fill: true } : { width: 60, height: 60 })}
       onError={hideFailedImage} />;
   }
@@ -125,7 +124,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
               {rating}
             </span>
           </span>
-          <DemoStallBadge slug={store.slug} english={Boolean(english)} />
+          <DemoStallBadge slug={store.slug} isDemo={store.isDemo} english={Boolean(english)} />
           {desc && <span className={s.desc}>{desc}</span>}
           <span className={s.enter}>
             <Store size={17} strokeWidth={1.9} aria-hidden="true" />

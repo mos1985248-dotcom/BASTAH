@@ -21,8 +21,21 @@ const fixture = (rows) => {
   if (process.env.PUBLIC_PAGE_DB_FIXTURE_MODE === "error") throw new Error("Fixture read failed");
   return process.env.PUBLIC_PAGE_DB_FIXTURE_MODE === "empty" ? [] : rows;
 };
+const blogPosts = [
+  { id: "fixture-published-post", slug: "fixture-platform-news", isPublished: true, titleAr: "خبر تجريبي", titleEn: "Fixture platform news", contentAr: "مقال للاختبار", contentEn: "Article for testing", category: "platform-news", coverImage: null },
+  { id: "fixture-draft-post", slug: "fixture-draft", isPublished: false, titleAr: "مسودة تجريبية", titleEn: "Draft test article", contentAr: "", contentEn: "", category: "success-stories", coverImage: null },
+];
+const selectPublishedPosts = ({ where } = {}) => {
+  if (process.env.PUBLIC_PAGE_DB_FIXTURE_BLOG !== "published") return [];
+  assert.equal(where?.isPublished, true);
+  return blogPosts.filter(post => post.isPublished && (!where.category || post.category === where.category));
+};
 globalThis.prisma = {
-  blogPost: { async findMany() { return []; } },
+  blogPost: {
+    async groupBy(options) { return selectPublishedPosts(options).map(({ category }) => ({ category })); },
+    async findMany(options) { return selectPublishedPosts(options); },
+    async count(options) { return selectPublishedPosts(options).length; },
+  },
   product: { async findMany() { return []; } },
   category: { async findMany({ where }) {
     assert.deepEqual(where, { isActive: true, parentId: null });

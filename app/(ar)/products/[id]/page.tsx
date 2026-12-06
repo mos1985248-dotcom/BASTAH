@@ -37,7 +37,7 @@ export default async function ProductDetailPage({ params }: Props) {
     category:p.category,
     productImages:p.productImages.map(i=>({id:i.id,url:i.url,thumbnailUrl:i.thumbnailUrl,isCover:i.isCover,position:i.position})),
     variants:p.variants.map(v=>({id:v.id,nameAr:v.nameAr,options:Array.isArray(v.options)?v.options as unknown as ProductDetail["variants"][number]["options"]:[],price:v.price,quantity:v.quantity,sku:v.sku,image:v.image})),
-    store:{id:p.store.id,nameAr:p.store.nameAr,slug:p.store.slug,city:p.store.city,whatsapp:p.store.whatsapp,
+    store:{id:p.store.id,nameAr:p.store.nameAr,slug:p.store.slug,isDemo:p.store.isDemo,city:p.store.city,whatsapp:p.store.whatsapp,
       isVerified:p.store.isVerified,logo:p.store.logo,avgRating:p.store.avgRating,totalReviews:p.store.totalReviews,totalFollowers:p.store.totalFollowers,
       publicInfo:p.store.publicInfo ? {workingHours:p.store.publicInfo.workingHours,returnPolicyDays:p.store.publicInfo.returnPolicyDays,
       shippingCoverage:p.store.publicInfo.shippingCoverage,deliveryPartner:p.store.publicInfo.deliveryPartner,

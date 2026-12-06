@@ -8,7 +8,7 @@ import { formatNumber } from "@/lib/format-number";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingCard.module.css";
 import { formatPlatformCopy } from "@/lib/brand";
-import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, publicPlanFeatureAr, type PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, publicPlanFeatureAr, publicPlanBadgeAr, publicPlanTaglineAr, type PlanConfig } from "./plan-types";
 import { useCurrentUser } from "@/app/providers";
 
 function cardText(text: string) {
@@ -33,7 +33,8 @@ export default function PricingCard({
       ? Math.round(plan.priceYearly / 12)
       : plan.priceMonthly;
 
-  const badge = plan.badgeAr ? cardText(plan.badgeAr) : "";
+  const badge = cardText(publicPlanBadgeAr(plan));
+  const tagline = publicPlanTaglineAr(plan);
   const hasOwnStore = Boolean(user?.store);
 
   const handleUpgrade = async () => {
@@ -81,7 +82,7 @@ export default function PricingCard({
       <header className={styles.header}>
         <div className={styles.badgeSlot}>{badge && <span className={styles.badge}>{badge}</span>}</div>
         <h3>{publicPlanNameAr(plan)}</h3>
-        {plan.taglineAr && <p>{cardText(plan.taglineAr)}</p>}
+        {tagline && <p>{cardText(tagline)}</p>}
       </header>
 
       <div className={styles.price}>

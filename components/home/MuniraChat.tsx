@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { SendHorizontal } from "lucide-react";
-import MerchantToolCopy from "./MerchantToolCopy";
 import s from "./munira.module.css";
 
 function Avatar({ size }: { size: number }) {
@@ -16,10 +15,28 @@ function Avatar({ size }: { size: number }) {
   );
 }
 
-const reply = "تمر سكري فاخر، رطب وطري ومذاقه حلو متوازن. معبّأ بعناية ليصلك طازجاً، ويناسب الضيافة والإهداء.";
-const replyWords = reply.split(" ");
+const examples = {
+  ar: {
+    question: "أحتاج وصفًا لتمر سكري، كيلو",
+    answer: "أحتاج بعض التفاصيل لأكتب وصفًا دقيقًا: من أين التمر؟ وكيف يُعبَّأ؟ وما الذي يميّزه عندك؟",
+    caption: "مثال توضيحي",
+    name: "منيرة",
+    role: "مساعدة ذكية لبسطتك",
+    input: "رسالتك إلى منيرة…",
+  },
+  en: {
+    question: "I need a description for a kilo of Sukkari dates.",
+    answer: "I need a few details to write an accurate description: Where are the dates from? How are they packed? What makes yours distinctive?",
+    caption: "Illustrative example",
+    name: "Munira",
+    role: "Your stall’s AI assistant",
+    input: "Your message to Munira…",
+  },
+};
 
-export default function MuniraChat() {
+export default function MuniraChat({ locale = "ar" }: { locale?: "ar" | "en" }) {
+  const example = examples[locale];
+  const replyWords = example.answer.split(" ");
   const body = useRef<HTMLDivElement>(null);
   const [play, setPlay] = useState(false);
 
@@ -41,18 +58,18 @@ export default function MuniraChat() {
       <div
         className={s.chat}
         role="img"
-        aria-label="مثال توضيحي: يطلب التاجر وصفاً لتمر سكري فتكتب منيرة وصفاً جاهزاً ثم تقترح اسماً للمنتج"
+        aria-label={`${example.caption}: ${example.question} ${example.answer}`}
       >
         <div className={s.chatHead} aria-hidden="true">
           <Avatar size={44} />
           <div>
-            <p className={s.chatName}>منيرة</p>
-            <p className={s.chatRole}><MerchantToolCopy desktop="مساعدة ذكية لبسطتك" mobile="أساعدك في شغل بسطتك" /></p>
+            <p className={s.chatName}>{example.name}</p>
+            <p className={s.chatRole}>{example.role}</p>
           </div>
         </div>
 
         <div ref={body} className={s.chatBody} data-conversation-play={play ? "true" : undefined} aria-hidden="true">
-          <p className={`${s.bubble} ${s.bubbleUser}`}><MerchantToolCopy desktop="أريد وصفاً جذاباً لتمر سكري 1 كيلو" mobile="يا منيرة، أبي وصف يشوّق لتمر سكري كيلو." /></p>
+          <p className={`${s.bubble} ${s.bubbleUser}`}>{example.question}</p>
 
           <div className={s.replyRow}>
             <Avatar size={28} />
@@ -64,21 +81,16 @@ export default function MuniraChat() {
               ))}
             </p>
           </div>
-
-          <div className={`${s.replyRow} ${s.followUp}`}>
-            <Avatar size={28} />
-            <p className={`${s.bubble} ${s.bubbleBot}`}>هل أقترح اسمًا للمنتج أيضًا؟</p>
-          </div>
         </div>
 
         <div className={s.chatInput} aria-hidden="true">
-          <span>اكتب رسالتك لمنيرة…</span>
+          <span>{example.input}</span>
           <span className={s.send}>
             <SendHorizontal size={18} strokeWidth={1.9} />
           </span>
         </div>
       </div>
-      <figcaption className={s.caption}>مثال توضيحي لمحادثة مع منيرة</figcaption>
+      <figcaption className={s.caption}>{example.caption}</figcaption>
     </figure>
   );
 }

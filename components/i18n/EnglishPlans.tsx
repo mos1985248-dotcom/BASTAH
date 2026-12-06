@@ -4,6 +4,7 @@ import { useCurrentUser } from "@/app/providers";
 import { sellerBillingPath, sellerPlanHref, sellerRegisterHref } from "@/lib/i18n/english-seller-start";
 import { ArrowRight } from "lucide-react";
 import type { PlanConfig } from "@/components/pricing/plan-types";
+import { imageGenerationEnabled } from "@/lib/munira/image-policy";
 import { englishPlanCard } from "@/lib/i18n/plan-en";
 import s from "./english-plans.module.css";
 
@@ -28,7 +29,7 @@ export default function EnglishPlans({ plans, pricingPage = false }: { plans: Pl
               {card.annual && <p className={s.annual}>{card.annual}</p>}
             </div>
             <ul className={s.features} role="list">
-              {card.features.filter((_, index) => pricingPage || index < 2 || index === 3 || index === 4).map(feature => (
+              {card.features.filter((_, index) => pricingPage || index < 2 || (index === 2 && imageGenerationEnabled()) || index === 3 || index === 4).map(feature => (
                 <li key={feature} data-availability={/(not included|^No product listings)$/.test(feature) ? "limited" : feature.endsWith("(coming soon)") ? "upcoming" : undefined}>
                   <span>{feature}</span>
                 </li>

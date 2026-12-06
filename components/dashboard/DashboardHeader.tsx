@@ -50,9 +50,9 @@ export default function DashboardHeader({
             تجديد الاشتراك
           </a>
         )}
-        <a href={`/store/${storeSlug}`} className={s.hbtn}>
+        <a href={`/store/${encodeURIComponent(storeSlug)}`} className={s.hbtn}>
           <ExternalLink size={16} strokeWidth={1.9} aria-hidden="true" />
-          معاينة البسطة
+          معاينة بسطتي
         </a>
       </div>
     </section>

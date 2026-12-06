@@ -9,6 +9,7 @@ export interface HomeStore {
   nameEn?: string | null;
   shortDescEn?: string | null;
   slug: string;
+  isDemo?: boolean;
   logo: string | null;
   coverImage: string | null;
   shortDesc: string | null;
@@ -167,7 +168,7 @@ export default function StoreCard({ store }: { store: HomeStore }) {
             )}
           </div>
 
-          <DemoStallBadge slug={store.slug} />
+          <DemoStallBadge slug={store.slug} isDemo={store.isDemo} />
 
           {/* المدينة والتقييم */}
           <div

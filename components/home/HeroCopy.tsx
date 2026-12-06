@@ -20,7 +20,7 @@ export default function HeroCopy() {
           فتح بسطة مجانًا
         </a>
         <a href="/marketplace?view=stores#stores" className={`${s.cta} ${s.ctaLight}`}>
-          تصفّح البسطات
+          استعراض البسطات
         </a>
       </div>
 

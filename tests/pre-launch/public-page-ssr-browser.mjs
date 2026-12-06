@@ -45,7 +45,7 @@ try {
           (badState === "empty" ? "لا توجد بسطات مميّزة حالياً" : "تعذّر تحميل البسطات"), { exact: true }).waitFor();
       }
       if (isHome) {
-        await page.getByRole("link", { name: english ? "Open a stall for free" : "فتح بسطة مجانًا", exact: true }).waitFor();
+        await page.getByRole("link", { name: english ? "Free stall signup" : "فتح بسطة مجانًا", exact: true }).waitFor();
         const oversized = await page.locator("img").evaluateAll(imgs => imgs.filter(img => img.currentSrc.includes("w=3840")).map(img => img.currentSrc));
         if (width < 768) assert.deepEqual(oversized, [], path);
       }

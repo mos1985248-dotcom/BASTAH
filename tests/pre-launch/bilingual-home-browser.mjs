@@ -101,7 +101,7 @@ try {
         if (process.env.BASTAH_SCREENSHOTS && [390,1440].includes(width)) await footer.screenshot({path:`${process.env.BASTAH_SCREENSHOTS}/footer-en-${width}.jpg`});
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.waitForFunction(()=>!document.querySelector("video")?.paused);
-        await page.getByRole("heading", { name: "Meet the stalls in our souk" }).waitFor();
+        await page.getByRole("heading", { name: "The stalls in our souk" }).waitFor();
         assert.ok(await page.evaluate(() => document.getElementById("souk").offsetTop < document.getElementById("categories").offsetTop));
       }
       const pause = page.getByRole("button", { name: locale === "en" ? "Pause the souk film" : "أوقف فيديو السوق مؤقتًا" });

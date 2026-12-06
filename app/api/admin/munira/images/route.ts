@@ -6,6 +6,8 @@ import { generateStudioImage, imageConfigSchema, imageInput, imageSettingsKey, o
 import { cloudflareCodes, imageBudget, imageProviders, safeCloudflareDiagnostic, type CloudflareDiagnostic } from "@/lib/munira/image-provider";
 import { planOrder } from "@/lib/feature-catalog";
 
+import { imageGenerationEnabled, imagePlanLimits } from "@/lib/munira/image-policy";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 const headers = { "Cache-Control": "private, no-store" };
@@ -71,7 +73,8 @@ export async function GET() {
     });
     const storeIds = [...new Set(usage.filter(row => row.scope.startsWith("store:")).map(row => row.scope.slice(6)))];
     const stores = await prisma.store.findMany({ where: { id: { in: storeIds } }, select: { id: true, nameAr: true } });
-    return Response.json({ settings, plans, today, month, usage, stores, lastFailure, cloudflareCheck, oneTimeTestUsed: Boolean(oneTimeTest), paidBudgetUsd: 0,
+    return Response.json({ settings, plans: plans.map(plan => imageGenerationEnabled()
+      ? { ...plan, muniraMonthlyImages: imagePlanLimits[plan.plan] } : plan), limitsLocked: imageGenerationEnabled(), today, month, usage, stores, lastFailure, cloudflareCheck, oneTimeTestUsed: Boolean(oneTimeTest), paidBudgetUsd: 0,
       reserved: reserves._sum.neurons ?? 0, dayBudget: imageBudget,
     }, { headers });
   } catch (error) { return authErrorResponse(error); }
@@ -97,6 +100,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: true, id }, { headers });
     }
     if (data.action === "quota") {
+      if (imageGenerationEnabled()) throw new AuthError("الحصص النشطة ثابتة حسب سياسة الباقات.", 409);
       await prisma.$transaction(async tx => {
         await tx.subscriptionPlanConfig.update({ where: { plan: data.plan }, data: { muniraMonthlyImages: data.limit } });
         await tx.planFeature.updateMany({ where: { featureKey: "munira_images", plan: data.plan }, data: { limit: data.limit, enabled: data.limit > 0 } });

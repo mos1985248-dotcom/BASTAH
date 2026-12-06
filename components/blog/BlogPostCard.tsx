@@ -1,4 +1,5 @@
 // components/blog/BlogPostCard.tsx
+import JournalImage from "./JournalImage";
 import { t } from "@/theme";
 import { formatPlatformCopy, platformAuthorName } from "@/lib/brand";
 
@@ -20,9 +21,12 @@ export default function BlogPostCard({ post }: { post: BlogPostSummary }) {
         <div
           style={{
             aspectRatio: "16 / 9",
-            background: post.coverImage ? `url(${post.coverImage}) center/contain no-repeat` : `linear-gradient(135deg, ${t.colors.primary[700]}, ${t.colors.gold[600]})`,
+            background: !post.coverImage ? `linear-gradient(135deg, ${t.colors.primary[700]}, ${t.colors.gold[600]})` : undefined,
           }}
-        />
+        >
+          {post.coverImage && <JournalImage tile src={post.coverImage} alt=""
+            sizes="(max-width: 540px) 100vw, (max-width: 850px) 50vw, 33vw" />}
+        </div>
         <div style={{ padding: t.spacing["4"] }}>
           <span style={{ fontSize: t.typography.fontSize.xs, color: t.colors.gold[600], fontWeight: t.typography.fontWeight.bold }}>
             {CATEGORY_LABEL[post.category] ?? post.category}

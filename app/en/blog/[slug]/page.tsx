@@ -1,3 +1,4 @@
+import JournalImage from "@/components/blog/JournalImage";
 import { blogCoverImage } from "@/lib/blog-covers";
 import { bilingualMetadata, pageDescription, unpublishedMetadata } from "@/lib/share-metadata";
 import { qualifiedShareImage } from "@/lib/share-image-source";
@@ -60,8 +61,7 @@ export default async function JournalArticle({ params }: Props) {
           )}
         </header>
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className={s.articleImage} src={cover} alt="" decoding="async" />
+          <JournalImage className={s.articleImage} src={cover} alt="" cover sizes="(max-width: 1180px) 100vw, 1180px" />
         )}
       </div>
       <div className={s.reading}>

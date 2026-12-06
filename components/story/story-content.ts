@@ -163,7 +163,7 @@ export const CLOSING = {
     brand: "بسطة مارت",
     subtitle: "دعم الأسرة المنتجة.",
     description: "نأخذ روح البسطة القديمة، ونمنحها مكانًا جديدًا في العالم الرقمي.",
-    shop: { href: "/marketplace", label: "تصفّح السوق" },
+    shop: { href: "/marketplace", label: "استعراض السوق" },
     start: { href: "/register", label: "فتح بسطة" },
   },
 };

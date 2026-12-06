@@ -7,6 +7,7 @@ import { api } from "@/lib/api-client";
 import { useProductPurchase } from "@/hooks/useProductPurchase";
 import type { ProductDetail, ProductStore } from "@/components/product/types";
 import { displayName } from "@/lib/i18n/catalog-en";
+import { DEMO_STALL_NOTICE_EN, isDemoStall } from "@/lib/demo-stalls";
 import ProductInfo from "@/components/product/ProductInfo";
 import ProductStoreCard from "@/components/product/ProductStoreCard";
 import ProductPolicyCards from "@/components/product/ProductPolicyCards";
@@ -20,7 +21,7 @@ const GuestCheckoutForm = dynamic(() => import("@/components/product/GuestChecko
 
 type Snapshot = Pick<ProductDetail, "nameAr" | "nameEn" | "descAr" | "isHandmade" | "totalSold" | "totalReviews" | "avgRating"> & {
   descEn?: string | null;
-  store: Pick<ProductStore, "slug" | "nameAr" | "nameEn" | "isVerified">;
+  store: Pick<ProductStore, "slug" | "nameAr" | "nameEn" | "isVerified" | "isDemo">;
 };
 
 export default function EnglishPurchase({ id, snapshot }: { id: string; snapshot: Snapshot }) {
@@ -39,7 +40,9 @@ export default function EnglishPurchase({ id, snapshot }: { id: string; snapshot
   }, [id, retry]);
   const p = useProductPurchase(product, id, true);
   const guestEnabled = process.env.NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED === "true";
-  const disabled = !product || p.userLoading || p.maxQty < 1 || p.qty > p.maxQty || p.qty > 99 || p.addingToCart || p.checkingOut;
+  const stall = (product ?? snapshot).store;
+  const demo = isDemoStall(stall.slug, stall.isDemo);
+  const disabled = demo || !product || p.userLoading || p.maxQty < 1 || p.qty > p.maxQty || p.qty > 99 || p.addingToCart || p.checkingOut;
   const buy = () => {
     if (disabled) return;
     if (!p.user && guestEnabled) setDialog("choice");
@@ -48,7 +51,8 @@ export default function EnglishPurchase({ id, snapshot }: { id: string; snapshot
   return (
     <article className={s.card}>
       <ProductInfo product={product ?? snapshot} english isFavorite={p.isFavorite} onToggleFavorite={!p.userLoading ? p.toggleFavorite : undefined} />
-      {error ? <div role="alert"><p>We couldn’t load current availability.</p><button type="button" onClick={() => setRetry(n => n + 1)}>Try again</button></div> :
+      {demo && <p role="status">{DEMO_STALL_NOTICE_EN}</p>}
+      {!demo && (error ? <div role="alert"><p>We couldn’t load current availability.</p><button type="button" onClick={() => setRetry(n => n + 1)}>Try again</button></div> :
        !product ? <p role="status">Checking availability…</p> : <>
         <div className={s.purchase} data-munira-clear>
           <ProductTicketPrice price={p.effectivePrice} comparePrice={product.comparePrice} english />
@@ -91,7 +95,7 @@ export default function EnglishPurchase({ id, snapshot }: { id: string; snapshot
               image: p.selectedVariant?.image ?? product.mainImage ?? product.productImages[0]?.thumbnailUrl,
               maxQuantity: p.maxQty }]} redirectPath={path} />
         </GuestCheckoutDialog>}
-       </>}
+       </>)}
       <p><a href="/en/shipping-policy">Shipping and delivery</a> · <a href="/en/returns-policy">Returns and cancellations</a></p>
     </article>
   );

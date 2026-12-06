@@ -59,7 +59,7 @@ try {
     for (const card of await cards.all()) assert.equal(await card.locator("ul li").count(),4,"home shows only four key facts");
     const popular=plansSection.locator('article[data-popular="true"]');
     assert.equal(await popular.count(),1);
-    assert.ok(await popular.getByText("Most popular",{exact:true}).isVisible());
+    assert.ok(await popular.getByText("Best for getting started",{exact:true}).isVisible());
     assert.ok(await popular.getByText("SAR 99 / month",{exact:true}).isVisible());
     assert.equal(await popular.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(34, 70, 52)");
     const portrait = page.locator('article[aria-labelledby="munira-sellers-title"]');

@@ -1,5 +1,6 @@
 import type { Prisma, SubscriptionPlan, SubscriptionPlanConfig, StoreFeatureOverride } from "@prisma/client";
 import { prisma } from "./prisma";
+import { imageGenerationEnabled, imagePlanLimits } from "./munira/image-policy";
 import { featureDefault, planOrder } from "./feature-catalog";
 
 export async function effectivePlan(db: Prisma.TransactionClient, storeId: string, now = new Date(), serial = false) {
@@ -67,17 +68,21 @@ function decideFeature(
     defaultEnabled = defaultLimit > 0;
   }
   if (featureKey === "munira_images") {
-    defaultLimit = config?.muniraMonthlyImages ?? 0;
+    // Publicly advertised image quotas use the same policy; legacy per-plan
+    // numbers remain in the DB but cannot silently replace these caps.
+    defaultLimit = imageGenerationEnabled() ? imagePlanLimits[plan] : 0;
     defaultEnabled = defaultLimit > 0;
   }
   if (featureKey === "cart_reminders") defaultLimit = 1;
 
-  const enabled = activeOverride?.enabled ?? rule?.enabled ?? defaultEnabled;
+  const enabled = featureKey === "munira_images"
+    ? defaultEnabled && activeOverride?.enabled !== false
+    : activeOverride?.enabled ?? rule?.enabled ?? defaultEnabled;
   const eligible = featureKey === "pricing" ? subscription.storeActive : subscription.active;
   const reason = !eligible ? (featureKey === "pricing" ? "inactive_store" : "inactive_subscription")
     : feature?.enabled === false ? "disabled_on_platform"
     : activeOverride ? "store_exception" : "plan";
-  const requiredPlan = planOrder.find(candidate => {
+  const requiredPlan = featureKey === "munira_images" ? null : planOrder.find(candidate => {
     const candidateRule = feature?.plans.find(row => row.plan === candidate);
     return candidateRule?.enabled ?? (!!defaults && planOrder.indexOf(candidate) >= defaults[1]);
   }) ?? null;
@@ -85,7 +90,7 @@ function decideFeature(
     allowed: eligible && feature?.enabled !== false && enabled,
     retainedMuniraThrough: featureKey === "munira" && feature?.enabled !== false && enabled
       ? subscription.retainedMuniraThrough : null,
-    limit: activeOverride?.limit ?? (rule ? rule.limit : defaultLimit),
+    limit: featureKey === "munira_images" ? defaultLimit : activeOverride?.limit ?? (rule ? rule.limit : defaultLimit),
     plan, reason, requiredPlan, active: subscription.active, expired: subscription.expired,
     trialMessages: config?.muniraTrialMessages ?? 0,
     planName: config?.nameAr ?? plan,

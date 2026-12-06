@@ -59,6 +59,7 @@ export interface ProductStore {
   nameAr: string;
   nameEn?: string | null;
   slug: string;
+  isDemo?: boolean;
   city: string | null;
   whatsapp: string | null;
 

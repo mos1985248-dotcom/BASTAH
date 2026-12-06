@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { absoluteShareImage, SHARE_ORIGINS } from "@/src/config/site";
+import { absoluteShareImage, HAS_PUBLIC_SITE_ORIGIN, SHARE_ORIGINS, SITE_INDEXING_ENABLED } from "@/src/config/site";
 
 export const SHARE_WIDTH = 1200;
 export const SHARE_HEIGHT = 630;
@@ -25,24 +25,24 @@ export function shareMetadata({ locale, path, paths, title, description, image, 
   noindex?: boolean;
 }): Metadata {
   const url = (p: string) => new URL(p, SHARE_ORIGINS.canonical).href;
-  const canonical = url(path);
+  const canonical = HAS_PUBLIC_SITE_ORIGIN ? url(path) : undefined;
   const imageUrl = absoluteShareImage(image, SHARE_ORIGINS.images);
   const brand = BRAND[locale];
   const fullTitle = title.includes(brand) ? title : `${title} | ${brand}`;
   return {
     title: { absolute: fullTitle },
     description,
-    alternates: {
+    alternates: canonical ? {
       canonical,
       ...(paths ? { languages: { ar: url(paths.ar), en: url(paths.en), "x-default": url(paths.ar) } } : {}),
-    },
+    } : undefined,
     openGraph: {
       type, url: canonical, title: fullTitle, description, siteName: brand,
       locale: TAG[locale], ...(paths ? { alternateLocale: [TAG[locale === "ar" ? "en" : "ar"]] } : {}),
       images: [{ url: imageUrl, width: SHARE_WIDTH, height: SHARE_HEIGHT, alt: title }],
     },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [{ url: imageUrl, alt: title }] },
-    ...(noindex ? { robots: { index: false, follow: false } } : {}),
+    ...(noindex || !SITE_INDEXING_ENABLED ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

@@ -7,6 +7,7 @@
 //    فقط منقول لملف مستقل بدون أي تغيير بالسلوك.
 
 import { prisma } from "./prisma";
+import { DEMO_STALL_NOTICE_AR, isDemoStall } from "./demo-stalls";
 import { ShippingService, resolveStoreShipping } from "./shipping/service";
 import { readBastahCoverage, normalizeCity } from "./shipping/bastah-cities";
 import { getBasitaShippingFee } from "./platform-settings";
@@ -40,9 +41,16 @@ export async function resolveCheckoutItems(
     where: { id: { in: productIds }, storeId, status: "ACTIVE" },
     select: {
       id: true, nameAr: true, nameEn: true, price: true, quantity: true, requiresShipping: true, weight: true, mainImage: true,
+      store: { select: { slug: true, isDemo: true } },
       variants: { select: { id: true, nameAr: true, nameEn: true, options: true, price: true, quantity: true, image: true } },
     },
   });
+  // Authoritative eligibility check shared by guest and signed-in checkout.
+  // Products are scoped to one stall, and no shipping, payment or write has happened.
+  const stall = products[0]?.store;
+  if (stall && isDemoStall(stall.slug, stall.isDemo)) {
+    throw new CheckoutItemError(DEMO_STALL_NOTICE_AR, 403);
+  }
   const productMap = new Map(products.map((p) => [p.id, p]));
   const productNames = new Map(products.map((p) => [p.id, p.nameAr]));
 

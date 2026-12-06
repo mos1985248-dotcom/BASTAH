@@ -36,6 +36,7 @@ export interface StoreDetail {
   nameAr: string;
   nameEn: string | null;
   slug: string;
+  isDemo?: boolean;
 
   description: string | null;
   shortDesc: string | null;

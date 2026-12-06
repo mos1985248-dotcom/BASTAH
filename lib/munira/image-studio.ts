@@ -6,6 +6,8 @@ import { getSupabaseAdminClient } from "../supabase-admin";
 import { resolveFeature } from "../entitlements";
 import { freeAnswer } from "./free-router";
 import { quotaWindow } from "./quota";
+import { imageGenerationEnabled, imageUsagePeriod } from "./image-policy";
+import { labelGeneratedImage } from "./image-disclosure";
 import { redactPrompt } from "./context";
 import { sanitizeUserInput } from "./security";
 import { fluxModel, imageKinds, imagePresets, isImagePreset, outputSize } from "./image-options";
@@ -50,6 +52,7 @@ export async function saveImageFeedback(scope: string, id: string, input: z.infe
 }
 
 export async function reviseStudioImage(storeId: string, id: string, requestId: string, reason: string) {
+  assertStoreImageGenerationEnabled();
   const scope = `store:${storeId}`;
   const source = await ownedStudioImage(scope, id);
   const original = recordedInput.safeParse(source.generationInput);
@@ -78,13 +81,17 @@ export function studioStorage() {
   return getSupabaseAdminClient().storage.from(studioBucket);
 }
 
+function assertStoreImageGenerationEnabled() {
+  if (!imageGenerationEnabled()) throw new AuthError("توليد صور المنتجات غير مفعّل حاليًا.", 503);
+}
+
 export async function imageQuota(storeId: string, now = new Date()) {
   const access = await resolveFeature(prisma, storeId, "munira_images", now);
   const window = quotaWindow(0, 0, now).key;
   const limit = access.limit ?? 0;
-  const used = await prisma.muniraImage.count({ where: { scope: `store:${storeId}`, window, state: "COMPLETE" } });
+  const used = await prisma.muniraImage.count({ where: { scope: `store:${storeId}`, state: "COMPLETE", ...imageUsagePeriod(access.plan, window) } });
   const [year, month] = window.split("-").map(Number);
-  const resetAt = new Date(Date.UTC(year, month, 1) - 3 * 60 * 60 * 1000);
+  const resetAt = access.plan === "FREE" ? null : new Date(Date.UTC(year, month, 1) - 3 * 60 * 60 * 1000);
   return { allowed: access.allowed && limit > 0, limit, used, remaining: Math.max(0, limit - used), resetAt, requiredPlan: access.requiredPlan };
 }
 
@@ -97,6 +104,7 @@ export function acceptsManualFreeEvidence(diagnostic: ReturnType<typeof safeClou
 
 export async function generateStudioImage(scope: string, input: ImageInput, storeId?: string, testModel?: string,
   manualTest?: { adminId: string; accountId: string }, revision?: { id: string; note: string }) {
+  if (storeId) assertStoreImageGenerationEnabled();
   const manualDeadline = Date.now() + 60_000;
   if (manualTest && (storeId || scope !== `admin:${manualTest.adminId}` || testModel !== fluxModel ||
       manualTest.accountId.toLowerCase() !== process.env.CLOUDFLARE_ACCOUNT_ID?.trim().toLowerCase())) {
@@ -147,8 +155,8 @@ export async function generateStudioImage(scope: string, input: ImageInput, stor
     const last = await tx.muniraImage.count({ where: { scope, createdAt: { gt: new Date(now.getTime() - 15_000) } } });
     if (last) throw new AuthError("انتظر قليلًا قبل إنشاء صورة أخرى.", 429);
     if (access) {
-      const used = await tx.muniraImage.count({ where: { scope, window, state: "COMPLETE" } });
-      if (used >= access.limit!) throw new AuthError("استُهلكت حصة الصور لهذا الشهر.", 429);
+      const used = await tx.muniraImage.count({ where: { scope, state: "COMPLETE", ...imageUsagePeriod(access.plan, window) } });
+      if (used >= access.limit!) throw new AuthError(access.plan === "FREE" ? "استُهلكت حصة الصور التجريبية." : "استُهلكت حصة الصور لهذا الشهر.", 429);
     }
     const stored = await tx.muniraImage.count({ where: { scope, state: "COMPLETE", deletedAt: null } });
     if (stored >= 100) throw new AuthError("مكتبتك ممتلئة. احذف صورة قبل إنشاء أخرى.", 409);
@@ -239,8 +247,9 @@ export async function generateStudioImage(scope: string, input: ImageInput, stor
 Composition: ${preset.composition}`;
     dispatched = true;
     const image = await provider.generate(model.model, prompt, outputSize(input.kind, input.size));
+    const labelled = await labelGeneratedImage(image.buffer);
     try {
-      const { error } = await studioStorage().upload(objectPath, image.buffer, { contentType: "image/webp", upsert: false });
+      const { error } = await studioStorage().upload(objectPath, labelled, { contentType: "image/webp", upsert: false });
       if (error) throw error;
     } catch {
       throw new Error("STORAGE_FAILURE");

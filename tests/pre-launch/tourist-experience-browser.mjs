@@ -42,7 +42,7 @@ try {
       {plan:"PRO",nameAr:"ازدهار",priceMonthly:199,priceYearly:1990,maxProducts:null,featuresAr:[]},
     ]}}));
     await page.goto(base+"/en",{waitUntil:"domcontentloaded"});
-    await page.getByRole("heading",{level:1,name:"Take a piece of Saudi Arabia home."}).waitFor();
+    await page.getByRole("heading",{level:1,name:"A little of Saudi Arabia to take home."}).waitFor();
     const launcher = page.getByRole("button",{name:"Ask Munira",exact:true});
     const portrait = launcher.locator("img");
     await portrait.waitFor();

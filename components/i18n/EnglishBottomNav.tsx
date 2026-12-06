@@ -21,7 +21,7 @@ export default function EnglishBottomNav() {
     {links.map(({ href, label, Icon, merchant }) => {
       const root = href.split("?")[0];
       const active = path === root || (root !== "/en" && path.startsWith(root + "/"));
-      return <a key={href} data-merchant={merchant || undefined} href={href === englishAccountPath ? accountHref : href} aria-current={active ? "page" : undefined}><Icon aria-hidden="true" />{label}</a>;
+      return <a key={href} data-merchant={merchant || undefined} href={href === englishAccountPath ? accountHref : href} aria-current={active ? "page" : undefined} title={href === "/en/cart" ? label : undefined} aria-label={href === "/en/cart" ? label : undefined}><Icon aria-hidden="true" />{label}</a>;
     })}
   </nav>;
 }

@@ -2,7 +2,10 @@
 // بطاقة المنتج المشتركة: السوق، المتجر، المفضلة، المنتجات المشابهة، السلة.
 "use client";
 import DemoStallBadge from "@/components/catalog/DemoStallBadge";
+import { DEMO_STALL_NOTICE_AR, DEMO_STALL_NOTICE_EN, isDemoStall } from "@/lib/demo-stalls";
 import Link from "next/link";
+import Image from "next/image";
+import { canOptimizePublicImage } from "@/lib/public-image";
 import { formatNumber } from "@/lib/format-number";
 import { Check, Heart, ShoppingBag, ShoppingCart, Star } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -28,7 +31,7 @@ export interface MarketplaceProduct {
   comparePrice: number | null;
   avgRating: number;
   totalReviews: number;
-  store: { id: string; nameAr: string; nameEn?: string | null; slug: string; city: string };
+  store: { id: string; nameAr: string; nameEn?: string | null; slug: string; isDemo?: boolean; city: string };
 }
 
 interface ProductCardProps {
@@ -52,6 +55,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
   const [added, setAdded] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [message, setMessage] = useState("");
+  const demo = isDemoStall(product.store.slug, product.store.isDemo);
   const soldOut = unavailable || (typeof product.quantity === "number" && product.quantity <= 0);
 
   useEffect(() => {
@@ -63,7 +67,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
   async function quickAdd(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
-    if (soldOut || userLoading || inFlight.current) return;
+    if (demo || soldOut || userLoading || inFlight.current) return;
     setMessage("");
     setAdded(false);
     if (authError) { setMessage(english ? "Could not verify your session. Try again." : "تعذّر التحقق من الجلسة. حاول مرة أخرى."); return; }
@@ -77,6 +81,10 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
     try {
       // Read on demand only: list payloads do not include variant IDs or full stock data.
       const { product: detail } = await api.get<{ product: ProductDetail & { status?: string } }>(`/api/products/${product.id}`);
+      if (isDemoStall(detail.store.slug, detail.store.isDemo)) {
+        setMessage(english ? DEMO_STALL_NOTICE_EN : DEMO_STALL_NOTICE_AR);
+        return;
+      }
       if (detail.subscriptionWarning || (detail.status && detail.status !== "ACTIVE")) {
         setUnavailable(true); setMessage(english ? "This product is currently unavailable" : "المنتج غير متاح حاليًا"); return;
       }
@@ -123,12 +131,16 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           className={s.media}
         >
           <ShoppingBag size={40} strokeWidth={1.3} aria-hidden="true" />
-          {product.mainImage && (
+          {product.mainImage && (canOptimizePublicImage(product.mainImage) ? (
+            <Image key={product.mainImage} src={product.mainImage} alt="" fill loading="lazy"
+              sizes="(max-width: 767px) 96px, 94px" style={{ objectFit: "cover" }}
+              onError={event => { event.currentTarget.style.display = "none"; }} />
+          ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={product.mainImage} src={product.mainImage} alt="" loading="lazy" decoding="async"
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
               onError={event => { event.currentTarget.style.display = "none"; }} />
-          )}
+          ))}
           {hasDiscount && <span className={s.tagSale}>{discount > 0 ? (english ? `${discount}% off` : `خصم ${discount}%`) : english ? "Offer" : "عرض"}</span>}
         </span>
 
@@ -140,7 +152,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           <span className={s.store}>
             <bdi>{english ? displayStoreName(product.store) : product.store.nameAr}</bdi> · <bdi>{english ? displayCity(product.store.city) : product.store.city}</bdi>
           </span>
-          <DemoStallBadge slug={product.store.slug} english={english} />
+          <DemoStallBadge slug={product.store.slug} isDemo={product.store.isDemo} english={english} />
           {product.totalReviews > 0 && (
             <span className={s.rating}>
               <Star size={14} strokeWidth={1.8} fill="currentColor" aria-hidden="true" />
@@ -176,7 +188,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           <Heart size={18} strokeWidth={1.8} fill={isFavorite ? "currentColor" : "none"} />
         </button>
       )}
-      <button type="button" className={`${s.quickAdd} ${added ? s.quickAdded : ""}`}
+      {!demo && <button type="button" className={`${s.quickAdd} ${added ? s.quickAdded : ""}`}
         disabled={soldOut || userLoading || adding} aria-busy={adding}
         aria-label={english ? (soldOut ? `Unavailable: ${productName}` : `Add ${productName} to cart`) : soldOut ? `غير متاح: ${productName}` : `إضافة ${productName} إلى السلة`}
         title={english ? (soldOut ? "Product unavailable" : "Add to cart") : soldOut ? "نفدت الكمية أو المنتج غير متاح" : "إضافة إلى السلة"} onClick={quickAdd}>
@@ -184,7 +196,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           {added ? <Check size={15} aria-hidden="true" /> : <ShoppingCart size={15} aria-hidden="true" />}
           <span>{english ? (soldOut ? "Sold out" : adding ? "…" : added ? "Added" : "Add") : soldOut ? "نفد" : adding ? "…" : added ? "تم" : "أضف"}</span>
         </span>
-      </button>
+      </button>}
       </div>
       <span role="status" className={message ? s.quickMessage : s.quickLive}>{message || (added ? (english ? "Added to cart" : "تمت الإضافة إلى السلة") : "")}</span>
     </div>

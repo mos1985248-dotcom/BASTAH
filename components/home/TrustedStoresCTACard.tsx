@@ -73,7 +73,7 @@ export default function TrustedStoresCTACard() {
           color: t.colors.primary[800],
         }}
       >
-        اكتشف متاجر تستحق الثقة
+        بسطات من الأسر المنتجة
       </h3>
 
       <p
@@ -87,7 +87,7 @@ export default function TrustedStoresCTACard() {
           maxWidth: 220,
         }}
       >
-        جودة، أصالة، وتاريخ من شغف الأسر السعودية
+        منتجات تعرضها الأسر السعودية في بسطاتها
       </p>
 
       <a
@@ -114,7 +114,7 @@ export default function TrustedStoresCTACard() {
             `box-shadow ${t.motion.fast} ${t.motion.ease}`,
         }}
       >
-        تصفّح جميع المتاجر
+        استعراض البسطات
         <ArrowLeft
           size={14}
           strokeWidth={2}

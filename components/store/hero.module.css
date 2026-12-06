@@ -10,6 +10,7 @@
   mask: linear-gradient(black, black) top / 100% 23px no-repeat, radial-gradient(circle 13px at 13px 0, black 99%, transparent) bottom / 26px 13px repeat-x;
 }
 .cover {
+  position: relative;
   display: flex; align-items: center; justify-content: center; margin-top: -13px; height: clamp(170px, 22vw, 260px);
   background: var(--ui-sand) center / cover no-repeat;
 }

@@ -4,6 +4,7 @@
 // جُعلت اختيارية حتى لا يتأثر من يبني PlanConfig يدوياً (مثل بطاقات الرئيسية).
 
 import { formatNumber } from "@/lib/format-number";
+import { imageGenerationEnabled, imagePlanLimits } from "@/lib/munira/image-policy";
 
 export interface PlanConfig {
   plan: "FREE" | "STARTER" | "GROWTH" | "PRO";
@@ -52,14 +53,29 @@ export function muniraMessageLabel(plan: PlanConfig): string {
 }
 
 export function muniraImageLabel(plan: PlanConfig): string {
-  // Free image trial is planned, not yet enabled. Do not advertise it as live.
-  if (plan.plan === "FREE") return `${formatNumber(3, "ar")} صور تجريبية عند التفعيل`;
-  const monthly = plan.muniraMonthlyImages ?? 0;
-  return monthly > 0 ? `${formatNumber(monthly, "ar")} صورة شهريًا عند التفعيل` : "غير متاحة";
+  const enabled = imageGenerationEnabled();
+  const suffix = enabled ? "" : " عند التفعيل";
+  if (plan.plan === "FREE") return `${formatNumber(imagePlanLimits.FREE, "ar")} صور تجريبية${suffix}`;
+  const monthly = enabled ? imagePlanLimits[plan.plan] : plan.muniraMonthlyImages ?? 0;
+  return monthly > 0 ? `${formatNumber(monthly, "ar")} صورة شهريًا${suffix}` : "غير متاحة";
 }
 
 // Display only: legacy plan names can still include either brand prefix.
 export function publicPlanNameAr(plan: Pick<PlanConfig, "nameAr" | "plan">): string {
   return plan.nameAr.replace(/[⭐🌟✨★☆✦✧]\uFE0F?/gu, "").trim().replace(/^بسطة(?:\s+مارت)?(?:\s+|$)/u, "").trim()
     || ({ FREE: "بداية", STARTER: "نمو", GROWTH: "انطلاق", PRO: "ازدهار" } as const)[plan.plan];
+}
+
+export function publicPlanBadgeAr(plan: Pick<PlanConfig, "plan" | "badgeAr">) {
+  if (plan.plan === "GROWTH") return "الأنسب للبداية";
+  return plan.badgeAr?.replace(/الأكثر شعبية(?:\s*[⭐🌟✨★☆✦✧]\uFE0F?)?/gu, "الأنسب للبداية").trim() ?? "";
+}
+
+export function publicPlanTaglineAr(plan: Pick<PlanConfig, "plan" | "taglineAr">) {
+  const neutral: Partial<Record<PlanConfig["plan"], string>> = {
+    STARTER: "بسطتك تكبر معنا",
+    GROWTH: "حضور أوسع في السوق",
+    PRO: "آفاق أكبر لبسطتك",
+  };
+  return neutral[plan.plan] ?? plan.taglineAr;
 }
