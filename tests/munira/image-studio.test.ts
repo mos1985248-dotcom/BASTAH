@@ -98,6 +98,7 @@ test("isolated studio processes 50 merchants with a shared ceiling and separate 
   const url = new URL(process.env.DATABASE_URL!);
   assert.equal(url.hostname, "127.0.0.1");
   assert.equal(url.pathname, "/bastah_studio");
+  const originalImageFlag = process.env.IMAGE_GENERATION_ENABLED;
   const fixture = "image-" + randomUUID().slice(0, 8);
   const storage = new Map<string, Buffer>();
   const server = createServer(async (req, res) => {
@@ -117,7 +118,7 @@ test("isolated studio processes 50 merchants with a shared ceiling and separate 
   assert.ok(address && typeof address === "object");
   process.env.NEXT_PUBLIC_SUPABASE_URL = `http://127.0.0.1:${address.port}`;
   process.env.SUPABASE_SERVICE_KEY = "local-fixture";
-  const image = await sharp({ create: { width: 12, height: 12, channels: 3, background: "#006241" } }).webp().toBuffer();
+  const image = await sharp({ create: { width: 140, height: 100, channels: 3, background: "#006241" } }).webp().toBuffer();
   const provider = imageProviders.cloudflare;
   const original = { ...provider };
   let calls = 0;
@@ -149,10 +150,26 @@ test("isolated studio processes 50 merchants with a shared ceiling and separate 
     await prisma.storeSubscription.createMany({ data: fixtures.map((row, i) => ({ storeId: row.id, plan: plans[Math.min(i, 3)] })) });
     const run = (i: number, input = request()) => generateStudioImage(scopes[i], input, fixtures[i].id);
     const chatCount = await prisma.muniraRequest.count();
-    await assert.rejects(run(0), { status: 403 });
-    await assert.rejects(run(1), { status: 403 });
-    assert.equal((await imageQuota(fixtures[2].id)).limit, 20);
-    assert.equal((await imageQuota(fixtures[3].id)).limit, 40);
+    process.env.IMAGE_GENERATION_ENABLED = "false";
+    await assert.rejects(run(0), { status: 503 });
+    assert.equal(calls, 0);
+    assert.equal((await imageQuota(fixtures[0].id)).allowed, false);
+    process.env.IMAGE_GENERATION_ENABLED = "true";
+    for (const [i, limit] of [3, 25, 50, 100].entries()) {
+      const quota = await imageQuota(fixtures[i].id);
+      assert.equal(quota.allowed, true);
+      assert.equal(quota.limit, limit);
+      assert.equal(quota.resetAt === null, i === 0);
+    }
+    await prisma.muniraImage.createMany({ data: Array.from({ length: 3 }, (_, i) => ({
+      scope: scopes[0], requestId: randomUUID(), inputHash: "trial-" + i,
+      window: "2020-01", day: "2020-01-20", plan: "FREE" as const,
+      provider: "cloudflare", model: fluxModel, state: "COMPLETE" as const, neurons: 0,
+      createdAt: new Date("2020-01-20T12:00:00Z"),
+    })) });
+    assert.equal((await imageQuota(fixtures[0].id)).remaining, 0);
+    await assert.rejects(run(0), { status: 429 });
+    assert.equal(calls, 0);
     await assert.rejects(run(2, request("اختبار الفشل")), { status: 503 });
     assert.equal((await imageQuota(fixtures[2].id)).used, 0);
 
@@ -165,7 +182,9 @@ test("isolated studio processes 50 merchants with a shared ceiling and separate 
     await assert.rejects(ownedStudioImage(scopes[2], fulfilled.value), { status: 404 });
     const response = await studioFile(scopes[3], fulfilled.value, true);
     assert.equal(response.headers.get("Content-Type"), "image/webp");
-    assert.deepEqual(Buffer.from(await response.arrayBuffer()), image);
+    const storedImage = Buffer.from(await response.arrayBuffer());
+    assert.notDeepEqual(storedImage, image);
+    assert.equal((await sharp(storedImage).metadata()).width, 140);
 
     const simulations = await Promise.allSettled(fixtures.slice(3).map((_, i) => run(i + 3)));
     const successes = simulations.filter(item => item.status === "fulfilled");
@@ -198,6 +217,8 @@ test("isolated studio processes 50 merchants with a shared ceiling and separate 
       await prisma.platformSetting.deleteMany({ where: { key: oneTimeImageTestKey } });
     }
   } finally {
+    if (originalImageFlag === undefined) delete process.env.IMAGE_GENERATION_ENABLED;
+    else process.env.IMAGE_GENERATION_ENABLED = originalImageFlag;
     Object.assign(provider, original);
     await prisma.muniraImage.deleteMany({ where: { scope: { in: scopes } } });
     await prisma.store.deleteMany({ where: { id: { startsWith: fixture } } });

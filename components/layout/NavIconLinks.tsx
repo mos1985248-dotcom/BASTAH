@@ -28,7 +28,7 @@ export default function NavIconLinks({ cartCount, favCount }: ReturnType<typeof 
   return (
     <div className={s.iconRow}>
       <Link
-        href="/cart" prefetch={false}
+        href="/cart" prefetch={false} title="السلة"
         className={`${s.icon} basita-nav-icon`}
         aria-label={cartCount > 0 ? `السلة، ${cartCount} عناصر` : "السلة"}
       >
@@ -36,7 +36,7 @@ export default function NavIconLinks({ cartCount, favCount }: ReturnType<typeof 
         {cartCount > 0 && <CountBadge count={cartCount} />}
       </Link>
       <Link
-        href="/favorites" prefetch={false}
+        href="/favorites" prefetch={false} title="المفضلة"
         className={`${s.icon} basita-nav-icon basita-fav-icon`}
         aria-label={favCount > 0 ? `المفضلة، ${favCount} عناصر` : "المفضلة"}
       >

@@ -102,7 +102,7 @@ export default function EnglishHeader() {
         <nav className={s.menuInner} aria-label="Main navigation">
           {links.map(({href,label,key}) => <a key={key} href={href} onClick={()=>setPanel(null)} aria-current={isActive(key) ? key==="categories" ? "location" : "page" : undefined}>{label}</a>)}
           <div className={s.mobileExtras}>
-            <a href="/en/favorites" onClick={()=>setPanel(null)}><Heart size={17} aria-hidden="true"/> Favourites</a>
+            <a href="/en/favorites" title="Favourites" aria-label="Favourites" onClick={()=>setPanel(null)}><Heart size={17} aria-hidden="true"/> Favourites</a>
             <LanguageSwitch english className={s.mobileLanguage} showIcon />
           </div>
         </nav>

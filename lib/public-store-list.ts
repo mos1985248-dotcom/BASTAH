@@ -18,6 +18,7 @@ export async function listPublicStores(where: Prisma.StoreWhereInput, page: numb
         nameAr: true,
         nameEn: true,
         slug: true,
+        isDemo: true,
         logo: true,
         coverImage: true,
         shortDesc: true,

@@ -3,7 +3,7 @@ import { DM_Sans, Fraunces } from "next/font/google";
 import { uiVars } from "@/components/ui/vars";
 import EnglishPageFrame from "@/components/i18n/EnglishPageFrame";
 import SiteDocument from "@/components/layout/SiteDocument";
-import { SITE_URL } from "@/src/config/site";
+import { HAS_PUBLIC_SITE_ORIGIN, SITE_URL } from "@/src/config/site";
 import s from "./english.module.css";
 
 // Load the Latin variable faces on English routes only.
@@ -22,7 +22,7 @@ const cozy = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: HAS_PUBLIC_SITE_ORIGIN ? new URL(SITE_URL) : undefined,
   title: { default:"Bastah Mart | Authentic Saudi Creations", template:"%s | Bastah Mart" },
   description:"Discover Saudi artisan products and local family businesses in a heritage-inspired marketplace.",
   openGraph:{locale:"en_US",alternateLocale:"ar_SA",siteName:"Bastah Mart",type:"website"},

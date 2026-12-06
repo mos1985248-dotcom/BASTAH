@@ -13,12 +13,19 @@ import { isGeneratedStoryImage } from "../../lib/story-image-provenance";
 
 test("guest checkout and the Saudi-only delivery scope are explicit in both languages", () => {
   const arabic = faqGroups.flatMap(group => group.items);
-  assert.match(arabic.find(item => item.question.includes("الشراء دون"))!.answer, /^نعم، عند ظهور خيار الشراء كزائر/);
+  assert.match(arabic.find(item => item.question.includes("الشراء دون"))!.answer, /الشراء كزائر بإدخال بيانات التوصيل، والتسجيل اختياري/);
   assert.match(arabic.find(item => item.question.includes("خارج السعودية"))!.answer, /^لا\./);
   assert.equal(arabic.find(item => item.question === "كيف أحصل على المساعدة؟")?.href, "/support");
 
+  const arCorrection = arabic.find(item => item.question === "كيف أطلب تصحيح بياناتي أو حذفها؟")!;
+  assert.equal(arCorrection.href, "/support");
+  assert.match(arCorrection.answer, /للتحقق من الهوية/);
+
   const english = faqGroupsEn.flatMap(group => group.items);
-  assert.match(english.find(([q]) => q.includes("buy as a guest"))![1], /^Yes, when guest checkout is offered/);
+  const enCorrection = english.find(([q]) => q === "How can I correct or delete my data?")!;
+  assert.equal(enCorrection[2], "/en/support");
+  assert.match(enCorrection[1], /identity verification/);
+  assert.match(english.find(([q]) => q.includes("buy as a guest"))![1], /guest by entering your delivery details\. Registration is optional/);
   assert.match(english.find(([q]) => q.includes("outside Saudi Arabia"))![1], /^No\./);
   assert.match(english.find(([q]) => q === "How do I get help?")![1], /without an account/);
 });

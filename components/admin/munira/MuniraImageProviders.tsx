@@ -31,6 +31,7 @@ const diagnosticText: Record<string, string> = {
 };
 type Snapshot = {
   settings: Settings;
+  limitsLocked: boolean;
   plans: { plan: string; nameAr: string; muniraMonthlyImages: number }[];
   today: number; month: number; reserved: number; dayBudget: number; paidBudgetUsd: number;
   stores: { id: string; nameAr: string }[];
@@ -151,8 +152,11 @@ export default function MuniraImageProviders() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${path}/${sample}`} alt="صورة الاختبار المولدة" />
       </div>}
-      <h3>حصص الصور الشهرية</h3>
-      {state.plans.map(plan => <form key={plan.plan} className={s.actions} onSubmit={event => {
+      <h3>{state.limitsLocked ? "حصص الصور حسب الباقة" : "حصص الصور الشهرية"}</h3>
+      {sample && <small>صورة مولّدة</small>}
+      {state.limitsLocked ? <ul>{state.plans.map(plan => <li key={plan.plan}>
+        {plan.nameAr}: {plan.muniraMonthlyImages} {plan.plan === "FREE" ? "صور تجريبية" : "صورة شهريًا"}
+      </li>)}</ul> : state.plans.map(plan => <form key={plan.plan} className={s.actions} onSubmit={event => {
         event.preventDefault();
         const limit = Number(new FormData(event.currentTarget).get("limit"));
         void action({ action: "quota", plan: plan.plan, limit }, true);

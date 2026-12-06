@@ -73,6 +73,7 @@ export function MessageBubble({ message }: Props) {
       >
         {isEmpty ? <TypingIndicator /> : imageResult ? <>
           <p>تم توليد الصورة وحفظها في مكتبة منيرة.</p>
+          <small>صورة مولّدة</small>
           <Image src={imageResult} alt="الصورة المولّدة للمنتج" width={1024} height={1024} unoptimized style={{ width: "100%", height: "auto" }} />
           <a href={imageResult + "?download=1"}>تنزيل الصورة</a>
         </> : message.content}

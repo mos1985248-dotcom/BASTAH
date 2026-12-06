@@ -19,7 +19,7 @@ export default function FeaturedStores({ stores }: { stores: HomeStore[] | null 
     >
       <div className={`${s.header} ${s.walkwayHomeHeader}`} data-munira-clear="">
         <WalkwayHeading id="stores-heading" titleClassName={s.title}
-          desktopDescription={<p className={s.sub}>اكتشف بسطات الأسر المنتجة ومنتجات سعودية أصيلة</p>}
+          desktopDescription={<p className={s.sub}>منتجات من بسطات الأسر السعودية</p>}
         />
         <a href="/marketplace?view=stores#stores" className={s.all}>كل البسطات</a>
       </div>
@@ -35,7 +35,7 @@ export default function FeaturedStores({ stores }: { stores: HomeStore[] | null 
         <div className={s.notice}>
           <Store size={26} strokeWidth={1.8} aria-hidden="true" />
           <p className={s.noticeTitle}>لا توجد بسطات مميّزة حالياً</p>
-          <p>تابعنا قريبًا — نضيف بسطات جديدة من الأسر المنتجة باستمرار</p>
+          <p>تُضاف بسطات جديدة من الأسر المنتجة</p>
         </div>
       )}
 
@@ -43,9 +43,9 @@ export default function FeaturedStores({ stores }: { stores: HomeStore[] | null 
         <StoreLane>
           {stores.map(store => <StallCard key={store.id} store={store} reveal compact />)}
             <div className={s.endCard}>
-              <h3 className={s.endTitle}>اكتشف بسطات تستحق الثقة</h3>
-              <p className={s.endText}>جودة، أصالة، وتاريخ من شغف الأسر السعودية</p>
-              <a href="/marketplace?view=stores#stores" className={s.endCta}>تصفّح جميع المتاجر</a>
+              <h3 className={s.endTitle}>بسطات من الأسر المنتجة</h3>
+              <p className={s.endText}>منتجات تعرضها الأسر السعودية في بسطاتها</p>
+              <a href="/marketplace?view=stores#stores" className={s.endCta}>استعراض البسطات</a>
             </div>
         </StoreLane>
       )}

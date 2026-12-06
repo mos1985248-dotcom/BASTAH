@@ -123,7 +123,7 @@ async function main() {
       nameAr: "بسطة انطلاق",
       nameEn: "Basita Growth",
       taglineAr: "وسّع حضورك في السوق",
-      badgeAr: "الأكثر شعبية ⭐",
+      badgeAr: "الأنسب للبداية",
 
       priceMonthly: 99,
       priceYearly: 950,        // ~79 ريال/شهر

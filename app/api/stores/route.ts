@@ -72,6 +72,7 @@ export async function GET(req: NextRequest) {
           nameAr: true,
           nameEn: true,
           slug: true,
+          isDemo: true,
           logo: true,
           coverImage: true,
           shortDesc: true,

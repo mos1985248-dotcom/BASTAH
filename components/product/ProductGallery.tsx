@@ -1,6 +1,8 @@
 // components/product/ProductGallery.tsx
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import { canOptimizePublicImage } from "@/lib/public-image";
 import { Maximize2, Play, ShoppingBag, Star, X } from "lucide-react";
 import { uiVars } from "@/components/ui/vars";
 import type { ProductImageItem } from "./types";
@@ -35,7 +37,16 @@ export default function ProductGallery({ images, mainImage, videoUrl, nameAr, is
         {active === "video" && videoUrl ? (
           <video src={videoUrl} className={s.video} autoPlay muted loop playsInline controls />
         ) : (
-          src ? <img src={src} alt={nameAr} className={s.mainImage} loading="eager" fetchPriority="high" decoding="async" /> : <ShoppingBag size={64} strokeWidth={1.2} aria-hidden="true" />
+          src ? (
+            canOptimizePublicImage(src) ? (
+              <Image src={src} alt={nameAr} className={s.mainImage} fill
+                sizes="(max-width: 700px) 100vw, (max-width: 1280px) 50vw, 640px"
+                loading="eager" fetchPriority={active === 0 ? "high" : "auto"} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={src} alt={nameAr} className={s.mainImage} loading="eager" fetchPriority={active === 0 ? "high" : "auto"} decoding="async" />
+            )
+          ) : <ShoppingBag size={64} strokeWidth={1.2} aria-hidden="true" />
         )}
 
         {isFeatured && active !== "video" && (

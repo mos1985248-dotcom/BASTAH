@@ -46,10 +46,10 @@ export default function MobileNav({ onNavigate }: { onNavigate: () => void }) {
         <a href={englishHref(pathname)} className={s.drawerLink} onClick={onNavigate} lang="en"><span className={s.drawerLabel}>English (EN)</span></a>
         <span className={s.drawerSep} aria-hidden="true" />
         <div className={s.drawerShortcuts}>
-          <a href="/favorites" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/favorites") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/favorites") ? "page" : undefined}>
+          <a href="/favorites" title="المفضلة" aria-label="المفضلة" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/favorites") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/favorites") ? "page" : undefined}>
             <Heart size={18} strokeWidth={1.7} aria-hidden="true" />المفضلة
           </a>
-          <Link prefetch={false} href="/cart" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/cart") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/cart") ? "page" : undefined}>
+          <Link prefetch={false} href="/cart" title="السلة" aria-label="السلة" onClick={onNavigate} className={`${s.drawerLink} ${isNavActive(pathname, "/cart") ? s.drawerActive : ""}`} aria-current={isNavActive(pathname, "/cart") ? "page" : undefined}>
             <ShoppingCart size={18} strokeWidth={1.7} aria-hidden="true" />السلة
           </Link>
         </div>

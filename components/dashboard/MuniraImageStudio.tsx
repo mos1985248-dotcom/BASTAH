@@ -10,7 +10,7 @@ import { uiVars } from "@/components/ui/vars";
 import f from "./forms.module.css";
 import s from "./munira-studio.module.css";
 
-type Quota = { allowed: boolean; limit: number; used: number; remaining: number; resetAt: string };
+type Quota = { allowed: boolean; limit: number; used: number; remaining: number; resetAt: string | null };
 type Studio = {
   quota: Quota; requiredPlan: string | null; enabled: boolean; images: { id: string; createdAt: string; saved: boolean; canRevise: boolean; feedbackStatus: string | null; feedbackNote: string | null }[];
 };
@@ -131,11 +131,13 @@ export default function MuniraImageStudio({ initialPrompt = "", onUse, storeSlug
         <strong>الصور</strong>
         <span dir="auto">{state.quota.used} من {state.quota.limit} · متبقي {state.quota.remaining}</span>
         {state.quota.limit > 0 && <progress aria-label="استهلاك حصة الصور" max={state.quota.limit} value={Math.min(state.quota.used, state.quota.limit)} />}
-        {state.quota.allowed && <small>تجدد الحصة {date.format(new Date(state.quota.resetAt))} بتوقيت الرياض</small>}
+        {state.quota.allowed && (state.quota.resetAt
+          ? <small>تجدد الحصة {date.format(new Date(state.quota.resetAt))} بتوقيت الرياض</small>
+          : <small>حصة تجريبية لا تتجدد.</small>)}
       </section>
-      {!state.quota.allowed ? <p>توليد الصور مقفل. {state.requiredPlan && `متاح من باقة ${state.requiredPlan}. `}<Link href="/dashboard/subscription">ترقية الباقة</Link></p>
-      : !state.enabled ? <p role="status">استوديو منيرة متوقف مؤقتًا.</p>
-      : state.quota.remaining === 0 ? <p role="status">استُهلكت حصة الصور حتى موعد التجدد.</p>
+      {!state.enabled ? <p role="status">استوديو منيرة متوقف مؤقتًا.</p>
+      : !state.quota.allowed ? <p>توليد الصور مقفل. {state.requiredPlan && `متاح من باقة ${state.requiredPlan}. `}<Link href="/dashboard/subscription">الباقات</Link></p>
+      : state.quota.remaining === 0 ? <p role="status">{state.quota.resetAt ? "استُهلكت حصة الصور حتى موعد التجدد." : "استُهلكت حصة الصور التجريبية."}</p>
       : <form onSubmit={generate} className={s.fields}>
         <div>
           <strong>قوالب تصوير المنتجات</strong>
@@ -168,6 +170,7 @@ export default function MuniraImageStudio({ initialPrompt = "", onUse, storeSlug
       {current && <section className={s.preview} aria-label="معاينة الصورة">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${endpoint}/${current}`} alt="الصورة التي أنشأتها منيرة" />
+        <small>صورة مولّدة</small>
         <div className={s.actions}>
           <a href={`${endpoint}/${current}?download=1`} className={f.btnSm}>تحميل الصورة</a>
           <button type="button" className={f.btnSm} disabled={busy || state.images.some(item => item.id === current && item.saved)}
@@ -213,6 +216,7 @@ export default function MuniraImageStudio({ initialPrompt = "", onUse, storeSlug
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`${endpoint}/${image.id}`} loading="lazy" alt="معاينة الصورة المحفوظة" />
           </button>
+          <small>صورة مولّدة</small>
           {!image.saved && <small>مسودة</small>}
           <time dateTime={image.createdAt}>{date.format(new Date(image.createdAt))}</time>
           <button type="button" className={f.btnSm} disabled={busy} onClick={() => {

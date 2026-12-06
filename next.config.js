@@ -6,18 +6,23 @@ const buildSha = typeof commit === "string" && /^[a-f0-9]{40}$/i.test(commit)
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // These four display settings are public and are inlined in the client build.
+  // These display settings are public and are inlined in the client build.
   env: {
+    IMAGE_GENERATION_ENABLED: process.env.IMAGE_GENERATION_ENABLED?.trim().toLowerCase() === "true" ? "true" : "false",
     NEXT_PUBLIC_LAUNCH_CITY: process.env.LAUNCH_CITY ?? process.env.NEXT_PUBLIC_LAUNCH_CITY ?? "",
     NEXT_PUBLIC_COVERAGE_TEXT_AR: process.env.COVERAGE_TEXT_AR ?? process.env.NEXT_PUBLIC_COVERAGE_TEXT_AR ?? "",
     NEXT_PUBLIC_COVERAGE_TEXT_EN: process.env.COVERAGE_TEXT_EN ?? process.env.NEXT_PUBLIC_COVERAGE_TEXT_EN ?? "",
     NEXT_PUBLIC_DIGITS_AR: process.env.DIGITS_AR ?? process.env.NEXT_PUBLIC_DIGITS_AR ?? "latin",
   },
   outputFileTracingIncludes: {
+    "/api/ai/**/*": ["./public/fonts/IBMPlexSansArabic-Bold.ttf"],
+    "/api/admin/munira/images/**/*": ["./public/fonts/IBMPlexSansArabic-Bold.ttf"],
     "/api/share-image/**/*": ["./public/demo-stalls/**/*", "./public/images/blog/**/*"],
   },
 
   images: {
+    deviceSizes: [384, 480, 640, 750, 828, 1080],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256],
     remotePatterns: [
       {
         protocol: "https",

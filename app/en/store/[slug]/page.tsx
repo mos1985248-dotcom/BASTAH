@@ -29,6 +29,7 @@ const readPublicStore = cache(async (slug: string) =>
     select: {
       id: true,
       slug: true,
+      isDemo: true,
       nameAr: true,
       nameEn: true,
       city: true,

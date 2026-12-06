@@ -1,7 +1,10 @@
 // components/store/StoreHero.tsx
 "use client";
 import DemoStallBadge from "@/components/catalog/DemoStallBadge";
+import { DEMO_STALL_NOTICE_AR, DEMO_STALL_NOTICE_EN, isDemoStall } from "@/lib/demo-stalls";
 import { useEffect } from "react";
+import Image from "next/image";
+import { canOptimizePublicImage } from "@/lib/public-image";
 import { api } from "@/lib/api-client";
 import { displayCity } from "@/lib/i18n/catalog-en";
 import { displayStoreName, displayStoreNameLanguage } from "@/lib/i18n/store-name-en";
@@ -36,6 +39,8 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
   const bioLabel = storeBioLabel(store);
   const localLabel = storeLocalLabel(store);
   const video = resolveStoreVideo(info?.videoUrl);
+  const cover = store.coverImage;
+  const optimizedCover = cover && canOptimizePublicImage(cover) ? cover : null;
 
   const stats: { value: string; label: string }[] = [
     ...(store.totalProducts > 0 ? [{ value: String(store.totalProducts), label: english ? "Products" : "منتج" }] : []),
@@ -49,8 +54,9 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
     <section className={s.section} style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth, direction: "inherit" }}>
       <div className={s.frame}>
         <div className={s.awning} aria-hidden="true" />
-        <div className={s.cover} style={store.coverImage ? { backgroundImage: `url(${store.coverImage})` } : undefined} aria-hidden="true">
-          {!store.coverImage && <span className={s.coverInitial} style={{ fontFamily: t.typography.fontFamily.display }}>{initial}</span>}
+        <div className={s.cover} style={cover && !optimizedCover ? { backgroundImage: `url(${cover})` } : undefined} aria-hidden="true">
+          {optimizedCover && <Image src={optimizedCover} alt="" fill priority sizes="(max-width: 1440px) 100vw, 1440px" style={{ objectFit: "cover" }} />}
+          {!cover && <span className={s.coverInitial} style={{ fontFamily: t.typography.fontFamily.display }}>{initial}</span>}
         </div>
 
         <div className={s.body}>
@@ -63,7 +69,8 @@ export default function StoreHero({ store, english = false }: { store: StoreDeta
               <bdi lang={english ? displayStoreNameLanguage(store) : undefined}>{name}</bdi>
               {store.isVerified && <BadgeCheck size={24} strokeWidth={1.9} className={s.verified} aria-label={english ? "Verified stall" : "بسطة موثّقة"} />}
             </h1>
-            <DemoStallBadge slug={store.slug} english={english} />
+            <DemoStallBadge slug={store.slug} isDemo={store.isDemo} english={english} />
+            {isDemoStall(store.slug, store.isDemo) && <p>{english ? DEMO_STALL_NOTICE_EN : DEMO_STALL_NOTICE_AR}</p>}
             {store.totalOrders === 0 && <span className={s.localLabel}>{english ? "New stall" : "بسطة جديدة"}</span>}
             {!english && <span className={s.nameOrnament} aria-hidden="true" />}
             <p className={s.meta}>

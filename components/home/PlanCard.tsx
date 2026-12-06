@@ -1,6 +1,6 @@
 // components/home/PlanCard.tsx
 import { Check, X } from "lucide-react";
-import { muniraMessageLabel, muniraImageLabel, daftariLabelAr, customDomainLabelAr, type PlanConfig } from "@/components/pricing/plan-types";
+import { muniraMessageLabel, muniraImageLabel, daftariLabelAr, customDomainLabelAr, publicPlanBadgeAr, publicPlanTaglineAr, type PlanConfig } from "@/components/pricing/plan-types";
 import { formatNumber } from "@/lib/format-number";
 import { t } from "@/theme";
 import { formatPlatformCopy } from "@/lib/brand";
@@ -17,9 +17,12 @@ function formatProductLimit(limit: number | null) {
 }
 
 export default function PlanCard({ plan }: { plan: PlanConfig }) {
-  const featured = Boolean(plan.badgeAr);
+  const badge = publicPlanBadgeAr(plan);
+  const tagline = publicPlanTaglineAr(plan);
+  const featured = Boolean(badge);
   const fullName = formatPlatformCopy(plan.nameAr);
   const shortName = fullName.replace(/^\s*بسطة\s+مارت\s+/, "").trim() || fullName;
+  const imageLabel = muniraImageLabel(plan);
   const rows = [
     {
       ok: true,
@@ -30,8 +33,8 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
       text: `منيرة: ${muniraMessageLabel(plan)}`,
     },
     {
-      ok: plan.plan === "FREE" || (plan.muniraMonthlyImages ?? 0) > 0,
-      text: muniraImageLabel(plan),
+      ok: imageLabel !== "غير متاحة",
+      text: imageLabel,
     },
     {
       ok: plan.hasDaftari,
@@ -43,12 +46,12 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
 
   return (
     <article className={`${s.card} ${featured ? s.featured : ""}`} data-home-reveal>
-      {plan.badgeAr && <span className={s.badge}>{formatPlatformCopy(plan.badgeAr)}</span>}
+      {badge && <span className={s.badge}>{formatPlatformCopy(badge)}</span>}
 
       <h3 className={s.name} style={{ fontFamily: t.typography.fontFamily.display }}>
         {shortName}
       </h3>
-      {plan.taglineAr && <p className={s.tagline}>{formatPlatformCopy(plan.taglineAr)}</p>}
+      {tagline && <p className={s.tagline}>{formatPlatformCopy(tagline)}</p>}
 
       <p className={s.price}>
         {plan.priceMonthly === 0 ? (
@@ -75,7 +78,7 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
       </ul>
 
       <a href="/pricing" className={s.cta} aria-label={`اختيار باقة ${shortName}`}>
-        {featured ? "ابدأ الآن" : "اختيار الباقة"}
+        {featured ? "البدء الآن" : "اختيار الباقة"}
       </a>
     </article>
   );

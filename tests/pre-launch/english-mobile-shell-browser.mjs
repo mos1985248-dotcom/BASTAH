@@ -33,8 +33,8 @@ try {
       assert.ok(Math.abs(logo.x+logo.width/2-width/2)<2);
       assert.ok(!await menu.isVisible() && !await searchForm.isVisible());
       assert.ok(film.y+film.height<=headline.y && film.width>=width-28,"the mobile film is first and flush with the card");
-      const browse=await hero.getByRole("link",{name:"Browse the souk"}).boundingBox();
-      const sell=await hero.getByRole("link",{name:"Open a stall"}).boundingBox();
+      const browse=await hero.getByRole("link",{name:"All stalls",exact:true}).boundingBox();
+      const sell=await hero.getByRole("link",{name:"Free stall signup",exact:true}).boundingBox();
       assert.ok(Math.abs(browse.y-sell.y)<2 && sell.y+sell.height<630,"both actions fit on the first view");
       const bottom=page.getByRole("navigation",{name:"Mobile navigation"});
       assert.equal(await bottom.getByRole("link").count(),5);

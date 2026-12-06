@@ -1,3 +1,4 @@
+import JournalImage from "@/components/blog/JournalImage";
 import { bilingualMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
@@ -7,7 +8,7 @@ import s from "./journal.module.css";
 
 export const metadata: Metadata = bilingualMetadata("en", "/blog", {
   title: "The Bastah Journal",
-  description: "Stories from the Saudi souk and practical guides for small makers.",
+  description: "Advice for stall owners and platform news from Bastah Mart.",
 });
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function EnglishJournal() {
       <header className={s.masthead}>
         <p className={s.kicker}>From the Saudi souk</p>
         <h1>The Bastah Journal</h1>
-        <p>Stories from the market and practical guides for small makers, from pricing your work to photographing what you make.</p>
+        <p>Advice for stall owners and platform news, from pricing and photography to updates from Bastah Mart.</p>
       </header>
       {posts.length === 0 ? <p className={s.empty}>No articles yet. Explore <a href="/en/marketplace?view=stores">the souk</a> in the meantime.</p> : (
         <section className={s.stories} aria-label="Journal articles">
@@ -39,8 +40,8 @@ export default async function EnglishJournal() {
               <article className={index === 0 ? s.feature : s.card} key={post.id}>
                 <a href={"/en/blog/" + encodeURIComponent(post.slug)} className={s.cardLink}>
                   {cover && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className={s.image} src={cover} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+                    <JournalImage className={s.image} src={cover} alt="" cover={index === 0}
+                      sizes={index === 0 ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 760px) 100vw, 33vw"} />
                   )}
                   <div className={s.cardBody}>
                     {post.isFeatured && <p className={s.kicker}>Featured</p>}

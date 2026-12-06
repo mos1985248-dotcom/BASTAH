@@ -7,6 +7,7 @@ import { AlertTriangle, UserRound, ShoppingBag } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { useProductPurchase } from "@/hooks/useProductPurchase";
 import { t } from "@/theme";
+import { DEMO_STALL_NOTICE_AR, isDemoStall } from "@/lib/demo-stalls";
 import { uiVars } from "@/components/ui/vars";
 import SiteShell from "@/components/layout/SiteShell";
 import AddressSelector from "@/components/shared/AddressSelector";
@@ -65,6 +66,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
   if (loading) return <SiteShell><ProductLoading /></SiteShell>;
   if (error || !product) return <SiteShell><ProductError message={error} /></SiteShell>;
 
+  const demo = isDemoStall(product.store.slug, product.store.isDemo);
   return (
     <SiteShell>
       <div style={{ background: t.colors.heritage.sand }}>
@@ -105,7 +107,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
 
             <div className={s.infoCol}>
               <ProductInfo product={product} isFavorite={purchase.isFavorite} onToggleFavorite={purchase.toggleFavorite} />
-              <ProductPurchasePanel
+              {demo ? <p role="status" className={s.warning}>{DEMO_STALL_NOTICE_AR}</p> : <ProductPurchasePanel
                 product={product}
                 selectedVariant={purchase.selectedVariant}
                 onSelectVariant={purchase.setSelectedVariantId}
@@ -122,7 +124,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
                 showGuestCheckout={guestEnabled && !purchase.userLoading && !purchase.user}
                 onGuestCheckout={() => { if (!purchase.userLoading && !purchase.user && guestEnabled && purchase.maxQty > 0) setGuestOpen(true); }}
                 showDisabledGuestCheckout={!guestEnabled && !purchase.userLoading && !purchase.user}
-              />
+              />}
               <ProductStoreCard store={product.store} redirectPath={`/products/${id}`} />
             </div>
           </div>
@@ -130,7 +132,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
           <div className={s.lower}>
             <ProductDescription product={product} />
             <ProductPolicyCards product={product} />
-            {(!guestEnabled || purchase.user || purchase.userLoading) && <div>
+            {!demo && (!guestEnabled || purchase.user || purchase.userLoading) && <div>
               <AddressSelector
                 hasUser={!!purchase.user}
                 userLoading={purchase.userLoading}
@@ -150,7 +152,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
         </main>
       </div>
 
-      {guestEnabled && choiceOpen && !purchase.user && (
+      {!demo && guestEnabled && choiceOpen && !purchase.user && (
         <GuestCheckoutDialog label="اختر طريقة الشراء" onClose={() => setChoiceOpen(false)}>
           <section className={s.checkoutChoice} dir="rtl">
             <h2>كيف ترغب في إتمام الشراء؟</h2>
@@ -166,14 +168,14 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
           </section>
         </GuestCheckoutDialog>
       )}
-      {guestEnabled && guestOpen && !purchase.user && (
+      {!demo && guestEnabled && guestOpen && !purchase.user && (
         <GuestCheckoutDialog onClose={() => setGuestOpen(false)}>
           <GuestCheckoutForm key={`${id}-${purchase.selectedVariantId}-${purchase.qty}`} storeId={product.store.id}
             items={[{ productId: id, variantId: purchase.selectedVariant?.id, quantity: purchase.qty, name: purchase.selectedVariant ? `${product.nameAr} — ${purchase.selectedVariant.nameAr}` : product.nameAr, image: purchase.selectedVariant?.image ?? product.mainImage ?? product.productImages[0]?.thumbnailUrl ?? null, maxQuantity: purchase.maxQty }]}
             redirectPath={`/products/${id}`} />
         </GuestCheckoutDialog>
       )}
-      <StickyBuyBar
+      {!demo && <StickyBuyBar
         qty={purchase.qty}
         price={purchase.effectivePrice}
         disabled={purchase.checkingOut || purchase.maxQty === 0}
@@ -183,7 +185,7 @@ export default function ProductDetailClient({ initialProduct = null }: { initial
         addingToCart={purchase.addingToCart}
         addedToCart={purchase.addedToCart}
         error={purchase.checkoutError}
-      />
+      />}
     </SiteShell>
   );
 }

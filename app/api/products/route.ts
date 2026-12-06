@@ -43,7 +43,7 @@ async function listPublicProducts(
     shortDescAr: english, shortDescEn: english, descAr: english, descEn: english,
     slug: true, mainImage: true, price: true, comparePrice: true, avgRating: true,
     totalReviews: true, totalSold: true, isHandmade: true, quantity: true,
-    store: { select: { id: true, nameAr: true, nameEn: true, slug: true, city: true } },
+    store: { select: { id: true, nameAr: true, nameEn: true, slug: true, isDemo: true, city: true } },
   } as const;
   if (availability !== "first") {
     const [products, total] = await Promise.all([

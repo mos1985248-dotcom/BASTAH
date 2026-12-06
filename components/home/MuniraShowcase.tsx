@@ -11,6 +11,7 @@ import {
 import Image from "next/image";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
+import { imageGenerationEnabled } from "@/lib/munira/image-policy";
 import MuniraChat from "./MuniraChat";
 import MerchantToolCopy from "./MerchantToolCopy";
 import tools from "./merchant-tools.module.css";
@@ -18,7 +19,10 @@ import s from "./munira.module.css";
 
 const CAPABILITIES: { Icon: LucideIcon; label: string; mobile: string }[] = [
   { Icon: BarChart3, label: "تحليل الأداء والمبيعات", mobile: "كيف ماشية مبيعاتك؟" },
-  { Icon: ImageIcon, label: "توليد صور المنتجات، قريبًا", mobile: "توليد الصور، قريبًا" },
+  { Icon: ImageIcon,
+    label: imageGenerationEnabled() ? "توليد صور المنتجات" : "توليد صور المنتجات، قريبًا",
+    mobile: imageGenerationEnabled() ? "توليد صور المنتجات" : "توليد الصور، قريبًا",
+  },
   { Icon: PenLine, label: "كتابة وصف المنتجات", mobile: "وصف يساعد على عرض المنتج" },
   { Icon: Tag, label: "كتابة أسماء المنتجات", mobile: "أسماء مقترحة للمنتجات" },
 ];

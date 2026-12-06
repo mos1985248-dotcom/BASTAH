@@ -29,7 +29,7 @@ export const faqGroupsEn = [
  ["How do I learn about a stall?","Visit its page to see its name, city, products and the information and contact methods provided by its owner."]]},
  {title:"Shopping and orders",items:[
  ["How do I buy a product?","Choose the options and quantity, then buy now or add it to your cart. Review the address, payment method and total before confirming."],
- ["Can I buy as a guest?","Yes, when guest checkout is offered. Delivery details and available payment options are shown before you confirm. Otherwise, sign-in is required."],
+ ["Can I buy as a guest?","Yes. You can buy as a guest by entering your delivery details. Registration is optional."],
  ["Can I order from several stalls?","Yes, but each stall has a separate order and payment, with shipping charges depending on the order."],
  ["How do I follow my order?","Check orders in your account. For guest purchases use the tracking method shown after checkout."],
  ["How do I contact a stall?","Use the contact method published on the stall page, such as WhatsApp where available."],
@@ -63,7 +63,7 @@ export const faqGroupsEn = [
  ["I forgot my password. What should I do?","Use the password reset page, follow the instructions and never share your verification code."],
  ["How can I change my information?","Sign in and open your account to manage available details and options."],
  ["Why are my phone number and address needed?","Contact and address information is used to operate accounts, fulfil orders, deliver products and provide support as needed."],
- ["How can I correct or delete my data?","Submit a request through support after signing in. Requests are subject to identity verification and legal controls and exceptions."],
+ ["How can I correct or delete my data?","You can submit a request through support after signing in. Guests can use the public support form without an account. Requests are subject to identity verification and applicable legal requirements and exceptions.","/en/support"],
  ["What if I suspect unauthorized account use?","Change available login credentials and notify support immediately. Do not share passwords or verification codes."]]},
  {title:"Seller plans and stalls",items:[
  ["How do I open a stall?","Choose Open your stall and complete account, stall and required document details, then add your products."],

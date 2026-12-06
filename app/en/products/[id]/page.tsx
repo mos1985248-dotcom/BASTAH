@@ -54,7 +54,7 @@ export default async function Page({ params }: Props) {
             nameAr: product.nameAr, nameEn: product.nameEn, descAr: product.descAr,
             descEn: product.descEn, isHandmade: product.isHandmade,
             totalSold: product.totalSold, totalReviews: product.totalReviews, avgRating: product.avgRating,
-            store: { slug: product.store.slug, nameAr: product.store.nameAr, nameEn: product.store.nameEn, isVerified: product.store.isVerified },
+            store: { slug: product.store.slug, isDemo: product.store.isDemo, nameAr: product.store.nameAr, nameEn: product.store.nameEn, isVerified: product.store.isVerified },
           }} />
         </div>
         <div className={s.productLower}>

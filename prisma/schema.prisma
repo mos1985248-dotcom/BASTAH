@@ -248,6 +248,7 @@ model Store {
   nameAr          String
   nameEn          String?
   slug            String      @unique // basita.sa/متجر/slug
+  isDemo          Boolean     @default(false)
   customDomain    String?     @unique // custom.com
   // ⚠️ بوابة يدوية من الإدارة فقط — لا تُفتح تلقائياً من الباقة (99/199)،
   // لأن أحمد يريد التحقق شخصياً من الاشتراك قبل التفعيل. المرحلة الآلية

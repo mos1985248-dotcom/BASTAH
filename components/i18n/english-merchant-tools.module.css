@@ -343,3 +343,8 @@
 @media (max-width: 29rem) {
   .muniraActions { align-items: stretch; flex-direction: column; }
 }
+
+.muniraExample {
+  max-width: 44rem;
+  margin: 1.25rem auto;
+}

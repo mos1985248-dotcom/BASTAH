@@ -38,7 +38,7 @@ test("English plan display retains source prices, billing, caps and feature flag
   });
   assert.equal(paid.monthly, "SAR 218.5 / month");
   assert.equal(paid.annual, "SAR 2,100 billed yearly");
-  assert.equal(paid.badge, "Most popular");
+  assert.equal(paid.badge, "Best for getting started");
   assert(paid.features.includes("Unlimited products"));
   assert(paid.features.includes("Daftari bookkeeping included"));
   assert(paid.features.includes("Custom stall domain"));

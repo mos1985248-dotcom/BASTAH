@@ -4,7 +4,7 @@
 import { formatNumber } from "@/lib/format-number";
 import { Check, Minus } from "lucide-react";
 import type { CSSProperties } from "react";
-import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, customDomainLabelAr, daftariLabelAr, type PlanConfig } from "./plan-types";
+import { muniraMessageLabel, muniraImageLabel, publicPlanBadgeAr, publicPlanNameAr, customDomainLabelAr, daftariLabelAr, type PlanConfig } from "./plan-types";
 import p from "./pricing.module.css";
 
 type Row =
@@ -67,7 +67,7 @@ export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[
             <tr>
               <th scope="col" className={p.corner}>الميزة</th>
               {plans.map((pl) => (
-                <th key={pl.plan} scope="col" className={`${p.colHead} ${pl.badgeAr ? p.hotCol : ""}`}>
+                <th key={pl.plan} scope="col" className={`${p.colHead} ${publicPlanBadgeAr(pl) ? p.hotCol : ""}`}>
                   <span className={p.colName}>{publicPlanNameAr(pl)}</span>
                   <span className={p.colPrice}>{price(pl)}</span>
                 </th>
@@ -84,7 +84,7 @@ export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[
                 <tr key={row.label}>
                   <th scope="row" className={p.rowLabel}>{row.label}</th>
                   {plans.map((pl) => (
-                    <td key={pl.plan} className={pl.badgeAr ? p.hotCol : undefined}>
+                    <td key={pl.plan} className={publicPlanBadgeAr(pl) ? p.hotCol : undefined}>
                       {row.kind === "value" ? (
                         <span className={p.val}>{row.get(pl)}</span>
                       ) : row.get(pl) ? (

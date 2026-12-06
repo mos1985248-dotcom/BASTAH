@@ -4,11 +4,12 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
-// ⚠️ يقرأ نفس المتغيّر الموجود مسبقاً بـ.env.example — ما أضفت متغيّر جديد
-import { SITE_URL as BASE_URL } from "@/src/config/site";
+import { SITE_URL as BASE_URL, SITE_INDEXING_ENABLED } from "@/src/config/site";
 import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!SITE_INDEXING_ENABLED) return [];
+
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: BASE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${BASE_URL}/marketplace`, changeFrequency: "daily", priority: 0.9 },

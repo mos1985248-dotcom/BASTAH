@@ -34,7 +34,7 @@ export default function CategoryNav({ categories }: { categories: MarketCategory
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
       <h2 data-home-reveal id="categories-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
-        تسوّق حسب الفئة
+        التسوّق حسب الفئة
       </h2>
 
       {categories === null && <p role="status">تعذّر عرض الفئات الآن. يمكنك تصفّح السوق.</p>}
@@ -48,6 +48,7 @@ export default function CategoryNav({ categories }: { categories: MarketCategory
                     src={photo}
                     alt=""
                     fill
+                    loading="lazy"
                     sizes="(max-width: 767px) 50vw, (max-width: 900px) 33vw, 25vw"
                     className={`${s.photo} ${s.photoTone}`}
                     data-category-photo={slug}

@@ -22,6 +22,7 @@ export async function GET(req: NextRequest, { params: routeParams }: Params) {
         nameAr: true,
         nameEn: true,
         slug: true,
+        isDemo: true,
         description: true,
         shortDesc: true,
         logo: true,

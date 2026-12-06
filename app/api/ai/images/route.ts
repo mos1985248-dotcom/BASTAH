@@ -1,6 +1,7 @@
 import { AuthError, authErrorResponse, requireActiveStore } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generateStudioImage, imageInput, imageQuota, studioSettings } from "@/lib/munira/image-studio";
+import { imageGenerationEnabled } from "@/lib/munira/image-policy";
 import { planDisplayName } from "@/lib/entitlements";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function GET() {
         select: { id: true, createdAt: true, saved: true, generationInput: true, feedbackStatus: true, feedbackNote: true }, orderBy: { createdAt: "desc" }, take: 100,
       }),
     ]);
-    return Response.json({ quota, requiredPlan: await planDisplayName(quota.requiredPlan), enabled: config.enabled, images: images.map(({ generationInput, ...image }) => ({ ...image, canRevise: generationInput !== null })) }, { headers });
+    return Response.json({ quota, requiredPlan: await planDisplayName(quota.requiredPlan), enabled: imageGenerationEnabled() && config.enabled && config.models.some(model => model.enabled), images: images.map(({ generationInput, ...image }) => ({ ...image, canRevise: generationInput !== null })) }, { headers });
   } catch (error) { return authErrorResponse(error); }
 }
 
