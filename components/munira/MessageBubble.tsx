@@ -49,7 +49,7 @@ export function MessageBubble({ message }: Props) {
           <User size={16} strokeWidth={1.8} color={ui.inkMuted} />
         ) : (
           <div style={{ position: "relative", width: 34, height: 34 }}>
-            <Image src="/images/munira-avatar.png" alt="منيرة" fill style={{ objectFit: "cover" }} />
+            <Image src="/images/munira-avatar.png" alt="منيرة" fill sizes="32px" style={{ objectFit: "cover" }} />
           </div>
         )}
       </div>

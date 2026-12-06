@@ -60,7 +60,7 @@ export default function MuniraMiniPanel({ title, subtitle, suggestions, defaultO
         }}
       >
         <div style={{ position: "relative", width: 52, height: 52, borderRadius: "50%", overflow: "hidden", border: `1.5px solid ${t.colors.gold[400]}`, flexShrink: 0 }}>
-          <Image src="/images/munira-avatar.png" alt="منيرة" fill style={{ objectFit: "cover" }} />
+          <Image src="/images/munira-avatar.png" alt="منيرة" fill sizes="40px" style={{ objectFit: "cover" }} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: t.typography.fontSize.base, fontWeight: t.typography.fontWeight.bold, color: t.colors.primary[800] }}>

@@ -83,7 +83,7 @@ try {
         }
         assert.equal(await video.evaluate(v=>v.muted),true);
         const nav=page.getByRole("navigation",{name:"Main navigation",exact:true});
-        for (const label of ["Home","Stall Walkway","Categories","Products","Offers","Journal","Our Story","Help"]) {
+        for (const label of ["Home","The Souk","Categories","Products","Offers","Journal","Our Story","Help"]) {
           assert.equal(await nav.getByRole("link",{name:label,exact:true}).isVisible(),true);
         }
         const search=page.getByRole("search",{name:"Site search"});

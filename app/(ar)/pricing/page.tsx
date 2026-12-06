@@ -1,3 +1,4 @@
+import { getPagePlans } from "@/lib/public-page-data";
 import { bilingualMetadata } from "@/lib/share-metadata";
 // app/pricing/page.tsx
 import type { Metadata } from "next";
@@ -9,6 +10,6 @@ export const metadata: Metadata = bilingualMetadata("ar", "/pricing", {
   description: `باقات اشتراك بسطة مارت — بدون عمولة على مبيعاتك. ${SHIPPING_FEE_COPY}`,
 });
 
-export default function PricingPage() {
-  return <PricingClient />;
+export default async function PricingPage() {
+  return <PricingClient plans={await getPagePlans()} />;
 }

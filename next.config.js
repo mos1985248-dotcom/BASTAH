@@ -6,6 +6,13 @@ const buildSha = typeof commit === "string" && /^[a-f0-9]{40}$/i.test(commit)
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // These four display settings are public and are inlined in the client build.
+  env: {
+    NEXT_PUBLIC_LAUNCH_CITY: process.env.LAUNCH_CITY ?? process.env.NEXT_PUBLIC_LAUNCH_CITY ?? "",
+    NEXT_PUBLIC_COVERAGE_TEXT_AR: process.env.COVERAGE_TEXT_AR ?? process.env.NEXT_PUBLIC_COVERAGE_TEXT_AR ?? "",
+    NEXT_PUBLIC_COVERAGE_TEXT_EN: process.env.COVERAGE_TEXT_EN ?? process.env.NEXT_PUBLIC_COVERAGE_TEXT_EN ?? "",
+    NEXT_PUBLIC_DIGITS_AR: process.env.DIGITS_AR ?? process.env.NEXT_PUBLIC_DIGITS_AR ?? "latin",
+  },
   outputFileTracingIncludes: {
     "/api/share-image/**/*": ["./public/demo-stalls/**/*", "./public/images/blog/**/*"],
   },

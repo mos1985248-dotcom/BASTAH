@@ -3,6 +3,8 @@
 // الحقول بعد featuresAr يرجعها الـAPI كلها (findMany بلا select) وتُستعمل في جدول المقارنة؛
 // جُعلت اختيارية حتى لا يتأثر من يبني PlanConfig يدوياً (مثل بطاقات الرئيسية).
 
+import { formatNumber } from "@/lib/format-number";
+
 export interface PlanConfig {
   plan: "FREE" | "STARTER" | "GROWTH" | "PRO";
   nameAr: string;
@@ -46,14 +48,14 @@ export function publicPlanFeatureAr(label: string): string {
 export function muniraMessageLabel(plan: PlanConfig): string {
   const trial = plan.muniraTrialMessages ?? 0;
   const monthly = plan.muniraMonthlyMessages ?? 0;
-  return trial > 0 ? `${trial} رسائل تجريبية` : monthly > 0 ? `${monthly} رسالة شهريًا` : "غير متاحة";
+  return trial > 0 ? `${formatNumber(trial, "ar")} رسائل تجريبية` : monthly > 0 ? `${formatNumber(monthly, "ar")} رسالة شهريًا` : "غير متاحة";
 }
 
 export function muniraImageLabel(plan: PlanConfig): string {
   // Free image trial is planned, not yet enabled. Do not advertise it as live.
-  if (plan.plan === "FREE") return "3 صور تجريبية عند التفعيل";
+  if (plan.plan === "FREE") return `${formatNumber(3, "ar")} صور تجريبية عند التفعيل`;
   const monthly = plan.muniraMonthlyImages ?? 0;
-  return monthly > 0 ? `${monthly} صورة شهريًا عند التفعيل` : "غير متاحة";
+  return monthly > 0 ? `${formatNumber(monthly, "ar")} صورة شهريًا عند التفعيل` : "غير متاحة";
 }
 
 // Display only: legacy plan names can still include either brand prefix.

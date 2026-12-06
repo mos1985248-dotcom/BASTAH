@@ -1,3 +1,4 @@
+// Start Next with --require tests/pre-launch/fixtures/public-page-db.cjs for plan data.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
@@ -7,21 +8,12 @@ const require = createRequire(process.env.BROWSER_FIXTURE_DEPS + "/package.json"
 const { chromium } = require("playwright");
 const browser = await chromium.launch({ executablePath: process.env.BASTAH_TEST_CHROMIUM || undefined, args: ["--no-sandbox"] });
 const names = ["بداية", "نمو", "انطلاق", "ازدهار"];
-const plans = names.map((name, i) => ({
-  plan: ["FREE", "STARTER", "GROWTH", "PRO"][i],
-  nameAr: ["بسطة مارت ", "بسطة ", "بسطة مارت ", ""][i] + name,
-  priceMonthly: [0, 49, 99, 199][i], priceYearly: [0, 480, 960, 1920][i],
-  maxProducts: [3, 20, 50, null][i],
-  featuresAr: i === 2 ? ["جميع مزايا بسطة مارت نمو"] : ["متجر إلكتروني"],
-}));
-
 try {
   for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 920 }, reducedMotion: "reduce" });
     page.on("pageerror", error => console.error(error.message));
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
     await page.route("**/api/auth/me", route => route.fulfill({ json: { user: null } }));
-    await page.route("**/api/subscription/plans", route => route.fulfill({ json: { plans } }));
     await page.goto(new URL("/pricing", base).href, { waitUntil: "domcontentloaded" });
     const intro = page.locator(".basita-pricing-header-section");
     const heading = intro.getByRole("heading", { level: 1 });

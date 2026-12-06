@@ -2,6 +2,7 @@
 import { englishStallDescription } from "@/lib/i18n/store-bio-en";
 import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState, type SyntheticEvent } from "react";
 // components/home/StallCard.tsx
 // بطاقة بسطة تراثية: اسم المتجر يظهر مرة واحدة فقط على اللافتة.
@@ -12,6 +13,20 @@ import s from "./stalls.module.css";
 // Merchant images can come from external URLs. Keep the fallback available on load errors.
 function hideFailedImage(event: SyntheticEvent<HTMLImageElement>) {
   event.currentTarget.hidden = true;
+}
+
+// Optimise known site assets and our public storage only. Keep existing lazy
+// rendering for older merchant-hosted photos without expanding Next's allowlist.
+function StallPhoto({ src, className, sizes, fill = false }: { src: string; className: string; sizes: string; fill?: boolean }) {
+  const local = /^\/(?:demo-stalls|images)\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:png|jpe?g|webp|avif)$/i.test(src);
+  const storage = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/basita-media\/(?:stores|products)\//i.test(src);
+  if (local || storage) {
+    return <Image src={src} className={className} alt="" sizes={sizes}
+      {...(fill ? { fill: true } : { width: 60, height: 60 })}
+      onError={hideFailedImage} />;
+  }
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} className={className} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />;
 }
 
 type EnglishText = { name: string; nameLang: "ar" | "en"; city: string; description?: string | null };
@@ -77,8 +92,8 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
           <span className={s.cover} aria-hidden="true">
             <span className={s.coverMark}><Store size={30} strokeWidth={1.5} /></span>
             {store.coverImage && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={store.coverImage} className={s.coverImage} src={store.coverImage} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />
+              <StallPhoto key={store.coverImage} className={s.coverImage} src={store.coverImage} fill
+                sizes={fluid ? "(max-width: 767px) 46vw, (max-width: 1150px) 30vw, 360px" : "(max-width: 767px) 46vw, 300px"} />
             )}
           </span>
           <span className={s.sceneGlow} aria-hidden="true" />
@@ -86,8 +101,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
           {hasProducts && (
             <span className={s.sceneProducts} aria-hidden="true">
               {productImages.map((url, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={`${url}-${i}`} className={s.sceneProduct} src={url} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />
+                <StallPhoto key={`${url}-${i}`} className={s.sceneProduct} src={url} sizes="(max-width: 767px) 40px, 56px" />
               ))}
             </span>
           )}
@@ -99,8 +113,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
             <span className={s.logo} aria-hidden="true">
               <Store size={22} strokeWidth={1.7} />
               {store.logo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={store.logo} className={s.logoImage} src={store.logo} alt="" loading="lazy" decoding="async" onError={hideFailedImage} />
+                <StallPhoto key={store.logo} className={s.logoImage} src={store.logo} fill sizes={compact ? "(max-width: 767px) 20px, 24px" : "40px"} />
               )}
             </span>
             {(!compact || city) && <span className={s.meta}>

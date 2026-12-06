@@ -1,3 +1,4 @@
+// Start Next with --require tests/pre-launch/fixtures/public-page-db.cjs for plan data.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
@@ -6,17 +7,10 @@ assert.ok(["localhost", "127.0.0.1"].includes(base.hostname));
 const require = createRequire(process.env.BROWSER_FIXTURE_DEPS + "/package.json");
 const { chromium } = require("playwright");
 const browser = await chromium.launch({ executablePath:process.env.BASTAH_TEST_CHROMIUM || undefined });
-const plans = [
-  {plan:"FREE", nameAr:"بداية", priceMonthly:0, priceYearly:0, maxProducts:3, muniraTrialMessages:10},
-  {plan:"STARTER", nameAr:"نمو", priceMonthly:49, priceYearly:470, maxProducts:20, hasDaftari:true},
-  {plan:"GROWTH", nameAr:"انطلاق", priceMonthly:99, priceYearly:950, maxProducts:50, hasDaftari:true, badgeAr:"الأكثر شعبية", muniraMonthlyMessages:100, muniraMonthlyImages:50},
-  {plan:"PRO", nameAr:"ازدهار", priceMonthly:199, priceYearly:1910, maxProducts:null, hasDaftari:true, hasCustomDomain:true, hasPrioritySupport:true},
-];
 try {
   for (const width of [390,820,1024,1440,1920]) {
     const page = await browser.newPage({ viewport:{width,height:950}, reducedMotion:"reduce" });
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
-    await page.route("**/api/subscription/plans", route => route.fulfill({json:{plans}}));
     await page.goto(new URL(width>=1024?"/marketplace?view=stores":"/marketplace",base).href,{waitUntil:"domcontentloaded"});
     const top = page.locator("header").first();
     const en = top.getByRole("link",{name:"English",exact:true});
@@ -46,6 +40,7 @@ try {
     if (width >= 1024) {
       await page.goto(new URL("/",base).href,{waitUntil:"domcontentloaded"});
       const homeTop = page.locator("header").first();
+      await homeTop.getByRole("link", { name: "English", exact: true }).waitFor({ state: "visible", timeout: 8000 });
       const gap = await homeTop.evaluate(header => {
         const language = [...header.querySelectorAll('a[aria-label="English"]')].find(el=>el.getClientRects().length).getBoundingClientRect();
         const search = header.querySelector('button[aria-label="بحث"]').getBoundingClientRect();

@@ -11,7 +11,7 @@ import s from "./munira.module.css";
 function Avatar({ size }: { size: number }) {
   return (
     <span className={s.avatar} style={{ width: size, height: size }}>
-      <Image src="/images/munira-avatar.png" alt="" width={size * 2} height={size * 2} className={s.avatarImg} />
+      <Image src="/images/munira-avatar.png" alt="" width={size} height={size} sizes={`${size}px`} className={s.avatarImg} />
     </span>
   );
 }
@@ -67,7 +67,7 @@ export default function MuniraChat() {
 
           <div className={`${s.replyRow} ${s.followUp}`}>
             <Avatar size={28} />
-            <p className={`${s.bubble} ${s.bubbleBot}`}><MerchantToolCopy desktop="هل تريد اسماً مقترحاً للمنتج؟" mobile="تبغين أقترح لك اسم بعد؟" /></p>
+            <p className={`${s.bubble} ${s.bubbleBot}`}>هل أقترح اسمًا للمنتج أيضًا؟</p>
           </div>
         </div>
 

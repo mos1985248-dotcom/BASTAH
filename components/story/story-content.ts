@@ -53,7 +53,7 @@ export const BLOCKS_BEFORE: StoryBlockData[] = [
   {
     eyebrow: "أكثر من منتج",
     title: "نحن لا نبيع المنتج فقط",
-    img: { src: "/images/story/story-more-than-product.jpg.jpg", alt: "منتجات متنوعة من الأسر المنتجة تحمل قصصًا وذكريات" },
+    img: { src: "/images/story/story-more-than-product.jpg", alt: "منتجات متنوعة من الأسر المنتجة تحمل قصصًا وذكريات" },
     paras: [
       { t: "المنتج الشعبي لا يُقاس بسعره وحده." },
       { t: "وراء القطعة اليدوية سنوات من التعلّم، ووراء الوصفة المنزلية ذاكرة أم أو جدة، وفي المنتج الشعبي شيء من تاريخ العائلة والمكان." },

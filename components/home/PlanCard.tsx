@@ -1,6 +1,7 @@
 // components/home/PlanCard.tsx
 import { Check, X } from "lucide-react";
 import { muniraMessageLabel, muniraImageLabel, daftariLabelAr, customDomainLabelAr, type PlanConfig } from "@/components/pricing/plan-types";
+import { formatNumber } from "@/lib/format-number";
 import { t } from "@/theme";
 import { formatPlatformCopy } from "@/lib/brand";
 import s from "./plans.module.css";
@@ -12,7 +13,7 @@ function formatProductLimit(limit: number | null) {
   if (limit === 0) return "لا يمكن إضافة منتجات";
   if (limit === 2) return "منتجان كحد أقصى";
   const unit = productPluralRules.select(limit) === "few" ? "منتجات" : "منتج";
-  return `${limit} ${unit} كحد أقصى`;
+  return `${formatNumber(limit, "ar")} ${unit} كحد أقصى`;
 }
 
 export default function PlanCard({ plan }: { plan: PlanConfig }) {
@@ -54,7 +55,7 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
           <span className={s.amount}>مجانًا</span>
         ) : (
           <>
-            <span className={s.amount}>{plan.priceMonthly}</span>
+            <span className={s.amount}>{formatNumber(plan.priceMonthly, "ar")}</span>
             <span className={s.unit}>ر.س / شهريًا</span>
           </>
         )}

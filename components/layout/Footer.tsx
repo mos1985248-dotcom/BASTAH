@@ -21,8 +21,8 @@ export default function Footer() {
         </div>
       </div>
 
+      <div className={s.backToTopRow}><BackToTop /></div>
       <FooterBottom />
-      <BackToTop />
     </footer>
   );
 }

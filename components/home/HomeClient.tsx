@@ -1,24 +1,22 @@
 // components/home/HomeClient.tsx
 "use client";
 
+import type { ReactNode } from "react";
 import { useCurrentUser } from "@/app/providers";
 import SiteShell from "@/components/layout/SiteShell";
 import HeroSection from "@/components/home/HeroSection";
 import TrustBadgeBar from "@/components/home/TrustBadgeBar";
 import MuniraShowcase from "@/components/home/MuniraShowcase";
-import PlansSection from "@/components/home/PlansSection";
 import DaftariShowcase from "@/components/home/DaftariShowcase";
 import ProductToolsShowcase from "@/components/home/ProductToolsShowcase";
 import StoryBlogCTARow from "@/components/home/StoryBlogCTARow";
-import CategoryNav from "@/components/home/CategoryNav";
-import FeaturedStores from "@/components/home/FeaturedStores";
 import WhyBasita from "@/components/home/WhyBasita";
 import SectionBand from "@/components/home/SectionBand";
 import { t } from "@/theme";
 import useHomeScrollReveal from "./useHomeScrollReveal";
 import reveal from "./homeReveal.module.css";
 
-export default function HomeClient() {
+export default function HomeClient({ categories, stalls, plans }: { categories: ReactNode; stalls: ReactNode; plans: ReactNode }) {
   const { user, loading } = useCurrentUser();
   const revealRef = useHomeScrollReveal();
 
@@ -34,19 +32,19 @@ export default function HomeClient() {
     <SiteShell homeMobileNav>
       <div ref={revealRef} className={reveal.scope} style={{ background: t.colors.heritage.sand }}>
       {/* رحلة المتسوّق أولاً */}
-      <HeroSection showStartStore={showStartStore} />
+      <HeroSection />
 
       {/* شريط الثقة + الأقسام — منطقة واحدة مضغوطة */}
       <SectionBand tone="white" divider={false}>
         <div className="basita-home-discovery-bar">
           <TrustBadgeBar />
-          <CategoryNav />
+          {categories}
         </div>
       </SectionBand>
 
       {/* المتاجر المميزة */}
       <SectionBand tone="white">
-        <FeaturedStores />
+        {stalls}
       </SectionBand>
 
       {/* لماذا بسطة */}
@@ -63,7 +61,7 @@ export default function HomeClient() {
 
       {/* الخطط والاشتراك */}
       <SectionBand tone="transparent" divider={false}>
-        <PlansSection />
+        {plans}
       </SectionBand>
 
       {/* الإقفال النهائي */}

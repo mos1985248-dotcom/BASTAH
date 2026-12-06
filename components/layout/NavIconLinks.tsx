@@ -32,7 +32,7 @@ export default function NavIconLinks({ cartCount, favCount }: ReturnType<typeof 
         className={`${s.icon} basita-nav-icon`}
         aria-label={cartCount > 0 ? `السلة، ${cartCount} عناصر` : "السلة"}
       >
-        <ShoppingCart size={20} strokeWidth={1.8} />
+        <ShoppingCart aria-hidden="true" size={20} strokeWidth={1.8} />
         {cartCount > 0 && <CountBadge count={cartCount} />}
       </Link>
       <Link
@@ -40,7 +40,7 @@ export default function NavIconLinks({ cartCount, favCount }: ReturnType<typeof 
         className={`${s.icon} basita-nav-icon basita-fav-icon`}
         aria-label={favCount > 0 ? `المفضلة، ${favCount} عناصر` : "المفضلة"}
       >
-        <Heart size={20} strokeWidth={1.8} fill={favCount > 0 ? "currentColor" : "none"} />
+        <Heart aria-hidden="true" size={20} strokeWidth={1.8} fill={favCount > 0 ? "currentColor" : "none"} />
         {favCount > 0 && <CountBadge count={favCount} />}
       </Link>
     </div>

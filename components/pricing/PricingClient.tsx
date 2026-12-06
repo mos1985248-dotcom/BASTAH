@@ -2,7 +2,7 @@
 // components/pricing/PricingClient.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SiteShell from "@/components/layout/SiteShell";
 import PricingHeader from "@/components/pricing/PricingHeader";
 import PricingGrid from "@/components/pricing/PricingGrid";
@@ -10,27 +10,12 @@ import NoCommissionBanner from "@/components/pricing/NoCommissionBanner";
 import ComparisonTable from "@/components/pricing/ComparisonTable";
 import { uiVars } from "@/components/ui/vars";
 import p from "@/components/pricing/pricing.module.css";
-import LoadingState from "@/components/admin/ui/LoadingState";
-import ErrorState from "@/components/admin/ui/ErrorState";
 import { t } from "@/theme";
 import type { PlanConfig } from "./plan-types";
 import { ArrowLeft, HelpCircle } from "lucide-react";
 
-export default function PricingClient() {
+export default function PricingClient({ plans }: { plans: PlanConfig[] | null }) {
   const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
-  const [plans, setPlans] = useState<PlanConfig[] | null>(null);
-  const [error, setError] = useState("");
-
-  const load = () => {
-    setError("");
-
-    fetch("/api/subscription/plans")
-      .then((r) => r.json())
-      .then((d) => setPlans(d.plans))
-      .catch(() => setError("تعذّر تحميل الباقات — حاول مجدداً"));
-  };
-
-  useEffect(load, []);
 
   return (
     <SiteShell>
@@ -60,34 +45,10 @@ export default function PricingClient() {
             boxSizing: "border-box",
           }}
         >
-          {error ? (
-            <section
-              style={{
-                width: "100%",
-                maxWidth: 520,
-                margin: "0 auto",
-                padding: `${t.spacing["10"]} ${t.spacing["4"]}`,
-                boxSizing: "border-box",
-              }}
-            >
-              <ErrorState
-                message={error}
-                onRetry={load}
-              />
-            </section>
-          ) : !plans ? (
-            <section
-              style={{
-                minHeight: 280,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: `${t.spacing["12"]} ${t.spacing["4"]}`,
-                boxSizing: "border-box",
-              }}
-            >
-              <LoadingState label="جاري تحميل الباقات..." />
-            </section>
+          {!plans?.length ? (
+            <p role="status" style={{ textAlign: "center", padding: t.spacing["12"] }}>
+              {plans ? "لا توجد باقات متاحة الآن." : "تعذّر عرض الباقات الآن. يمكن تحديث الصفحة لإعادة المحاولة."}
+            </p>
           ) : (
             <section
               className="basita-pricing-grid-section"
@@ -105,7 +66,7 @@ export default function PricingClient() {
         </main>
 
         {/* جدول المقارنة التفصيلية (الجديد) — الوحيد الذي أُعيد تصميمه في هذه الصفحة */}
-        {plans && !error && (
+        {Boolean(plans?.length) && plans && (
           <div dir="rtl" style={uiVars} className={p.band}>
             <ComparisonTable plans={plans} billing={billing} />
           </div>
@@ -133,8 +94,8 @@ export default function PricingClient() {
             </span>
 
             <span className="basita-pricing-faq-link-content">
-              <strong>لديكِ أسئلة عن الباقات؟</strong>
-              <span>اطلعي على الأسئلة الشائعة قبل اختيار باقتك</span>
+              <strong>أسئلة عن الباقات؟</strong>
+              <span>الأسئلة الشائعة تساعدك في اختيار الباقة المناسبة</span>
             </span>
 
             <ArrowLeft

@@ -130,7 +130,8 @@
 .resetFilters { border:0; background:none; color:var(--ui-green-deep); text-decoration:underline; font:inherit; cursor:pointer; min-height:44px; }
 
 /* Mobile heritage souk: decorative architecture only; desktop retains its existing layout. */
-.heritageGate, .walkwayClosing { display: none; }
+.heritageEntrance { position: relative; }
+.desktopGateArt, .gateArt, .walkwayClosing { display: none; }
 @media (max-width: 767px) {
   .storesSection .storesTitle { text-align: center; font-family: var(--font-readex), sans-serif; }
   .storesSection .toolbar { justify-content: center; }
@@ -146,7 +147,7 @@
     background: linear-gradient(90deg, var(--tile-light), var(--ui-sand) 16%, var(--ui-sand) 84%, var(--tile-light));
   }
   .walkway .bunting { inset-inline: 8px; top: 4px; height: 19px; background-size: 100% 1px, 72px 18px, 72px 18px, 72px 18px; }
-  .heritageGate { display: block; position: relative; margin: 0 -4px -2px; }
+  .heritageEntrance { margin: 0 -4px -2px; }
   .gateArt { display: block; width: 100%; height: auto; max-height: 220px; }
   .gatePillar, .gateCrown { fill: var(--gate-clay); stroke: var(--gate-edge); stroke-width: 1.5; stroke-linejoin: round; }
   .gateArchEdge { fill: none; stroke: var(--gate-edge); stroke-width: 30; }
@@ -195,7 +196,7 @@
 }
 @media (max-width: 359px) {
   .walkway { --aisle-width: 16px; padding-inline: 2px; }
-  .heritageGate { margin-inline: -2px; }
+  .heritageEntrance { margin-inline: -2px; }
   .welcomeSign { padding-block: 5px; }
 }
 
@@ -328,7 +329,6 @@
   .walkwayClosing:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 3px; }
 }
 /* A shared, wide desktop entrance. The existing mobile gate remains untouched. */
-.desktopGate { display: none; }
 @media (min-width: 768px) {
   .walkwayHeading { width: 100%; min-width: 0; text-align: center; direction: rtl; }
   .walkwayHeadingOrnament { display: flex; justify-content: center; margin: 0 0 9px; pointer-events: none; }
@@ -344,21 +344,21 @@
   .walkwayWelcome { display: block; margin: 0 auto; font-family: var(--font-readex), sans-serif; color: var(--ui-ink-muted); font-size: 16px; line-height: 1.8; text-align: center; }
   .walkwayDesktopDescription { display: none; }
   .storesSection .toolbar { justify-content: center; margin-top: 10px; }
-  .desktopGate {
+  .heritageEntrance {
     --gate-clay: color-mix(in srgb, var(--ui-gold) 42%, var(--ui-sand));
     --gate-edge: color-mix(in srgb, var(--ui-gold) 60%, var(--ui-ink));
     display: block; position: relative; margin: 0 0 12px;
   }
   .desktopGateArt { display: block; width: 100%; height: clamp(120px, 14vw, 176px); overflow: visible; }
-  .desktopGate .gatePillar, .desktopGate .gateCrown { fill: var(--gate-clay); stroke: var(--gate-edge); stroke-width: 1.5; stroke-linejoin: round; }
+  .heritageEntrance .gatePillar, .heritageEntrance .gateCrown { fill: var(--gate-clay); stroke: var(--gate-edge); stroke-width: 1.5; stroke-linejoin: round; }
   .desktopGateArchEdge { fill: none; stroke: var(--gate-edge); stroke-width: 26; }
   .desktopGateArch { fill: none; stroke: var(--gate-clay); stroke-width: 22; }
-  .desktopGate .gatePattern { fill: var(--ui-green-deep); opacity: .92; }
-  .desktopGate .gateChains { fill: none; stroke: var(--gate-edge); stroke-width: 2.5; stroke-dasharray: 3 2; }
-  .desktopGate .lanternGlow { fill: var(--ui-gold); opacity: .28; }
-  .desktopGate .lanternFrame { fill: var(--ui-ink); stroke: var(--gate-edge); stroke-width: 1.4; stroke-linejoin: round; }
-  .desktopGate .lanternLight { fill: var(--ui-sand); stroke: var(--ui-gold); stroke-width: 2; }
-  .desktopWelcomeSign {
+  .heritageEntrance .gatePattern { fill: var(--ui-green-deep); opacity: .92; }
+  .heritageEntrance .gateChains { fill: none; stroke: var(--gate-edge); stroke-width: 2.5; stroke-dasharray: 3 2; }
+  .heritageEntrance .lanternGlow { fill: var(--ui-gold); opacity: .28; }
+  .heritageEntrance .lanternFrame { fill: var(--ui-ink); stroke: var(--gate-edge); stroke-width: 1.4; stroke-linejoin: round; }
+  .heritageEntrance .lanternLight { fill: var(--ui-sand); stroke: var(--ui-gold); stroke-width: 2; }
+  .welcomeSign {
     position: absolute; inset-inline: 0; margin-inline: auto; top: 53%; transform: translateY(-50%);
     max-width: 78%; width: max-content; box-sizing: border-box; padding: 10px clamp(22px, 4vw, 50px);
     border: 4px double var(--ui-gold); border-radius: 12px; background: var(--ui-green-deep);
@@ -384,7 +384,7 @@
 .walkwayHeading:lang(en) .walkwayWelcome,
 [data-marketplace="en"] .marketHeritageSign,
 [data-marketplace="en"] .walkwayClosing,
-.desktopWelcomeSign:lang(en), .welcomeSign:lang(en) { font-family:var(--en-body-font); }
+.welcomeSign:lang(en) { font-family:var(--en-body-font); }
 @media (max-width:767px) {
   [data-marketplace="en"] .tab { min-inline-size:0; padding-inline:10px; }
 }

@@ -1,6 +1,7 @@
 // components/pricing/ComparisonTable.tsx
 // مقارنة تفصيلية بين الباقات. كل صف من حقل فعلي في SubscriptionPlanConfig (عبر GET /api/subscription/plans)،
 // فلا يظهر ما لا تنفّذه الباقة. الحقل الغائب يظهر «غير متوفر» لا قيمة مختلقة.
+import { formatNumber } from "@/lib/format-number";
 import { Check, Minus } from "lucide-react";
 import type { CSSProperties } from "react";
 import { muniraMessageLabel, muniraImageLabel, publicPlanNameAr, customDomainLabelAr, daftariLabelAr, type PlanConfig } from "./plan-types";
@@ -12,7 +13,7 @@ type Row =
   | { kind: "flag"; label: string; get: (pl: PlanConfig) => boolean | undefined };
 
 const limit = (n: number | null | undefined, unit: string) =>
-  n === undefined ? "—" : n === null ? "غير محدود" : `${n} ${unit}`;
+  n === undefined ? "—" : n === null ? "غير محدود" : `${formatNumber(n, "ar")} ${unit}`;
 
 const REPORTS: Record<string, string> = {
   NONE: "غير متوفرة",
@@ -26,7 +27,7 @@ const ROWS: Row[] = [
   { kind: "group", label: "الحدود" },
   { kind: "value", label: "عدد المنتجات", get: (pl) => limit(pl.maxProducts, "منتج") },
   { kind: "value", label: "عدد الطلبات", get: (pl) => limit(pl.maxOrders, "طلب") },
-  { kind: "value", label: "مساحة التخزين", get: (pl) => (pl.storageGB === undefined ? "—" : `${pl.storageGB} جيجابايت`) },
+  { kind: "value", label: "مساحة التخزين", get: (pl) => (pl.storageGB === undefined ? "—" : `${formatNumber(pl.storageGB, "ar")} جيجابايت`) },
   { kind: "group", label: "أدوات المتجر" },
   { kind: "flag", label: daftariLabelAr, get: (pl) => pl.hasDaftari },
   { kind: "flag", label: "منيرة — مساعدتك الذكية", get: (pl) => pl.hasAIFeatures },
@@ -48,7 +49,7 @@ const ROWS: Row[] = [
 
 export default function ComparisonTable({ plans, billing }: { plans: PlanConfig[]; billing: "monthly" | "yearly" }) {
   const price = (pl: PlanConfig) =>
-    pl.priceMonthly === 0 ? "مجانًا" : `${billing === "yearly" ? Math.round(pl.priceYearly / 12) : pl.priceMonthly} ريال / شهريًا`;
+    pl.priceMonthly === 0 ? "مجانًا" : `${formatNumber(billing === "yearly" ? Math.round(pl.priceYearly / 12) : pl.priceMonthly, "ar")} ريال / شهريًا`;
 
   return (
     <section id="compare" className={`${p.section} ${p.compare}`} aria-labelledby="compare-title">

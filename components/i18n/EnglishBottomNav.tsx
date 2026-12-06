@@ -8,7 +8,7 @@ import s from "@/app/en/english.module.css";
 
 const links = [
   { href:"/en", label:"Home", Icon:Home },
-  { href:"/en/marketplace?view=stores", label:"Souk", Icon:Store },
+  { href:"/en/marketplace?view=stores", label:"The Souk", Icon:Store },
   { href:"/en/register?role=seller", label:"Open a stall", Icon:SquarePlus, merchant:true },
   { href:"/en/cart", label:"Cart", Icon:ShoppingBag },
   { href:englishAccountPath, label:"Account", Icon:UserRound },

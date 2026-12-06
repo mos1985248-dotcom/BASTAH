@@ -1,6 +1,9 @@
+import { getPageCategories, getPagePlans, getPageStalls } from "@/lib/public-page-data";
 import { bilingualMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { COVERAGE_TEXT } from "@/src/config/coverage";
+import { formatNumber } from "@/lib/format-number";
 import { SHIPPING_COMMISSION_SAR } from "@/src/config/site";
 import HeroVisual from "@/components/home/HeroVisual";
 import EnglishCatalog from "@/components/i18n/EnglishCatalog";
@@ -14,7 +17,8 @@ export const metadata: Metadata = bilingualMetadata("en", "/", {
   title: "Shop the Saudi souk",
   description: "Discover dates, coffee, oud and handmade pieces from Saudi families and artisans. Meet the makers behind their stalls.",
 });
-export default function EnglishHome() {
+export default async function EnglishHome() {
+ const [categories, stalls, plans] = await Promise.all([getPageCategories(), getPageStalls("en"), getPagePlans()]);
  return <>
   <section aria-labelledby="souk-intro">
     <div className={s.hero}>
@@ -26,22 +30,22 @@ export default function EnglishHome() {
         <div className={s.actions}>
           <a className={s.cta} href="#souk">Browse the souk <span aria-hidden="true">→</span></a>
           <a className={s.storyLink} href="#visiting">Shopping while visiting?</a>
-          <a className={s.heroMobileSeller} href="/en/register?role=seller">Open a stall</a>
+          <a className={s.heroMobileSeller} href="/en/register?role=seller">Open a stall for free</a>
         </div>
       </div>
       <HeroVisual english className={s.heroImage} />
     </div>
     <div className={s.trust}><div className={s.trustItems}>
-      <span>Delivery by location</span><span>Prices in Saudi riyals (SAR)</span>
+      <span>{COVERAGE_TEXT.en}</span><span>Prices in Saudi riyals (SAR)</span>
       <span>Support local families</span><a href="/en/returns-policy">Returns and cancellations</a>
     </div></div>
   </section>
-  <EnglishCatalog />
+  <EnglishCatalog categories={categories} stores={stalls} />
   <div className={s.wrap}>
     <EnglishVisitorGuide />
     <section className={s.makerStory} aria-labelledby="makers-story">
       <div className={s.makerImage}>
-        <Image src="/images/story/story-more-than-product.jpg.jpg" alt="Hands preparing dates at a traditional market counter" fill sizes="(max-width: 700px) 100vw, (max-width: 1200px) 45vw, 620px" />
+        <Image src="/images/story/story-more-than-product.jpg" alt="Hands preparing dates at a traditional market counter" fill sizes="(max-width: 700px) 100vw, (max-width: 1200px) 45vw, 620px" />
       </div>
       <div className={s.makerCopy}>
         <h2 id="makers-story">Meet the people behind the stalls.</h2>
@@ -53,9 +57,9 @@ export default function EnglishHome() {
     <section id="seller-plans" className={`${s.section} ${homeLayout.sellerPlans}`} aria-labelledby="seller-plans-title">
       <header className={s.heading}>
         <h2 id="seller-plans-title">Seller plans</h2>
-        <p>Choose a free or paid plan. Bastah takes no sales commission. Shipments through external carriers carry a SAR {SHIPPING_COMMISSION_SAR} service fee, excluding shipping costs.</p>
+        <p>Choose a free or paid plan. Bastah takes no sales commission. Shipments through carriers carry a SAR {formatNumber(SHIPPING_COMMISSION_SAR, "en")} shipping service fee, excluding shipping costs.</p>
       </header>
-      <EnglishPlans />
+      <EnglishPlans plans={plans} />
       <a className={homeLayout.plansCompare} href="/en/pricing">Compare all plan features <span aria-hidden="true">→</span></a>
     </section>
     <div className={`${s.section} ${s.homeLinks}`}>

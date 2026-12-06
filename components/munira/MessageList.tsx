@@ -40,7 +40,7 @@ export function MessageList({ messages, streaming, error, onSuggestion, onRetry 
       {isEmpty && (
         <div style={{ textAlign: "center", padding: "40px 20px 30px" }}>
           <div style={{ position: "relative", width: 68, height: 68, margin: "0 auto 14px", borderRadius: "50%", overflow: "hidden", border: `2px solid ${ui.gold}`, boxShadow: t.shadows.sm }}>
-            <Image src="/images/munira-avatar.png" alt="منيرة" fill style={{ objectFit: "cover" }} />
+            <Image src="/images/munira-avatar.png" alt="منيرة" fill sizes="32px" style={{ objectFit: "cover" }} />
           </div>
           <p style={{ fontSize: t.typography.fontSize.xl, fontWeight: t.typography.fontWeight.bold, color: ui.greenDeep, margin: "0 0 6px" }}>
             مرحباً! أنا منيرة
@@ -81,7 +81,7 @@ export function MessageList({ messages, streaming, error, onSuggestion, onRetry 
       {streaming && lastIsUser && (
         <div style={{ display: "flex", gap: t.spacing["3"], alignItems: "flex-end", marginBottom: 16, padding: "0 4px" }}>
           <div style={{ position: "relative", width: 34, height: 34, borderRadius: "50%", overflow: "hidden", border: `1px solid ${ui.gold}`, flexShrink: 0 }}>
-            <Image src="/images/munira-avatar.png" alt="منيرة" fill style={{ objectFit: "cover" }} />
+            <Image src="/images/munira-avatar.png" alt="منيرة" fill sizes="32px" style={{ objectFit: "cover" }} />
           </div>
           <div style={{ padding: "12px 16px", borderRadius: "18px 18px 18px 4px", background: ui.card, border: `1px solid ${ui.border}`, boxShadow: t.shadows.sm }}>
             <TypingIndicator />

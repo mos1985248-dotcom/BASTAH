@@ -8,8 +8,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import StallCard from "@/components/home/StallCard";
 import type { HomeStore } from "@/components/home/StoreCard";
 import s from "./market.module.css";
-import DesktopHeritageGate from "./DesktopHeritageGate";
-import MobileHeritageGate from "./MobileHeritageGate";
+import HeritageEntrance from "./HeritageEntrance";
 
 export default function StoreGrid({
   stores,
@@ -28,8 +27,7 @@ export default function StoreGrid({
   const walkway = (grid: React.ReactNode, showClosing = false) => (
     <div className={s.walkway} data-stall-walkway style={uiVars}>
       <div className={s.bunting} aria-hidden="true" />
-      <MobileHeritageGate welcome={english ? "Welcome to our souk" : undefined} />
-      <DesktopHeritageGate welcome={english ? "Welcome to our souk" : undefined} />
+      <HeritageEntrance english={english} />
       {grid}
       <div className={s.floor} aria-hidden="true" />
       {showClosing && <a className={s.walkwayClosing} href="#categories">{english ? "Browse more stalls" : "تصفّح المزيد من بسطاتنا"} <span aria-hidden="true">{english ? "→" : "←"}</span></a>}
