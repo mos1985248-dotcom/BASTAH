@@ -4,13 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { SingleFlight } from "@/lib/single-flight";
 import { literalStoreNameMatches } from "@/lib/i18n/store-name-en";
-import { englishStallDescription, reviewedEnglishStallBio } from "@/lib/i18n/store-bio-en";
-import { translatePublicCatalogFields } from "@/lib/i18n/public-catalog-translation";
-import { unstable_cache } from "next/cache";
+import { listPublicStores, readStoreFirstPage, visiblePublicStores, withEnglishBios } from "@/lib/public-store-list";
 import { requireUser, AuthError } from "@/lib/auth";
 import { createStoreSchema, listStoresQuerySchema, formatZodError } from "@/lib/validation";
 import { calculateDistance, boundingBox } from "@/lib/geolocation";
-import { GOOD_STANDING_STATUSES } from "@/lib/subscription-limits";
 import type { Prisma } from "@prisma/client";
 
 function generateSlug(nameAr: string): string {
@@ -24,50 +21,7 @@ function generateSlug(nameAr: string): string {
   return `${base || "store"}-${suffix}`;
 }
 
-async function listPublicStores(where: Prisma.StoreWhereInput, page: number, limit: number) {
-  const [stores, total] = await Promise.all([
-    prisma.store.findMany({
-      where,
-      select: {
-        id: true,
-        nameAr: true,
-        nameEn: true,
-        slug: true,
-        logo: true,
-        coverImage: true,
-        shortDesc: true,
-        city: true,
-        isVerified: true,
-        isFeatured: true,
-        avgRating: true,
-        totalReviews: true,
-        totalProducts: true,
-        pickupEnabled: true,
-        subscription: { select: { plan: true, bankTransferEnabled: true } },
-      },
-      orderBy: [{ isFeatured: "desc" }, { totalOrders: "desc" }],
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.store.count({ where }),
-  ]);
-  return { stores, total };
-}
-const readStoreFirstPage = unstable_cache(listPublicStores, ["public-stores-first-page-v1"], { revalidate: 15 });
 const storeReads = new SingleFlight<Awaited<ReturnType<typeof listPublicStores>>>(128);
-
-async function withEnglishBios<T extends { slug: string; shortDesc: string | null }>(stores: T[]) {
-  // Both callers pass only visible, already-paginated public stores.
-  const localized = await translatePublicCatalogFields("stall", stores.map(store => ({
-    bio: {
-      ar: store.shortDesc,
-      en: englishStallDescription(store.shortDesc) ?? reviewedEnglishStallBio(store),
-    },
-  })));
-  return stores.map((store, index) => ({
-    ...store, shortDescEn: englishStallDescription(localized[index]?.bio, store.shortDesc),
-  }));
-}
 
 // ── GET /api/stores — قائمة عامة (لا تحتاج تسجيل دخول) ──
 export async function GET(req: NextRequest) {
@@ -80,10 +34,7 @@ export async function GET(req: NextRequest) {
   }
   const { page, limit, city, category, search, lat, lng, max_distance_km } = parsed.data;
 
-  const where: Prisma.StoreWhereInput = {
-    status: "ACTIVE", // المعلّق/قيد المراجعة لا يظهر للعامة أبداً
-    subscription: { status: { in: GOOD_STANDING_STATUSES } },
-  };
+  const where = visiblePublicStores();
   if (city) where.city = { equals: city, mode: "insensitive" };
   if (search) {
     const fallbackNames = literalStoreNameMatches(search);

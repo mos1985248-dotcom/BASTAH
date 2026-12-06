@@ -1,3 +1,4 @@
+import { getPageCategories, getPagePlans, getPageStalls } from "@/lib/public-page-data";
 import { bilingualMetadata } from "@/lib/share-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -14,7 +15,8 @@ export const metadata: Metadata = bilingualMetadata("en", "/", {
   title: "Shop the Saudi souk",
   description: "Discover dates, coffee, oud and handmade pieces from Saudi families and artisans. Meet the makers behind their stalls.",
 });
-export default function EnglishHome() {
+export default async function EnglishHome() {
+ const [categories, stalls, plans] = await Promise.all([getPageCategories(), getPageStalls("en"), getPagePlans()]);
  return <>
   <section aria-labelledby="souk-intro">
     <div className={s.hero}>
@@ -26,7 +28,7 @@ export default function EnglishHome() {
         <div className={s.actions}>
           <a className={s.cta} href="#souk">Browse the souk <span aria-hidden="true">→</span></a>
           <a className={s.storyLink} href="#visiting">Shopping while visiting?</a>
-          <a className={s.heroMobileSeller} href="/en/register?role=seller">Open a stall</a>
+          <a className={s.heroMobileSeller} href="/en/register?role=seller">Open a stall for free</a>
         </div>
       </div>
       <HeroVisual english className={s.heroImage} />
@@ -36,7 +38,7 @@ export default function EnglishHome() {
       <span>Support local families</span><a href="/en/returns-policy">Returns and cancellations</a>
     </div></div>
   </section>
-  <EnglishCatalog />
+  <EnglishCatalog categories={categories} stores={stalls} />
   <div className={s.wrap}>
     <EnglishVisitorGuide />
     <section className={s.makerStory} aria-labelledby="makers-story">
@@ -55,7 +57,7 @@ export default function EnglishHome() {
         <h2 id="seller-plans-title">Seller plans</h2>
         <p>Choose a free or paid plan. Bastah takes no sales commission. Shipments through external carriers carry a SAR {SHIPPING_COMMISSION_SAR} service fee, excluding shipping costs.</p>
       </header>
-      <EnglishPlans />
+      <EnglishPlans plans={plans} />
       <a className={homeLayout.plansCompare} href="/en/pricing">Compare all plan features <span aria-hidden="true">→</span></a>
     </section>
     <div className={`${s.section} ${s.homeLinks}`}>

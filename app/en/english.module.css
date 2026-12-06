@@ -153,7 +153,8 @@
 .ticketGrid > * { min-inline-size: 0; }
 @media (max-width: 767px) { .ticketGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 
- .heroMobileIntro, .heroMobileSeller { display:none; }
+ .heroMobileIntro { display:none; }
+ .heroMobileSeller { font-weight: 600; color: var(--ui-green-deep); }
 @media (max-width:767px) {
   .hero {
     grid-template-columns:minmax(0,1fr); gap:0; padding:0; border-radius:24px;

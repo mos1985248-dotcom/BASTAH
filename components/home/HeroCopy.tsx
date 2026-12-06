@@ -3,7 +3,7 @@ import { t } from "@/theme";
 import motion from "./hero-motion.module.css";
 import s from "./hero.module.css";
 
-export default function HeroCopy({ showStartStore }: { showStartStore: boolean }) {
+export default function HeroCopy() {
   return (
     <div className={`${s.copy} ${motion.sequence}`}>
       <h1 id="home-hero-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
@@ -16,21 +16,17 @@ export default function HeroCopy({ showStartStore }: { showStartStore: boolean }
       </p>
 
       <div className={s.actions}>
-        {showStartStore && (
           <a href="/register" className={`${s.cta} ${s.ctaGold}`}>
             فتح بسطة مجانًا
           </a>
-        )}
-        <a href="/marketplace" className={`${s.cta} ${s.ctaLight}`}>
+        <a href="/marketplace?view=stores#stores" className={`${s.cta} ${s.ctaLight}`}>
           تصفّح البسطات
         </a>
       </div>
 
-      {showStartStore && (
         <p className={s.founderNote}>
           كن من التجّار المؤسسين الأوائل. <strong>ابدأ مجانًا وبدون عمولة على مبيعاتك.</strong>
         </p>
-      )}
     </div>
   );
 }

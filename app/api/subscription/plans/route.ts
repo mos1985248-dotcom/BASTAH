@@ -5,15 +5,12 @@
 // بالخطة الفعلية".
 
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { listPublicPlans } from "@/lib/public-plan-list";
 
 // Fetch database-backed plans when requested, after the environment is provisioned.
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const plans = await prisma.subscriptionPlanConfig.findMany({
-    where: { isActive: true },
-    orderBy: { priceMonthly: "asc" },
-  });
+  const plans = await listPublicPlans();
   return NextResponse.json({ plans });
 }

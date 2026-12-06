@@ -5,11 +5,7 @@ import HeroCopy from "./HeroCopy";
 import HeroVisual from "./HeroVisual";
 import s from "./hero.module.css";
 
-export default function HeroSection({
-  showStartStore,
-}: {
-  showStartStore: boolean;
-}) {
+export default function HeroSection() {
   return (
     <section
       aria-labelledby="home-hero-heading"
@@ -17,7 +13,7 @@ export default function HeroSection({
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
       <div className={s.card}>
-        <HeroCopy showStartStore={showStartStore} />
+        <HeroCopy />
         <HeroVisual />
       </div>
     </section>

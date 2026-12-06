@@ -1,31 +1,14 @@
-// components/home/PlansSection.tsx
-"use client";
-import { useEffect, useState } from "react";
 import { t } from "@/theme";
 import { uiVars } from "@/components/ui/vars";
-import Skeleton from "@/components/ui/Skeleton";
 import type { PlanConfig } from "@/components/pricing/plan-types";
 import PlanCard from "./PlanCard";
 import { SHIPPING_FEE_COPY } from "@/src/config/site";
 import s from "./plans.module.css";
 
-export default function PlansSection() {
-  const [plans, setPlans] = useState<PlanConfig[] | null>(null);
-
-  useEffect(() => {
-    fetch("/api/subscription/plans")
-      .then((r) => r.json())
-      .then((d) => setPlans(d.plans))
-      .catch(() => setPlans([]));
-  }, []);
-
-  // الباقات الحقيقية من قاعدة البيانات فقط: لا باقات مختلقة عند الفشل
-  if (plans && plans.length === 0) return null;
-
+export default function PlansSection({ plans }: { plans: PlanConfig[] | null }) {
   return (
     <section
       aria-labelledby="plans-heading"
-      aria-busy={plans === null}
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
@@ -36,19 +19,11 @@ export default function PlansSection() {
         <p className={s.sub}>بدون عمولة على مبيعاتك — {SHIPPING_FEE_COPY}</p>
       </div>
 
-      <div className={s.grid} data-home-reveal-group>
-        {plans === null
-          ? Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className={s.skeleton}>
-                <Skeleton height={26} width="45%" />
-                <Skeleton height={48} width="60%" />
-                <Skeleton height={16} />
-                <Skeleton height={16} />
-                <Skeleton height={48} radius="999px" />
-              </div>
-            ))
-          : plans.map((plan) => <PlanCard key={plan.plan} plan={plan} />)}
-      </div>
+      {plans?.length ? (
+        <div className={s.grid} data-home-reveal-group>
+          {plans.map(plan => <PlanCard key={plan.plan} plan={plan} />)}
+        </div>
+      ) : <p role="status">{plans ? "لا توجد باقات متاحة الآن." : "تعذّر عرض الباقات الآن."}</p>}
 
       <a href="/pricing" className={s.compare}>
         مقارنة كل الميزات بالتفصيل
