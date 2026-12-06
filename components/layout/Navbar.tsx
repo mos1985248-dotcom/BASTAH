@@ -71,7 +71,6 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
               alt=""
               width={36}
               height={36}
-              priority
               className={s.logoImage}
             />
           </span>

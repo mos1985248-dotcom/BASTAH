@@ -43,7 +43,7 @@ export default async function EnglishHome() {
     <EnglishVisitorGuide />
     <section className={s.makerStory} aria-labelledby="makers-story">
       <div className={s.makerImage}>
-        <Image src="/images/story/story-more-than-product.jpg.jpg" alt="Hands preparing dates at a traditional market counter" fill sizes="(max-width: 700px) 100vw, (max-width: 1200px) 45vw, 620px" />
+        <Image src="/images/story/story-more-than-product.jpg" alt="Hands preparing dates at a traditional market counter" fill sizes="(max-width: 700px) 100vw, (max-width: 1200px) 45vw, 620px" />
       </div>
       <div className={s.makerCopy}>
         <h2 id="makers-story">Meet the people behind the stalls.</h2>

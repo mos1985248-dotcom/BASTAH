@@ -120,7 +120,7 @@ export default function AboutStoryPart1() {
           {/* الصورة */}
           <div className={styles.productImage}>
             <Image
-              src="/images/story/story-more-than-product.jpg.jpg"
+              src="/images/story/story-more-than-product.jpg"
               alt="منتجات متنوعة من الأسر المنتجة تحمل قصصًا وذكريات"
               fill
               sizes="(max-width: 900px) 100vw, 48vw"

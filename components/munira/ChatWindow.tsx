@@ -43,7 +43,7 @@ export function ChatWindow({
       >
         <div style={{ display: "flex", gap: t.spacing["3"], alignItems: "center" }}>
           <div style={{ position: "relative", width: 42, height: 42, borderRadius: "50%", overflow: "hidden", border: `1.5px solid ${ui.gold}` }}>
-            <Image src="/images/munira-avatar.png" alt="منيرة" fill style={{ objectFit: "cover" }} />
+            <Image src="/images/munira-avatar.png" alt="منيرة" fill sizes="40px" style={{ objectFit: "cover" }} />
           </div>
           <div>
             <p style={{ margin: 0, fontSize: t.typography.fontSize.base, fontWeight: t.typography.fontWeight.bold, color: ui.greenDeep }}>
