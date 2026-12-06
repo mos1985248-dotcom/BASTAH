@@ -4,13 +4,11 @@
 import { useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import s from "./stalls.module.css";
-import DesktopHeritageGate from "@/components/marketplace/DesktopHeritageGate";
-import MobileHeritageGate from "@/components/marketplace/MobileHeritageGate";
+import HeritageEntrance from "@/components/marketplace/HeritageEntrance";
 
 export default function StoreLane({ children, locale = "ar" }: { children: ReactNode; locale?: "ar" | "en" }) {
   const ref = useRef<HTMLDivElement>(null);
   const english = locale === "en";
-  const welcome = english ? "Welcome to our souk" : undefined;
 
   // الاتجاه RTL: التقدّم للأمام = تمرير بقيمة سالبة
   const go = (dir: 1 | -1) => {
@@ -22,8 +20,7 @@ export default function StoreLane({ children, locale = "ar" }: { children: React
 
   return (
     <div className={s.laneWrap} dir={english ? "ltr" : "rtl"}>
-      <DesktopHeritageGate welcome={welcome} />
-      <div className={s.mobileGateWrap}><MobileHeritageGate welcome={welcome} /></div>
+      <div className={s.laneGateWrap}><HeritageEntrance english={english} /></div>
       <div ref={ref} className={s.lane} tabIndex={0} role="group" aria-label={english ? "Souk walkway" : "بسطات السوق"} data-home-reveal-group>
         {children}
       </div>

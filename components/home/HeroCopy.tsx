@@ -16,17 +16,17 @@ export default function HeroCopy() {
       </p>
 
       <div className={s.actions}>
-          <a href="/register" className={`${s.cta} ${s.ctaGold}`}>
-            فتح بسطة مجانًا
-          </a>
+        <a href="/register" className={`${s.cta} ${s.ctaGold}`}>
+          فتح بسطة مجانًا
+        </a>
         <a href="/marketplace?view=stores#stores" className={`${s.cta} ${s.ctaLight}`}>
           تصفّح البسطات
         </a>
       </div>
 
-        <p className={s.founderNote}>
-          كن من التجّار المؤسسين الأوائل. <strong>ابدأ مجانًا وبدون عمولة على مبيعاتك.</strong>
-        </p>
+      <p className={s.founderNote}>
+        للتجّار المؤسسين: <strong>البداية مجانًا وبدون عمولة على المبيعات.</strong>
+      </p>
     </div>
   );
 }

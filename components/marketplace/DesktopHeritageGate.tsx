@@ -1,9 +1,8 @@
 import s from "./market.module.css";
 
 // Shared wide entrance for the home and marketplace desktop walkways.
-export default function DesktopHeritageGate({ welcome = "حيّاك في ممشى بسطاتنا" }: { welcome?: string } = {}) {
+export default function DesktopHeritageGate() {
   return (
-    <div className={s.desktopGate}>
       <svg viewBox="0 0 960 146" preserveAspectRatio="none" className={s.desktopGateArt} aria-hidden="true" focusable="false">
         <path d="M1 145V55h19V43h20v12h20V43h20v102z M880 145V43h20v12h20V43h20v12h19v90z" className={s.gatePillar}/>
         <path d="M75 102Q480 -64 885 102" className={s.desktopGateArchEdge}/>
@@ -23,7 +22,5 @@ export default function DesktopHeritageGate({ welcome = "حيّاك في ممش�
         </g>)}
         <path d="M352 35v35M608 35v35" className={s.gateChains}/>
       </svg>
-      <div className={s.desktopWelcomeSign}>{welcome}</div>
-    </div>
   );
 }

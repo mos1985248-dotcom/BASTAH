@@ -22,11 +22,15 @@
 }
 .links { grid-column: 1 / -1; }
 .inner > * { min-width: 0; }
+.backToTopRow {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  max-width: var(--footer-max);
+  padding: 0 16px 12px;
+  margin-inline: auto;
+}
 .backToTop {
-  position: fixed;
-  inset-inline-end: 16px;
-  bottom: calc(16px + var(--home-bottom-nav-space, env(safe-area-inset-bottom, 0px)));
-  z-index: 38;
   display: grid;
   place-items: center;
   width: 44px;
@@ -42,8 +46,6 @@
 }
 .backToTop:hover { background: var(--ui-green); }
 .backToTop:focus-visible { outline: 2px solid var(--ui-card); outline-offset: -5px; }
-
-/* Back-to-top stays outside document flow on every screen. */
 
 /* ───── الهوية ───── */
 .brandHead { display: flex; align-items: center; gap: 10px; }
@@ -99,11 +101,4 @@
   .newsTitle, .newsText { white-space: normal; word-break: normal; overflow-wrap: normal; hyphens: none; letter-spacing: normal; }
   .newsTitle { text-wrap: balance; font-size: clamp(20px, 6vw, 26px); }
   .newsText { text-wrap: pretty; max-width: 100%; }
-}
-
-/* Mobile: the secondary control yields to the movable Munira launcher. */
-@media (max-width: 767px) {
-  .backToTop { inset-inline: auto; left: auto; right: 16px; z-index: 29; bottom: calc(16px + var(--home-bottom-nav-space, calc(72px + env(safe-area-inset-bottom, 0px)))); }
-  .backToTop[data-floating-side="left"] { right: auto; left: 16px; }
-  .backToTop[data-floating-side="hidden"] { visibility: hidden; pointer-events: none; }
 }
