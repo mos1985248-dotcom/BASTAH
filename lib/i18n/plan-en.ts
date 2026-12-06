@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format-number";
 import type { PlanConfig } from "@/components/pricing/plan-types";
 
 const names: Record<string, string> = {
@@ -20,8 +21,8 @@ const taglines: Record<string, string> = {
 };
 
 const clean = (text: string) => text.normalize("NFC").replace(/[\u064B-\u065F\u0670]/g, "").trim();
-const sar = new Intl.NumberFormat("en-SA", { maximumFractionDigits: 2 });
-const count = (value: number, singular: string) => `${sar.format(value)} ${value === 1 ? singular : singular + "s"}`;
+const sar = (value: number) => formatNumber(value, "en", { maximumFractionDigits: 2 });
+const count = (value: number, singular: string) => `${sar(value)} ${value === 1 ? singular : singular + "s"}`;
 
 export function englishPlanCard(plan: PlanConfig) {
   const arabicName = clean(plan.nameAr).replace(/^بسطة(?:\s+مارت)?\s+/, "");
@@ -29,8 +30,8 @@ export function englishPlanCard(plan: PlanConfig) {
   const name = translatedName ?? defaultNames[plan.plan] ?? "Seller plan";
   const tagline = plan.taglineAr ? taglines[clean(plan.taglineAr)] : undefined;
   const badge = plan.badgeAr?.includes("الأكثر شعبية") ? "Most popular" : undefined;
-  const monthly = plan.priceMonthly === 0 ? "Free" : `SAR ${sar.format(plan.priceMonthly)} / month`;
-  const annual = plan.priceYearly > 0 ? `SAR ${sar.format(plan.priceYearly)} billed yearly` : undefined;
+  const monthly = plan.priceMonthly === 0 ? "Free" : `SAR ${sar(plan.priceMonthly)} / month`;
+  const annual = plan.priceYearly > 0 ? `SAR ${sar(plan.priceYearly)} billed yearly` : undefined;
   const products = plan.maxProducts === null ? "Unlimited products"
     : plan.maxProducts === 0 ? "No product listings" : `Up to ${count(plan.maxProducts, "product")}`;
   const trial = plan.muniraTrialMessages ?? 0;
@@ -40,7 +41,7 @@ export function englishPlanCard(plan: PlanConfig) {
     name, tagline, badge, monthly, annual,
     features: [
       products,
-      trial > 0 ? `Munira: ${count(trial, "one-time trial message")}`
+      trial > 0 ? `Munira: ${count(trial, "trial message")}`
         : messages > 0 ? `Munira: ${count(messages, "message")} per month` : "Munira messaging not included",
       plan.plan === "FREE" ? "3 one-time trial images (coming soon)"
         : images > 0 ? `${count(images, "image")} per month (coming soon)` : "Munira image generation not included",

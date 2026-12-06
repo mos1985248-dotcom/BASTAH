@@ -54,7 +54,7 @@ export default function EnglishSellerOverview(){
     </section>
     <section className={s.panel} aria-label="Other seller tools">
       <p className={s.intro}>Use the menu to manage orders, shipping, billing and stall settings in English. The full Arabic workspace remains available for tools such as marketing and Daftari.</p>
-      <a className={s.secondary} href="/dashboard" lang="en">Open Arabic dashboard</a>
+      <a className={s.secondary} href="/dashboard" lang="en">Open the dashboard in Arabic</a>
     </section>
   </>;
 }

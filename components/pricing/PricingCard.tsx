@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { Check, MessageCircle, Image as ImageIcon } from "lucide-react";
+import { formatNumber } from "@/lib/format-number";
 import { uiVars } from "@/components/ui/vars";
 import styles from "./PricingCard.module.css";
 import { formatPlatformCopy } from "@/lib/brand";
@@ -84,7 +85,7 @@ export default function PricingCard({
       </header>
 
       <div className={styles.price}>
-        <div><strong>{displayPrice === 0 ? "مجانًا" : displayPrice}</strong>{displayPrice > 0 && <span>ر.س / شهريًا</span>}</div>
+        <div><strong>{displayPrice === 0 ? "مجانًا" : formatNumber(displayPrice, "ar")}</strong>{displayPrice > 0 && <span>ر.س / شهريًا</span>}</div>
         {billing === "yearly" && displayPrice > 0 && <p>عند الدفع السنوي</p>}
       </div>
 

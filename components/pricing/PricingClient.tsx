@@ -94,8 +94,8 @@ export default function PricingClient({ plans }: { plans: PlanConfig[] | null })
             </span>
 
             <span className="basita-pricing-faq-link-content">
-              <strong>لديكِ أسئلة عن الباقات؟</strong>
-              <span>اطلعي على الأسئلة الشائعة قبل اختيار باقتك</span>
+              <strong>أسئلة عن الباقات؟</strong>
+              <span>الأسئلة الشائعة تساعدك في اختيار الباقة المناسبة</span>
             </span>
 
             <ArrowLeft

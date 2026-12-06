@@ -11,7 +11,7 @@ import s from "./english-header.module.css";
 
 const links = [
   { href:"/en", label:"Home", key:"home" },
-  { href:"/en/marketplace?view=stores#stores", label:"Stall Walkway", key:"souk" },
+  { href:"/en/marketplace?view=stores#stores", label:"The Souk", key:"souk" },
   { href:"/en#categories", label:"Categories", key:"categories" },
   { href:"/en/marketplace", label:"Products", key:"products" },
   { href:"/en/offers", label:"Offers", key:"offers" },

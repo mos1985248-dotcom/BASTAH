@@ -67,7 +67,7 @@ export default function MuniraChat() {
 
           <div className={`${s.replyRow} ${s.followUp}`}>
             <Avatar size={28} />
-            <p className={`${s.bubble} ${s.bubbleBot}`}><MerchantToolCopy desktop="هل تريد اسماً مقترحاً للمنتج؟" mobile="تبغين أقترح لك اسم بعد؟" /></p>
+            <p className={`${s.bubble} ${s.bubbleBot}`}>هل أقترح اسمًا للمنتج أيضًا؟</p>
           </div>
         </div>
 

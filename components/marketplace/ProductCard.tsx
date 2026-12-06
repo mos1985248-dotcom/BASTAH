@@ -3,6 +3,7 @@
 "use client";
 import DemoStallBadge from "@/components/catalog/DemoStallBadge";
 import Link from "next/link";
+import { formatNumber } from "@/lib/format-number";
 import { Check, Heart, ShoppingBag, ShoppingCart, Star } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useCurrentUser } from "@/app/providers";
@@ -158,7 +159,7 @@ export default function ProductCard({ product, badge, isFavorite, onToggleFavori
           </span>
           {typeof product.quantity === "number" && (
             <span className={`${s.stock} ${product.quantity <= 0 ? s.stockOut : ""}`}>
-              {product.quantity > 0 ? (english ? `In stock: ${product.quantity}` : `المتوفر: ${product.quantity}`) : stockMessage}
+              {product.quantity > 0 ? (english ? `In stock: ${formatNumber(product.quantity, "en")}` : `المتوفر: ${formatNumber(product.quantity, "ar")}`) : stockMessage}
             </span>
           )}
         </span>

@@ -1,5 +1,6 @@
 // components/pricing/NoCommissionBanner.tsx
 import { HandCoins, Truck, RotateCcw, type LucideIcon } from "lucide-react";
+import { formatNumber } from "@/lib/format-number";
 import { uiVars } from "@/components/ui/vars";
 import s from "./NoCommissionBanner.module.css";
 import { SHIPPING_COMMISSION_SAR, SHIPPING_FEE_COPY } from "@/src/config/site";
@@ -12,7 +13,7 @@ const POINTS: { Icon: LucideIcon; title: string; desc: string }[] = [
   },
   {
     Icon: Truck,
-    title: `عمولة شحن ${SHIPPING_COMMISSION_SAR} ريال`,
+    title: `رسوم خدمة الشحن ${formatNumber(SHIPPING_COMMISSION_SAR, "ar")} ريال`,
     desc: SHIPPING_FEE_COPY,
   },
   {

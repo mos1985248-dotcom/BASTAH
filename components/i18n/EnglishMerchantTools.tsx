@@ -92,7 +92,7 @@ export default function EnglishMerchantTools() {
       </article>
       <p className={s.foot}>
         Bastah Mart takes no commission on sales. <a href="/en/pricing">Compare fixed monthly plans</a> or{" "}
-        <a href="/dashboard/products">manage products (Arabic dashboard)</a>.
+        <a href="/en/seller/products">manage products</a>.
       </p>
     </section>
   );
