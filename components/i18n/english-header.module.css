@@ -64,7 +64,7 @@
 .menuInner a:hover,.shortcuts a:hover { background:var(--ui-sand); }
 .srOnly { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media (min-width:768px) and (max-width:1099px) { .shortcuts a span { display:none; } }
- .mobileSearchToggle, .mobileMenuToggle, .mobileExtras { display:none; }
+.mobileSearchToggle, .mobileMenuToggle { display:none; }
 @media (max-width:767px) {
   .announcement, .tools { display:none; }
   .main {
@@ -88,16 +88,4 @@
   .search[data-open="true"] { display:flex; }
   .search input { font-size:16px; }
   .menu { display:none; }
-  .menu[data-open="true"] { display:block; max-block-size:calc(100dvh - 147px); overflow-y:auto; }
-  .menuInner { width:calc(100% - 24px); display:grid; gap:4px; padding-block:8px 12px; }
-  .menuInner a { justify-content:flex-start; gap:8px; padding-inline:12px; font-size:14px; }
-  .menuInner > a[aria-current] { background:var(--ui-sand); }
-  .menuInner a[aria-current]::after { display:none; }
-  .mobileExtras {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
-    margin-block-start:4px; padding-block-start:8px; border-block-start:1px solid var(--ui-border);
-  }
-  .mobileExtras a { justify-content:center; border:1px solid var(--ui-border); border-radius:8px; }
-  .mobileExtras .mobileLanguage { background:var(--ui-green-deep); color:var(--ui-white); }
-  .mobileLanguage svg { color:var(--ui-gold); }
 }

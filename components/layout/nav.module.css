@@ -105,71 +105,6 @@
   background: var(--ui-gold);
 }
 
-/* ───── قائمة الجوال والتابلت ───── */
-.drawer {
-  max-height: calc(100dvh - 114px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  padding: 8px 12px 12px;
-  border-bottom: 1px solid var(--ui-border);
-  background: var(--ui-card);
-  box-shadow: 0 12px 22px color-mix(in srgb, var(--ui-green-deep) 9%, transparent);
-}
-
-.drawerInner {
-  max-width: var(--nav-max);
-  margin: 0 auto;
-  padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--ui-gold) 45%, var(--ui-border));
-  border-radius: 20px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.drawerLink {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 46px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  font-family: var(--font-readex), "Readex Pro", sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--ui-green-deep);
-  text-decoration: none;
-}
-
-.drawerLink:hover:not(.drawerActive) {
-  background: var(--ui-sand);
-}
-.drawerLink:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
-.drawerLink svg { flex: none; color: var(--ui-kicker); }
-.drawerLabel { flex: 1; min-width: 0; }
-.drawerLink .drawerArrow { color: var(--ui-ink-muted); opacity: 0.65; }
-
-.drawerActive {
-  background: var(--ui-green-deep);
-  color: var(--ui-white);
-  border-color: var(--ui-gold);
-}
-.drawerActive svg, .drawerActive .drawerArrow { color: var(--ui-gold); opacity: 1; }
-.drawerShortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.drawerShortcuts .drawerLink { justify-content: center; gap: 8px; min-height: 44px; padding-inline: 6px; font-size: 19px; }
-.drawerShortcuts .drawerLink:not(.drawerActive) { background: var(--ui-sand); border-color: var(--ui-border); }
-
-.drawerSep {
-  height: 1px;
-  margin: 5px 8px;
-  background: var(--ui-border);
-}
-
 .mobileSearch {
   padding: 0 16px 12px;
   max-width: var(--nav-max);
@@ -185,7 +120,7 @@
   .menuBtn { display: inline-flex; }
   .main { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 12px; }
 }
-@media (min-width: 1360px) { .drawer, .mobileSearch { display: none; } }
+@media (min-width: 1360px) { .mobileSearch { display: none; } }
 @media (max-width: 767px) {
   .topOptional { display: none; }
   .search { display: none; }
@@ -246,7 +181,7 @@
   .links { justify-content: center; gap: clamp(12px, 3vw, 48px); }
   .link { min-height: 40px; font-size: 16px; padding-inline: 14px; border-radius: 8px; }
   .active::after { bottom: 2px; background: var(--ui-green-deep); }
-  .menuBtn, .toggleBtn, .drawer, .mobileSearch { display: none; }
+  .menuBtn, .toggleBtn, .mobileSearch { display: none; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
   .main { gap: 0 12px; }
@@ -305,17 +240,10 @@
   .homeHeader .topbar,
   .homeHeader .actions :global(.basita-nav-icon),
   .homeHeader .guestActions { display: none; }
-  .homeHeader .drawer { max-height: calc(100dvh - 64px - var(--home-bottom-nav-space)); box-sizing: border-box; }
-  .homeHeader .mobileSearch + .drawer { max-height: calc(100dvh - 128px - var(--home-bottom-nav-space)); }
 }
 
 @media (max-width: 767px) {
   .menuBtn[aria-expanded="true"] { margin-inline: 2px; border-color: var(--ui-gold); background: var(--ui-sand); }
-  .drawerInner { gap: 5px; padding: 10px; }
-  .drawerLink { gap: 10px; padding-inline: 12px; }
-  .drawerLink .drawerArrow { width: 17px; height: 17px; margin-inline-start: 4px; opacity: 1; }
-  .drawerShortcuts { gap: 8px; padding: 0 2px 2px; }
-  .drawerShortcuts .drawerLink { padding: 8px; font-size: 18px; }
 
   .marketplaceHeader .main { gap: 6px; padding-inline: 10px; }
   .marketplaceHeader .logo { gap: 6px; }
@@ -344,8 +272,6 @@
   .brandName { font-size: 21px; font-weight: 500; }
   .logo { gap: 6px; }
   .bottomLink, .bottomMerchant { font-size: 11px; font-weight: 500; }
-  .drawerLink { font-size: 14px; font-weight: 500; }
-  .drawerShortcuts .drawerLink { font-size: 14px; }
   .marketplaceHeader .brandName { font-size: clamp(16px, 5.3vw, 21px); }
   .marketplaceHeader .logo { gap: 4px; }
 }
@@ -367,7 +293,6 @@
   .publicMobileShell .marketplaceHeader .toggleBtn,
   .publicMobileShell .marketplaceHeader .mobileSearch { display: none; }
   .publicMobileShell .marketplaceHeader .brandName { font-size: 21px; }
-  .publicMobileShell .drawer { max-height: calc(100dvh - 114px - var(--home-bottom-nav-space)); }
   .bottomNav { min-height: calc(72px + env(safe-area-inset-bottom, 0px)); }
 }
 
@@ -403,15 +328,7 @@
   .header .logoImage { width: 46px; height: 46px; }
   .header .brand { display: none; }
   .header .actions { display: none; }
-  /* Keep the existing account controls reachable when the menu is open. */
-  .header .main.menuOpen { grid-template-areas: "menu logo search" "actions actions actions"; row-gap: 8px; }
-  .header .main.menuOpen .actions:not(.guestActions) {
-    display: flex; grid-area: actions; justify-content: center; flex-wrap: wrap;
-  }
-  .header .main.menuOpen .guestActions { display: none; }
   .publicMobileShell .marketplaceHeader .mobileSearch { display: block; }
-  .header .drawer { max-height: calc(100dvh - 158px - var(--home-bottom-nav-space, 0px)); }
-  .header .mobileSearch + .drawer { max-height: calc(100dvh - 220px - var(--home-bottom-nav-space, 0px)); }
 }
 
 .bottomAccount { min-width: 0; }
@@ -427,11 +344,11 @@
 
 /* Put notifications next to search on mobile without shifting the centered logo. */
 @media (max-width: 767px) {
-  .header .main:not(.menuOpen) .actions:not(.guestActions) {
+  .header .main .actions:not(.guestActions) {
     display: flex;
     grid-area: search;
     justify-self: end;
     margin-inline-end: 42px;
   }
-  .header .main:not(.menuOpen) .actions > :not(.bellWrap) { display: none; }
+  .header .main .actions > :not(.bellWrap) { display: none; }
 }
