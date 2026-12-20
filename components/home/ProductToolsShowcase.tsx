@@ -10,6 +10,7 @@ import daftari from "./daftari.module.css";
 export default function ProductToolsShowcase() {
   return (
     <section
+      data-section-reveal=""
       className={`${frame.section} ${tools.section}`}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
       aria-labelledby="product-tools-heading"

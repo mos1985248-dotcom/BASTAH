@@ -13,12 +13,11 @@ import StoryBlogCTARow from "@/components/home/StoryBlogCTARow";
 import WhyBasita from "@/components/home/WhyBasita";
 import SectionBand from "@/components/home/SectionBand";
 import { t } from "@/theme";
-import useHomeScrollReveal from "./useHomeScrollReveal";
+import RevealOnScroll from "./RevealOnScroll";
 import reveal from "./homeReveal.module.css";
 
 export default function HomeClient({ categories, stalls, plans }: { categories: ReactNode; stalls: ReactNode; plans: ReactNode }) {
   const { user, loading } = useCurrentUser();
-  const revealRef = useHomeScrollReveal();
 
   // زر "ابدأ متجرك" يظهر فقط للزائر أو المشتري بدون متجر —
   // التاجر عنده متجر أصلاً
@@ -30,45 +29,47 @@ export default function HomeClient({ categories, stalls, plans }: { categories: 
 
   return (
     <SiteShell homeMobileNav>
-      <div ref={revealRef} className={reveal.scope} style={{ background: t.colors.heritage.sand }}>
-      {/* رحلة المتسوّق أولاً */}
-      <HeroSection />
+      <RevealOnScroll>
+        <div className={reveal.mobilePress} style={{ background: t.colors.heritage.sand }}>
+          {/* رحلة المتسوّق أولاً */}
+          <HeroSection />
 
-      {/* شريط الثقة + الأقسام — منطقة واحدة مضغوطة */}
-      <SectionBand tone="white" divider={false}>
-        <div className="basita-home-discovery-bar">
-          <TrustBadgeBar />
-          {categories}
+          {/* شريط الثقة + الأقسام — منطقة واحدة مضغوطة */}
+          <SectionBand tone="white" divider={false}>
+            <div className="basita-home-discovery-bar">
+              <TrustBadgeBar />
+              {categories}
+            </div>
+          </SectionBand>
+
+          {/* المتاجر المميزة */}
+          <SectionBand tone="white">
+            {stalls}
+          </SectionBand>
+
+          {/* لماذا بسطة */}
+          <SectionBand tone="transparent" divider={false}>
+            <WhyBasita />
+          </SectionBand>
+
+          {/* أدوات التاجر */}
+          <SectionBand tone="white">
+            <MuniraShowcase />
+            <ProductToolsShowcase />
+            <DaftariShowcase />
+          </SectionBand>
+
+          {/* الخطط والاشتراك */}
+          <SectionBand tone="transparent" divider={false}>
+            {plans}
+          </SectionBand>
+
+          {/* الإقفال النهائي */}
+          <SectionBand tone="tint">
+            <StoryBlogCTARow startStoreHref={freeStartHref} />
+          </SectionBand>
         </div>
-      </SectionBand>
-
-      {/* المتاجر المميزة */}
-      <SectionBand tone="white">
-        {stalls}
-      </SectionBand>
-
-      {/* لماذا بسطة */}
-      <SectionBand tone="transparent" divider={false}>
-        <WhyBasita />
-      </SectionBand>
-
-      {/* أدوات التاجر */}
-      <SectionBand tone="white">
-        <MuniraShowcase />
-        <ProductToolsShowcase />
-        <DaftariShowcase />
-      </SectionBand>
-
-      {/* الخطط والاشتراك */}
-      <SectionBand tone="transparent" divider={false}>
-        {plans}
-      </SectionBand>
-
-      {/* الإقفال النهائي */}
-      <SectionBand tone="tint">
-        <StoryBlogCTARow startStoreHref={freeStartHref} />
-      </SectionBand>
-      </div>
+      </RevealOnScroll>
     </SiteShell>
   );
 }

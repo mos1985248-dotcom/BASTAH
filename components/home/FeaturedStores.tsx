@@ -13,6 +13,7 @@ export default function FeaturedStores({ stores }: { stores: HomeStore[] | null 
 
   return (
     <section
+      data-section-reveal=""
       aria-labelledby="stores-heading"
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
@@ -41,7 +42,7 @@ export default function FeaturedStores({ stores }: { stores: HomeStore[] | null 
 
       {stores && stores.length > 0 && (
         <StoreLane>
-          {stores.map(store => <StallCard key={store.id} store={store} reveal compact />)}
+          {stores.map(store => <StallCard key={store.id} store={store} compact />)}
             <div className={s.endCard}>
               <h3 className={s.endTitle}>بسطات من الأسر المنتجة</h3>
               <p className={s.endText}>منتجات تعرضها الأسر السعودية في بسطاتها</p>

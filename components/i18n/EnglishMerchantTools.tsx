@@ -14,7 +14,7 @@ const ledger = [
 
 export default function EnglishMerchantTools() {
   return (
-    <section className={s.section} style={uiVars} aria-labelledby="english-merchant-tools">
+    <section data-section-reveal="" className={s.section} style={uiVars} aria-labelledby="english-merchant-tools">
       <header className={s.header}>
         <p className={s.eyebrow}>For Saudi family businesses</p>
         <h2 id="english-merchant-tools">Behind the stall</h2>

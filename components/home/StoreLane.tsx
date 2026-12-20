@@ -21,7 +21,7 @@ export default function StoreLane({ children, locale = "ar" }: { children: React
   return (
     <div className={s.laneWrap} dir={english ? "ltr" : "rtl"}>
       <div className={s.laneGateWrap}><HeritageEntrance english={english} /></div>
-      <div ref={ref} className={s.lane} tabIndex={0} role="group" aria-label={english ? "Souk walkway" : "بسطات السوق"} data-home-reveal-group>
+      <div ref={ref} className={s.lane} tabIndex={0} role="group" aria-label={english ? "Souk walkway" : "بسطات السوق"}>
         {children}
       </div>
       <div className={s.arrows}>
