@@ -16,8 +16,8 @@ export const publicMuniraCopy = {
     draftPrompt: "اسم بسطتك، وش تبيع، وإيش يميزها؟", prompt: "اكتب رسالتك لمنيرة…", send: "إرسال الرسالة",
     clipboard: "تعذّر النسخ تلقائيًا. يمكنك تحديد النص ونسخه.", copy: "نسخ المسودة", soldOut: "نفدت الكمية",
     error: "تعذّر الاتصال. حاول مرة أخرى.",
-    welcomeTitle: "حياك في بسطة مارت!",
-    welcomeText: "أنا منيرة. إذا تدور على هدية أو بسطة معيّنة، اسألني.",
+    welcomeTitle: "حياك!",
+    welcomeText: "كيف أساعدك؟",
     dismissWelcome: "إخفاء ترحيب منيرة", welcomeSound: "صوت ترحيب منيرة",
   },
   en: {
