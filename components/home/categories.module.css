@@ -48,8 +48,6 @@
   aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: var(--ticket-paper);
 }
 .photo { object-fit: cover; transition: transform 300ms var(--home-reveal-ease); }
-.photo[data-category-photo="oud-perfumes"] { filter: contrast(0.92) brightness(1.29) saturate(1.1); }
-.photo[data-category-photo="abayas-accessories"] { filter: contrast(0.93) brightness(1.12) saturate(1.06); }
 
 .ticket {
   z-index: 1; align-self: end; min-width: 0; margin: 0 7px 8px; padding: 7px 5px;

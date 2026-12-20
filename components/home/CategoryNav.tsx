@@ -21,6 +21,11 @@ const icons: Record<string, LucideIcon> = {
   kitchen: ChefHat,
 };
 
+const ticketPhotos = new Map(
+  ["dates", "honey", "oud-perfumes", "kitchen", "natural-products", "abayas-accessories", "home-decor"]
+    .map((slug) => [slug, `/images/category-tickets/${slug}.webp`]),
+);
+
 const labels = {
   ar: {
     title: "التسوّق حسب الفئة",
@@ -78,9 +83,9 @@ export default function CategoryNav({ categories, locale = "ar" }: {
         {categories?.map((category) => {
           const { slug } = category;
           const Icon = icons[slug] ?? Tags;
-          const photo = category.image?.startsWith("/images/categories/")
+          const photo = ticketPhotos.get(slug) ?? (category.image?.startsWith("/images/categories/")
             ? category.image
-            : homeImages.categories[slug];
+            : homeImages.categories[slug]);
           const missingEnglishName = english && displayCategory(category) === category.nameAr;
 
           return (
