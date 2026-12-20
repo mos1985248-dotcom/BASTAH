@@ -3,18 +3,20 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Calculator, Megaphone, PackagePlus, PenLine } from "lucide-react";
 import { t } from "@/theme";
 import { MessageBubble } from "./MessageBubble";
 import { TypingIndicator } from "./TypingIndicator";
 import type { Message } from "@/hooks/useMuniraChat";
 
 import { ui } from "@/components/ui/css-vars";
+import styles from "./merchant-suggestions.module.css";
+
 const SUGGESTIONS = [
-  "ابحثي لي عن هدية بأقل من 100 ريال",
-  "كيف أضيف منتجاً جديداً؟",
-  "أعطيني أفكاراً لحملة رمضان",
-  "ترجمي وصف منتجي للإنجليزي",
+  { Icon: PackagePlus, label: "إضافة منتج", prompt: "كيف أضيف منتج جديد لبسطتي؟ اشرحي لي الخطوات من لوحة التاجر." },
+  { Icon: PenLine, label: "كتابة وصف", prompt: "ساعديني أكتب وصف يشوّق الزبون لمنتجي. اسأليني عن اسمه وش يميّزه." },
+  { Icon: Calculator, label: "تسعير منتج", prompt: "ساعديني أسعّر منتجي. اسأليني عن تكلفة الخامات والتغليف ووقت شغلي قبل اقتراح السعر." },
+  { Icon: Megaphone, label: "تسويق بسطتي", prompt: "ساعديني بأفكار بسيطة أسوّق فيها بسطتي. اسأليني وش أبيع ومين زبايني." },
 ];
 
 interface Props {
@@ -29,6 +31,7 @@ export function MessageList({ messages, streaming, error, onSuggestion, onRetry 
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (messages.length === 0) return;
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streaming]);
 
@@ -38,36 +41,18 @@ export function MessageList({ messages, streaming, error, onSuggestion, onRetry 
   return (
     <div style={{ flex: 1, overflowY: "auto", padding: "20px 16px", direction: "rtl" }}>
       {isEmpty && (
-        <div style={{ textAlign: "center", padding: "40px 20px 30px" }}>
-          <div style={{ position: "relative", width: 68, height: 68, margin: "0 auto 14px", borderRadius: "50%", overflow: "hidden", border: `2px solid ${ui.gold}`, boxShadow: t.shadows.sm }}>
-            <Image src="/images/munira-avatar.png" alt="منيرة" fill sizes="32px" style={{ objectFit: "cover" }} />
-          </div>
-          <p style={{ fontSize: t.typography.fontSize.xl, fontWeight: t.typography.fontWeight.bold, color: ui.greenDeep, margin: "0 0 6px" }}>
-            مرحباً! أنا منيرة
-          </p>
-          <p style={{ fontSize: t.typography.fontSize.sm, color: ui.inkMuted, margin: "0 0 24px", lineHeight: t.typography.lineHeight.relaxed }}>
-            مساعدتك الذكية في بسطة مارت — تسوّق، متجر، ترجمة، وأكثر
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: t.spacing["3"], justifyContent: "center", maxWidth: 480, margin: "0 auto" }}>
-            {SUGGESTIONS.map((s) => (
+        <div className={styles.empty}>
+          <p className={styles.intro}>وش نشتغل عليه في بسطتك اليوم؟</p>
+          <div className={styles.grid} role="group" aria-label="مقترحات للتاجر">
+            {SUGGESTIONS.map(({ Icon, label, prompt }) => (
               <button
-                key={s}
-                onClick={() => onSuggestion(s)}
-                className="basita-btn-interactive"
-                style={{
-                  padding: "10px 16px",
-                  background: ui.card,
-                  border: `1px solid ${ui.border}`,
-                  borderRadius: t.radius.full,
-                  fontSize: t.typography.fontSize.xs,
-                  fontWeight: t.typography.fontWeight.medium,
-                  cursor: "pointer",
-                  color: ui.greenDeep,
-                  boxShadow: t.shadows.sm,
-                  transition: "all 0.2s ease",
-                }}
+                type="button"
+                key={label}
+                onClick={() => onSuggestion(prompt)}
+                className={styles.card}
               >
-                {s}
+                <Icon size={18} strokeWidth={1.65} aria-hidden="true" />
+                <span>{label}</span>
               </button>
             ))}
           </div>
