@@ -1,50 +1,97 @@
-/* components/home/categories.module.css — الألوان عبر متغيرات --ui-* فقط */
-.section { margin: 0 auto; padding: 36px 16px 8px; direction: rtl; }
-.kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ui-kicker); }
-.kicker::before { content: ""; width: 28px; height: 2px; border-radius: 2px; background: var(--ui-gold); }
-.title { margin: 0 0 28px; font-size: var(--type-section); font-weight: 500; line-height: 1.5; color: var(--ui-green-deep); }
+.section {
+  --ticket-ink: #493421;
+  --ticket-paper: color-mix(in srgb, var(--ui-ticket-ivory) 86%, var(--ui-ticket-border));
+  --ticket-edge: color-mix(in srgb, var(--ui-ticket-border) 72%, var(--ui-ticket-ivory));
+  margin-inline: auto;
+  padding: 36px 16px 24px;
+  color: var(--ticket-ink);
+  background: var(--ui-ticket-ivory);
+  border-radius: 24px;
+}
 
-.grid { --home-reveal-duration: 300ms; --home-reveal-distance: 10px; --home-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.header { position: relative; display: grid; place-items: center; margin-block-end: 26px; }
+.heading { display: grid; justify-items: center; gap: 4px; }
+.title { margin: 0; color: var(--ticket-ink); font-size: var(--type-section, 26px); font-weight: 700; line-height: 1.4; }
+.ornament { display: flex; align-items: center; color: var(--ui-ticket-border); }
+.ornament svg:first-child { rotate: -40deg; }
+.ornament svg:last-child { scale: -1 1; rotate: 40deg; }
+.viewAll {
+  position: absolute; inset-inline-end: 0; inset-block-start: 0;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  color: var(--ticket-ink); text-decoration: none; font-size: 14px;
+}
+.viewAll:hover { text-decoration: underline; text-underline-offset: 4px; }
+.section[dir="ltr"] .arrow { scale: -1 1; }
+
+.grid {
+  --home-reveal-duration: 300ms;
+  --home-reveal-distance: 10px;
+  --home-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+}
+
 .tile {
-  display: flex; flex-direction: column; overflow: hidden;
-  border-radius: 24px; border: 1px solid var(--ui-border); background: var(--ui-card);
-  color: var(--ui-ink); text-decoration: none;
-  transition: transform var(--home-reveal-duration) var(--home-reveal-ease), border-color var(--home-reveal-duration) var(--home-reveal-ease), box-shadow var(--home-reveal-duration) var(--home-reveal-ease);
+  display: grid; min-width: 0; padding: 4px; overflow: hidden;
+  border: 1px solid var(--ticket-edge); border-radius: 16px;
+  background: var(--ui-ticket-ivory); color: var(--ticket-ink); text-decoration: none;
+  box-shadow: 0 3px 8px var(--ui-ticket-shadow);
+  transition: transform 300ms var(--home-reveal-ease), box-shadow 300ms var(--home-reveal-ease);
 }
-.tile:hover { border-color: var(--ui-gold); box-shadow: var(--ui-shadow); }
-.tile:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 3px; }
 
-.media { position: relative; display: flex; align-items: center; justify-content: center; flex: none; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ui-sand); }
-.photo { object-fit: cover; filter: saturate(0.86) brightness(0.95) contrast(0.97); transition: transform var(--home-reveal-duration) var(--home-reveal-ease); }
-/* Lift shadows in just these two photographs. Keep the original crop and media files. */
-.photoTone[data-category-photo="oud-perfumes"] { filter: contrast(0.92) brightness(1.29) saturate(1.1); }
-.photoTone[data-category-photo="abayas-accessories"] { filter: contrast(0.93) brightness(1.12) saturate(1.06); }
-.icon { color: var(--ui-kicker); }
+.tile:focus-visible, .viewAll:focus-visible { outline: 2px solid var(--ui-ticket-border); outline-offset: 3px; }
+.media, .ticket { grid-area: 1 / 1; }
+.media {
+  position: relative; display: grid; place-items: center; min-width: 0;
+  aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: var(--ticket-paper);
+}
+.photo { object-fit: cover; transition: transform 300ms var(--home-reveal-ease); }
+.photo[data-category-photo="oud-perfumes"] { filter: contrast(0.92) brightness(1.29) saturate(1.1); }
+.photo[data-category-photo="abayas-accessories"] { filter: contrast(0.93) brightness(1.12) saturate(1.06); }
 
-.row { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; }
-.label { font-size: 17px; font-weight: 700; line-height: 1.5; }
-.arrow { flex: none; color: var(--ui-green); transition: transform var(--home-reveal-duration) var(--home-reveal-ease); }
+.ticket {
+  z-index: 1; align-self: end; min-width: 0; margin: 0 7px 8px; padding: 7px 5px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 3px;
+  border: 1px solid var(--ticket-edge); border-radius: 9px 5px;
+  background: var(--ticket-paper); text-align: center;
+  outline: 1px dashed var(--ticket-edge); outline-offset: -4px;
+}
+.ticketCopy { display: grid; min-width: 0; gap: 2px; }
+.label { font-size: clamp(15px, 1.6vw, 21px); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.note { color: var(--ticket-ink); font-size: 12px; line-height: 1.4; }
+.icon, .sprig { color: var(--ui-ticket-border); }
+.sprig:last-child { scale: -1 1; }
 
-@media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.more { place-items: stretch; border-style: dashed; }
+.moreInner {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  aspect-ratio: 4 / 5; padding: 8px; text-align: center;
+  border: 1px dashed var(--ticket-edge); border-radius: 12px;
+}
+.moreInner .icon { margin-block-end: 4px; }
+
 @media (max-width: 767px) {
-  .section { padding: 27px 12px 4px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .tile { border-radius: 20px; }
-  .media { aspect-ratio: 3 / 2; }
-  .row { box-sizing: border-box; padding: 9px 11px; min-height: 60px; gap: 9px; }
-  .label { font-size: 14px; min-width: 0; line-height: 1.45; overflow-wrap: anywhere; }
-  .arrow { width: 16px; height: 16px; }
+  .section { padding: 26px 12px 16px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-block-end: 15px; }
+  .heading { justify-items: start; }
+  .title { font-size: clamp(18px, 5vw, 23px); }
+  .viewAll { position: static; flex: none; font-size: 12px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { border-radius: 13px; }
+  .media { border-radius: 9px; }
+  .ticket { margin: 0 4px 5px; padding: 6px 3px; gap: 2px; }
+  .sprig { width: 12px; height: 16px; }
+  .label { font-size: clamp(13px, 3.6vw, 16px); }
+  .note { font-size: 11px; }
+  .moreInner .icon { width: 38px; height: 38px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .tile:focus-visible .arrow, .tile:active .arrow { transform: translateX(-3px); }
-  .tile:active { transform: scale(0.99); }
-  .tile:active .photo { transform: scale(1.02); }
-}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .tile:hover:not(:active) { transform: translateY(-2px); }
-  .tile:hover:not(:active) .photo { transform: scale(1.03); }
-  .tile:hover .arrow { transform: translateX(-3px); }
+  .tile:hover { transform: translateY(-3px); box-shadow: 0 8px 18px var(--ui-ticket-shadow); }
+  .tile:hover .photo { transform: scale(1.025); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tile, .photo, .arrow { transition: none; }
+  .tile, .photo { transition: none; }
 }
