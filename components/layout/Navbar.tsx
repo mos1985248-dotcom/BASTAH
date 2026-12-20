@@ -1,6 +1,6 @@
 // components/layout/Navbar.tsx
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { Menu, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -30,6 +30,13 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const mobileSearch = useRef<HTMLDivElement>(null);
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    menuToggle.current?.focus();
+  }, []);
 
   const submitSearch = () => {
     router.push(
@@ -42,18 +49,19 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
 
   useEffect(() => {
     if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeMenu();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  }, [menuOpen, closeMenu]);
 
   return (
     <header className={`${s.header}${homeMobileNav ? ` ${s.homeHeader}` : ""}${marketplaceHeader ? ` ${s.marketplaceHeader}` : ""}`} style={headerVars}>
       <NavTopBar />
 
-      <div className={`${s.main}${menuOpen ? ` ${s.menuOpen}` : ""}`}>
+      <div className={s.main}>
         <button
           type="button"
+          ref={menuToggle}
           className={s.menuBtn}
           onClick={() => setMenuOpen((v) => !v)}
           aria-expanded={menuOpen}
@@ -115,11 +123,18 @@ export default function Navbar({ homeMobileNav = false, marketplaceHeader = fals
       </div>
 
       {searchOpen && (
-        <div className={s.mobileSearch}>
+        <div className={s.mobileSearch} ref={mobileSearch}>
           <SearchBar value={search} onChange={setSearch} onSubmit={submitSearch} />
         </div>
       )}
-      {menuOpen && <MobileNav onNavigate={() => setMenuOpen(false)} />}
+      {menuOpen && (
+        <MobileNav onNavigate={closeMenu} onSearch={() => {
+          setMenuOpen(false);
+          setSearchOpen(true);
+          requestAnimationFrame(() => mobileSearch.current?.querySelector("input")?.focus());
+        }}
+          account={user ? <NavAuthArea user={user} loading={loading} /> : undefined} />
+      )}
     </header>
   );
 }

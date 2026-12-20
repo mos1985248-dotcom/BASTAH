@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Heart, Menu, Search, ShoppingBag, Truck, UserRound, X } from "lucide-react";
+import { BookOpen, ChevronLeft, CircleHelp, Grid2X2, Heart, Home, Menu, Newspaper, Package, Search, ShoppingBag, Store, Tags, Truck, UserRound, X } from "lucide-react";
 import { useCurrentUser } from "@/app/providers";
 import { englishAccountHref } from "@/lib/i18n/english-account";
 import LanguageSwitch from "./LanguageSwitch";
 import s from "./english-header.module.css";
+import MobileDrawer from "@/components/layout/MobileDrawer";
+import drawer from "@/components/layout/mobile-drawer.module.css";
 
 const links = [
   { href:"/en", label:"Home", key:"home" },
@@ -19,6 +21,7 @@ const links = [
   { href:"/en/story", label:"Our Story", key:"story" },
   { href:"/en/faq", label:"Help", key:"faq" },
 ] as const;
+const icons = { home: Home, souk: Store, categories: Grid2X2, products: Package, offers: Tags, blog: Newspaper, story: BookOpen, faq: CircleHelp };
 const actions = [
   { href:"/en/cart", label:"Cart", Icon:ShoppingBag },
   { href:"/en/favorites", label:"Favourites", Icon:Heart },
@@ -98,15 +101,38 @@ export default function EnglishHeader() {
           <LanguageSwitch english className={s.language} showIcon />
         </div>
       </div>
-      <div id="english-site-menu" className={s.menu} data-open={panel==="menu" || undefined}>
+      <div className={s.menu}>
         <nav className={s.menuInner} aria-label="Main navigation">
           {links.map(({href,label,key}) => <a key={key} href={href} onClick={()=>setPanel(null)} aria-current={isActive(key) ? key==="categories" ? "location" : "page" : undefined}>{label}</a>)}
-          <div className={s.mobileExtras}>
-            <a href="/en/favorites" title="Favourites" aria-label="Favourites" onClick={()=>setPanel(null)}><Heart size={17} aria-hidden="true"/> Favourites</a>
-            <LanguageSwitch english className={s.mobileLanguage} showIcon />
-          </div>
         </nav>
       </div>
+      {panel === "menu" && (
+        <MobileDrawer id="english-site-menu" english onSearch={() => setPanel("search")}
+          onClose={() => { setPanel(null); menuToggle.current?.focus(); }}>
+          <nav className={drawer.links} aria-label="Main navigation">
+            {links.map(({ href, label, key }) => {
+              const Icon = icons[key];
+              return (
+                <a key={key} href={href} className={drawer.link} onClick={() => setPanel(null)}
+                  aria-current={isActive(key) ? key === "categories" ? "location" : "page" : undefined}>
+                  <Icon size={18} aria-hidden="true" />
+                  <span className={drawer.label}>{label}</span>
+                  <ChevronLeft size={16} className={drawer.arrow} aria-hidden="true" />
+                </a>
+              );
+            })}
+          </nav>
+          <LanguageSwitch english split />
+          <div className={drawer.choices}>
+            {actions.map(({ href, label, Icon }) => (
+              <a key={href} href={href} className={drawer.choice} onClick={() => setPanel(null)}
+                aria-current={pathname === href ? "page" : undefined}>
+                <Icon size={18} aria-hidden="true" />{label}
+              </a>
+            ))}
+          </div>
+        </MobileDrawer>
+      )}
     </header>
   );
 }
