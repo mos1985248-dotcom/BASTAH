@@ -17,22 +17,23 @@ const FEATURES = [
 export default function WhyBasita() {
   return (
     <section
+      data-section-reveal=""
       aria-labelledby="why-heading"
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
       <div className={s.grid}>
         <div className={s.copy}>
-          <h2 data-home-reveal id="why-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
+          <h2 id="why-heading" className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
             لماذا بسطة مارت؟
           </h2>
           <p className={s.lead}>
             مساحة للأسر المنتجة لعرض منتجاتها والوصول إلى عملاء داخل السعودية.
           </p>
 
-          <ol className={s.list} data-home-reveal-group>
+          <ol className={s.list}>
             {FEATURES.map((f) => (
-              <li key={formatNumber(f.n, "ar", { minimumIntegerDigits: 2, useGrouping: false })} className={s.row} data-home-reveal>
+              <li key={formatNumber(f.n, "ar", { minimumIntegerDigits: 2, useGrouping: false })} className={s.row}>
                 <span className={s.num} style={{ fontFamily: t.typography.fontFamily.display }} aria-hidden="true">
                   {formatNumber(f.n, "ar", { minimumIntegerDigits: 2, useGrouping: false })}
                 </span>

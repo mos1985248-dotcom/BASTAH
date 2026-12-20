@@ -27,7 +27,7 @@ const steps = [
 
 export default function EnglishVisitorGuide() {
   return (
-    <section id="visiting" className={s.visitorGuide} aria-labelledby="visiting-title">
+    <section data-section-reveal="" id="visiting" className={s.visitorGuide} aria-labelledby="visiting-title">
       <header className={s.heading}>
         <span className={s.visitorKicker}>A visitor’s guide</span>
         <h2 id="visiting-title">Shopping while visiting Saudi Arabia?</h2>

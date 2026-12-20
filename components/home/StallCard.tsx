@@ -30,7 +30,7 @@ function StallPhoto({ src, className, sizes, fill = false }: { src: string; clas
 
 type EnglishText = { name: string; nameLang: "ar" | "en"; city: string; description?: string | null };
 
-export default function StallCard({ store, fluid, reveal = false, compact = false, english }: { store: HomeStore; fluid?: boolean; reveal?: boolean; compact?: boolean; english?: EnglishText }) {
+export default function StallCard({ store, fluid, compact = false, english }: { store: HomeStore; fluid?: boolean; compact?: boolean; english?: EnglishText }) {
   const [favorite, setFavorite] = useState(false);
   useEffect(() => {
     try {
@@ -73,7 +73,7 @@ export default function StallCard({ store, fluid, reveal = false, compact = fals
     </span>
   );
   return (
-    <div className={`${s.stall} ${fluid ? s.fluid : ""} ${compact ? s.compact : ""}`} dir={english ? "ltr" : undefined} data-home-reveal={reveal ? "" : undefined}>
+    <div className={`${s.stall} ${fluid ? s.fluid : ""} ${compact ? s.compact : ""}`} dir={english ? "ltr" : undefined}>
       <button type="button" className={`${s.favorite} ${favorite ? s.favoriteActive : ""}`}
         onClick={toggleFavorite} aria-pressed={favorite}
         aria-label={english

@@ -15,13 +15,14 @@ const BADGES: { Icon: LucideIcon; label: string; detail?: string }[] = [
 export default function TrustBadgeBar() {
   return (
     <section
+      data-section-reveal=""
       aria-label="مزايا التسوّق في بسطة مارت"
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
-      <ul className={s.strip} data-home-reveal-group>
+      <ul className={s.strip}>
         {BADGES.map(({ Icon, label, detail }) => (
-          <li key={label} className={s.item} data-home-reveal>
+          <li key={label} className={s.item}>
             <span className={s.icon}>
               <Icon size={22} strokeWidth={1.7} aria-hidden="true" />
             </span>

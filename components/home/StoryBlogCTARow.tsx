@@ -32,6 +32,7 @@ export default function StoryBlogCTARow({ startStoreHref }: { startStoreHref?: "
   const display = t.typography.fontFamily.display;
   return (
     <section
+      data-section-reveal=""
       aria-label="قصتنا والمدونة وفتح بسطة"
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}

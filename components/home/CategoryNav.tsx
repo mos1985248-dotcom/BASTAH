@@ -56,6 +56,7 @@ export default function CategoryNav({ categories, locale = "ar" }: {
 
   return (
     <section
+      data-section-reveal=""
       id={english ? "categories" : undefined}
       aria-labelledby={headingId}
       dir={english ? "ltr" : "rtl"}
@@ -64,7 +65,7 @@ export default function CategoryNav({ categories, locale = "ar" }: {
     >
       <header className={s.header}>
         <div className={s.heading}>
-          <h2 data-home-reveal id={headingId} className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
+          <h2 id={headingId} className={s.title} style={{ fontFamily: t.typography.fontFamily.display }}>
             {copy.title}
           </h2>
           <span className={s.ornament} aria-hidden="true">
@@ -79,7 +80,7 @@ export default function CategoryNav({ categories, locale = "ar" }: {
       </header>
 
       {categories === null && <p role="status">{copy.unavailable}</p>}
-      <div className={s.grid} data-home-reveal-group>
+      <div className={s.grid}>
         {categories?.map((category) => {
           const { slug } = category;
           const Icon = icons[slug] ?? Tags;
@@ -89,7 +90,7 @@ export default function CategoryNav({ categories, locale = "ar" }: {
           const missingEnglishName = english && displayCategory(category) === category.nameAr;
 
           return (
-            <Link prefetch={false} key={slug} href={`${marketplace}?category=${encodeURIComponent(slug)}`} className={s.tile} data-home-reveal>
+            <Link prefetch={false} key={slug} href={`${marketplace}?category=${encodeURIComponent(slug)}`} className={s.tile}>
               <span className={s.media}>
                 {photo ? (
                   <Image src={photo} alt="" fill loading="lazy" sizes="(max-width: 767px) 50vw, 25vw"
@@ -110,7 +111,7 @@ export default function CategoryNav({ categories, locale = "ar" }: {
           );
         })}
 
-        <Link prefetch={false} href={marketplace} className={`${s.tile} ${s.more}`} data-home-reveal>
+        <Link prefetch={false} href={marketplace} className={`${s.tile} ${s.more}`}>
           <span className={s.moreInner}>
             <ShoppingBasket size={48} strokeWidth={1.35} className={s.icon} aria-hidden="true" />
             <strong className={s.label}><span aria-hidden="true">+ </span>{copy.more}</strong>

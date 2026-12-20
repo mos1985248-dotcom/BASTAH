@@ -45,7 +45,7 @@ export default function PlanCard({ plan }: { plan: PlanConfig }) {
   ];
 
   return (
-    <article className={`${s.card} ${featured ? s.featured : ""}`} data-home-reveal>
+    <article className={`${s.card} ${featured ? s.featured : ""}`}>
       {badge && <span className={s.badge}>{formatPlatformCopy(badge)}</span>}
 
       <h3 className={s.name} style={{ fontFamily: t.typography.fontFamily.display }}>

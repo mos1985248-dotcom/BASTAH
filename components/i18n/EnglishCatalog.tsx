@@ -7,7 +7,7 @@ import walkway from "@/components/home/stalls.module.css";
 import homeLayout from "@/app/en/english-home-layout.module.css";
 export default function EnglishCatalog({ categories, stores }: { categories: MarketCategory[] | null; stores: EnglishStore[] | null }) {
  return <div className={s.wrap}>
- <section id="souk" className={s.section} aria-labelledby="en-souk-heading">
+ <section data-section-reveal="" id="souk" className={s.section} aria-labelledby="en-souk-heading">
  <header className={`${s.heading} ${homeLayout.walkwayHeading}`} data-munira-clear="">
    <h2 id="en-souk-heading">The stalls in our souk</h2>
    <p>Each stall is run by a Saudi family or artisan.</p>

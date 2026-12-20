@@ -8,6 +8,7 @@ import s from "./plans.module.css";
 export default function PlansSection({ plans }: { plans: PlanConfig[] | null }) {
   return (
     <section
+      data-section-reveal=""
       aria-labelledby="plans-heading"
       className={s.section}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
@@ -20,7 +21,7 @@ export default function PlansSection({ plans }: { plans: PlanConfig[] | null }) 
       </div>
 
       {plans?.length ? (
-        <div className={s.grid} data-home-reveal-group>
+        <div className={s.grid}>
           {plans.map(plan => <PlanCard key={plan.plan} plan={plan} />)}
         </div>
       ) : <p role="status">{plans ? "لا توجد باقات متاحة الآن." : "تعذّر عرض الباقات الآن."}</p>}

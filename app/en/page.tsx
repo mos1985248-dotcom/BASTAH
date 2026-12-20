@@ -5,6 +5,7 @@ import Image from "next/image";
 import { COVERAGE_TEXT } from "@/src/config/coverage";
 import { formatNumber } from "@/lib/format-number";
 import { SHIPPING_COMMISSION_SAR } from "@/src/config/site";
+import RevealOnScroll from "@/components/home/RevealOnScroll";
 import HeroVisual from "@/components/home/HeroVisual";
 import EnglishCatalog from "@/components/i18n/EnglishCatalog";
 import EnglishPlans from "@/components/i18n/EnglishPlans";
@@ -19,7 +20,7 @@ export const metadata: Metadata = bilingualMetadata("en", "/", {
 });
 export default async function EnglishHome() {
  const [categories, stalls, plans] = await Promise.all([getPageCategories(), getPageStalls("en"), getPagePlans()]);
- return <>
+ return <RevealOnScroll>
   <section aria-labelledby="souk-intro">
     <div className={s.hero}>
       <div className={`${s.heroCopy} ${motion.sequence}`}>
@@ -43,7 +44,7 @@ export default async function EnglishHome() {
   <EnglishCatalog categories={categories} stores={stalls} />
   <div className={s.wrap}>
     <EnglishVisitorGuide />
-    <section className={s.makerStory} aria-labelledby="makers-story">
+    <section data-section-reveal="" className={s.makerStory} aria-labelledby="makers-story">
       <div className={s.makerImage}>
         <Image src="/images/story/story-more-than-product.jpg" alt="Hands preparing dates at a traditional market counter" fill sizes="(max-width: 700px) 100vw, (max-width: 1200px) 45vw, 620px" />
       </div>
@@ -54,7 +55,7 @@ export default async function EnglishHome() {
       </div>
     </section>
     <EnglishMerchantTools />
-    <section id="seller-plans" className={`${s.section} ${homeLayout.sellerPlans}`} aria-labelledby="seller-plans-title">
+    <section data-section-reveal="" id="seller-plans" className={`${s.section} ${homeLayout.sellerPlans}`} aria-labelledby="seller-plans-title">
       <header className={s.heading}>
         <h2 id="seller-plans-title">Seller plans</h2>
         <p>Free and paid plans are available. Bastah takes no sales commission. Shipments through carriers carry a SAR {formatNumber(SHIPPING_COMMISSION_SAR, "en")} shipping service fee, excluding shipping costs.</p>
@@ -63,13 +64,13 @@ export default async function EnglishHome() {
       <a className={homeLayout.plansCompare} href="/en/pricing">Plan comparison <span aria-hidden="true">→</span></a>
     </section>
     <div className={`${s.section} ${s.homeLinks}`}>
-      <section className={s.homeLinkCard} aria-labelledby="journal-intro">
+      <section data-section-reveal="" className={s.homeLinkCard} aria-labelledby="journal-intro">
         <span className={s.visitorKicker}>The Bastah Journal</span>
         <h2 id="journal-intro">Advice for stall owners and platform news</h2>
         <p>Practical notes on running a stall and news from Bastah Mart.</p>
         <a href="/en/blog">The journal <span aria-hidden="true"> →</span></a>
       </section>
-      <section className={s.homeLinkCard} aria-labelledby="seller-intro">
+      <section data-section-reveal="" className={s.homeLinkCard} aria-labelledby="seller-intro">
         <span className={s.visitorKicker}>For Saudi makers</span>
         <h2 id="seller-intro">A place for what you make</h2>
         <p>A free Bastah Mart stall for products made by Saudi families and artisans.</p>
@@ -77,5 +78,5 @@ export default async function EnglishHome() {
       </section>
     </div>
   </div>
- </>;
+ </RevealOnScroll>;
 }

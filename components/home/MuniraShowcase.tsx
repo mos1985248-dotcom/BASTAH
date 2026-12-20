@@ -30,13 +30,14 @@ const CAPABILITIES: { Icon: LucideIcon; label: string; mobile: string }[] = [
 export default function MuniraShowcase() {
   return (
     <section
+      data-section-reveal=""
       aria-labelledby="munira-heading"
       className={`${s.section} ${tools.section}`}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
     >
       <div className={`${s.card} ${s.showcase}`}>
         <div className={s.copy}>
-          <div className={s.intro} data-home-reveal>
+          <div className={s.intro}>
             <div className={s.portraitHeading}>
               <span className={s.showcasePortrait}>
                 <Image src="/images/munira-avatar.png" alt="صورة منيرة" width={128} height={128} sizes="(max-width: 767px) 70px, 84px" />
@@ -51,9 +52,9 @@ export default function MuniraShowcase() {
             <p className={s.lead}><MerchantToolCopy desktop="مساعدتك الذكية في إدارة بسطتك ومتابعة مبيعاتك" mobile="مساعدة في كتابة أوصاف المنتجات واقتراح أسمائها ومتابعة المبيعات." /></p>
           </div>
 
-          <ul className={s.chips} data-home-reveal-group>
+          <ul className={s.chips}>
             {CAPABILITIES.map(({ Icon, label, mobile }) => (
-              <li key={label} className={s.chip} data-home-reveal>
+              <li key={label} className={s.chip}>
                 <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
                 <MerchantToolCopy desktop={label} mobile={mobile} />
               </li>

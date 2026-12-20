@@ -16,6 +16,7 @@ const ENTRIES: { Icon: LucideIcon; label: string; mobile: string }[] = [
 export default function DaftariShowcase() {
   return (
     <section
+      data-section-reveal=""
       aria-labelledby="daftari-heading"
       className={`${s.section} ${tools.section}`}
       style={{ ...uiVars, maxWidth: t.layout.containerMaxWidth }}
